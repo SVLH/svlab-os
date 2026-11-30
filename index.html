@@ -1,77 +1,131 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>서랩 OS</title>
-<style>:root{--bg:#F4F6FA;--panel:#fff;--line:#E2E6EC;--ink:#1A1A1A;--sub:#8A8F98;--blue:#2563A8;--green:#1D9E75;--purple:#534AB7;--amber:#EF9F27;--red:#C8443A;color-scheme:light}
+<title>현장 OS · 서랩</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>/* 현장 OS — 블루·화이트 대시보드 */
+:root{--bg:#F5F8FD;--panel:#fff;--line:#E4EAF3;--line2:#EEF2F8;--ink:#0F1B2D;--sub:#6B7A90;--blue:#2F6BFF;--blue2:#1E4FD8;--blue-s:#EAF1FF;--green:#12A67A;--purple:#6A5AE0;--amber:#F0A020;--red:#E5484D;--shadow:0 1px 2px rgba(16,40,90,.04),0 4px 16px rgba(16,40,90,.06);color-scheme:light}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);margin:0;font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',-apple-system,sans-serif;font-size:14px}
-button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px;background:var(--blue);color:#fff}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);margin:0;font-family:Pretendard,'Pretendard Variable',-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:14px;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--blue);color:#fff;font-weight:600;transition:background .15s,box-shadow .15s,transform .05s}
+button:hover{background:var(--blue2)}button:active{transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:default}
-button.ghost{background:transparent;color:var(--sub);border:1px solid var(--line)}
+button.ghost{background:#fff;color:var(--sub);border:1px solid var(--line)}button.ghost:hover{background:var(--bg);color:var(--ink)}
 button.warn{background:var(--red)}
-input,textarea{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input,textarea,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,255,.15)}
 textarea{min-height:64px;resize:vertical}
 label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--sub)}
 .muted{color:var(--sub)}.small{font-size:12px}.pad{padding:24px}
-.err{color:var(--red);font-size:13px}.err.bar{background:#FBEBEB;padding:8px 16px}
+.err{color:var(--red);font-size:13px}.err.bar{background:#FDECEC;padding:10px 14px;border-radius:10px;margin-bottom:12px}
 .link{color:var(--sub);font-size:12px;text-align:center;cursor:pointer;text-decoration:underline}
-.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}
-.auth{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
-.brand{font-weight:800;font-size:22px;letter-spacing:-.5px;color:var(--blue)}.brand.sm{font-size:17px}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(1200px 600px at 10% -10%,#DCE7FF 0,transparent 60%),radial-gradient(900px 500px at 110% 110%,#E3EEFF 0,transparent 60%),var(--bg)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.auth{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px;padding:32px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.5px;color:var(--blue)}
 .hint{font-size:12px;color:var(--sub);line-height:1.5}
-header{display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
-nav{display:flex;gap:6px;flex:1}
-nav button{background:transparent;color:var(--sub);border:1px solid var(--line)}
-nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
-.board{padding:14px 16px}
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:92px;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:10px 14px}
-.stat span{font-size:12px;color:var(--sub)}.stat b{font-size:22px}
-.stat.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.stat.stay b{color:var(--blue)}.stat.day b{color:var(--purple)}.stat.empty b{color:var(--green)}.stat.blocked b{color:var(--red)}
-.stat.occ{border-radius:8px;margin-left:auto}
-.types{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.tchip{font-size:12px;padding:4px 10px;border-radius:20px}.tchip em{font-style:normal;color:var(--sub);margin-left:4px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4C84FF,#1E4FD8);color:#fff;font-weight:800;display:grid;place-items:center;box-shadow:0 4px 12px rgba(47,107,255,.35)}
+.logo b{display:block;font-size:16px}.logo em{display:block;font-style:normal;font-size:11px;color:var(--sub)}
+/* 업장 드롭다운 */
+.bsel{position:relative}
+.bsel select{appearance:none;-webkit-appearance:none;padding-right:34px;font-weight:700;background:#fff;cursor:pointer}
+.bsel::after{content:'';position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.bsel.big select{padding:14px 40px 14px 14px;font-size:16px;border-radius:12px}
+button.big{padding:13px;font-size:15px;font-weight:700;margin-top:4px;border-radius:12px}
+/* 셸 */
+.shell{display:flex;min-height:100vh}
+.side{width:232px;flex:none;align-self:flex-start;background:#fff;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh}
+.side .logo{padding:0 6px 14px}
+.slabel{font-size:11px;font-weight:700;color:#9AA7BA;letter-spacing:.04em;padding:10px 8px 2px}
+.snav{display:flex;flex-direction:column;gap:2px}
+.snav button{display:flex;align-items:center;gap:10px;background:transparent;color:var(--sub);text-align:left;padding:10px 12px;font-weight:600}
+.snav button:hover{background:var(--bg);color:var(--ink)}
+.snav button.on{background:var(--blue-s);color:var(--blue)}
+.sfoot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 6px 0;border-top:1px solid var(--line2)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue-s);color:var(--blue);display:grid;place-items:center;font-weight:800;flex:none}
+.sfoot .who{display:flex;flex-direction:column;flex:1;min-width:0;font-size:13px}.sfoot .who span{font-size:11px;color:var(--sub)}
+button.icon{padding:7px;display:grid;place-items:center}
+.main{flex:1;min-width:0;padding:20px 24px 40px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.top h1{font-size:22px;margin:0;letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px}
+.crumb{font-size:13px;font-weight:600;color:var(--sub)}
+.topr{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:13px;color:var(--sub)}
+.clock b{color:var(--ink);margin-left:4px}
+.live{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--green)}.live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(18,166,122,.18)}
+.mbsel,.mtab{display:none}
+/* 객실 현황 */
+.board{display:flex;flex-direction:column;gap:14px}
+.kpis{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:12px}
+.kpi{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font-weight:400;min-width:0}
+button.kpi:hover{background:#fff;border-color:#C9D6EE}
+.kpi span{font-size:12.5px;color:var(--sub);font-weight:600}
+.kpi b{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.kpi em{font-style:normal;font-size:11.5px;color:#9AA7BA}
+.kpi.on{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,255,.14)}
+.kpi.stay b{color:var(--blue)}.kpi.day b{color:var(--purple)}.kpi.empty b{color:var(--green)}.kpi.blocked b{color:var(--red)}
+.kpi.queue-k.hot{background:linear-gradient(135deg,#2F6BFF,#1E4FD8);border-color:transparent;color:#fff}
+.kpi.queue-k.hot span,.kpi.queue-k.hot em{color:rgba(255,255,255,.8)}
+.kpi.occ{flex-direction:row;align-items:center;gap:14px}
+.kpi.occ>div:last-child{display:flex;flex-direction:column;gap:2px}
+.ring{--p:0;width:72px;height:72px;border-radius:50%;flex:none;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--blue-s) 0);display:grid;place-items:center;position:relative}
+.ring::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#fff}
+.ring b{position:relative;font-size:19px}.ring small{font-size:11px;color:var(--sub);margin-left:1px}
+.types{padding:14px 16px}
+.ch{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.tlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px 28px}
+.tline{display:grid;grid-template-columns:150px 1fr 52px;align-items:center;gap:10px;font-size:13px}
+.tn{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn i{width:9px;height:9px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.06)}
+.tb{height:8px;background:var(--line2);border-radius:6px;overflow:hidden}.tb i{display:block;height:100%;background:linear-gradient(90deg,#6C9BFF,var(--blue));border-radius:6px}
+.tc{text-align:right;color:var(--sub)}.tc b{color:var(--ink)}
 .body{display:flex;gap:14px;align-items:flex-start}
-.grid{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
-.floor{display:flex;gap:10px;align-items:stretch}
-.fl{width:34px;flex:none;font-weight:700;color:var(--sub);padding-top:10px}
-.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;flex:1}
-.room{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--tier);text-align:left;padding:8px 10px;min-height:74px;display:flex;flex-direction:column;gap:2px;transition:opacity .15s}
-.room .rn{font-weight:800;font-size:16px;display:flex;justify-content:space-between}
+.grid{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;padding:16px}
+.floor{display:flex;gap:12px;align-items:stretch}
+.fl{width:36px;flex:none;font-weight:800;color:#9AA7BA;padding-top:12px;font-size:13px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;flex:1}
+.room{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;text-align:left;padding:10px 12px;min-height:80px;display:flex;flex-direction:column;gap:2px;font-weight:400;position:relative;overflow:hidden;transition:opacity .15s,box-shadow .15s,border-color .15s}
+.room::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tier)}
+.room:hover{background:#fff;border-color:#C9D6EE;box-shadow:var(--shadow)}
+.room .rn{font-weight:800;font-size:16px;display:flex;justify-content:space-between;letter-spacing:-.02em}
 .room .rt{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.room .rs{font-size:12px;font-weight:600;margin-top:auto}
+.room .rs{font-size:12px;font-weight:700;margin-top:auto}
 .room .rb{font-size:11px;color:var(--red)}
-.room.stay{background:#EAF1FA}.room.stay .rs{color:var(--blue)}
-.room.day{background:#EFEDFA}.room.day .rs{color:var(--purple)}
+.room.stay{background:#EEF4FF;border-color:#D6E3FF}.room.stay .rs{color:var(--blue)}
+.room.day{background:#F2F0FD;border-color:#E0DBFA}.room.day .rs{color:var(--purple)}
 .room.empty .rs{color:var(--green)}
-.room.blocked{background:repeating-linear-gradient(135deg,#F2F2F2 0 8px,#E9E9E9 8px 16px);color:#888}.room.blocked .rs{color:var(--red)}
-.room.sel{outline:2px solid var(--ink);outline-offset:1px}
-.room.dim{opacity:.25}
-.panel{width:300px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;position:sticky;top:70px}
-.ph{display:flex;justify-content:space-between;align-items:center}.ph b{font-size:18px}
-.x{background:transparent;color:var(--sub);padding:4px 8px}
-.pill{align-self:flex-start;font-size:12px;padding:3px 10px;border-radius:20px;background:#E5F4E4;color:var(--green)}
-.pill.stay{background:#E7F1FB;color:var(--blue)}.pill.day{background:#EFEDFF;color:var(--purple)}.pill.blocked{background:#FBEBEB;color:var(--red)}
+.room.blocked{background:repeating-linear-gradient(135deg,#F7F8FA 0 8px,#EFF1F5 8px 16px);color:#8A94A6}.room.blocked .rs{color:var(--red)}
+.room.sel{box-shadow:0 0 0 2px var(--blue)}
+.room.dim{opacity:.22}
+.panel{width:310px;flex:none;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:8px;position:sticky;top:20px}
+.ph{display:flex;justify-content:space-between;align-items:center}.ph b{font-size:19px}
+.x{background:transparent;color:var(--sub);padding:4px 8px}.x:hover{background:var(--bg)}
+.pill{align-self:flex-start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#E3F6EF;color:var(--green)}
+.pill.stay{background:var(--blue-s);color:var(--blue)}.pill.day{background:#EFEDFF;color:var(--purple)}.pill.blocked{background:#FDECEC;color:var(--red)}
 .sec{font-size:12px;font-weight:700;color:var(--sub);margin-top:8px}
 .rv{font-size:13px}
 .row{display:flex;gap:6px}.row button{flex:none}
-@media (max-width:760px){
-  header{gap:8px 12px}nav{order:3;flex-basis:100%;overflow-x:auto}nav button{white-space:nowrap}
-  .board{padding:10px 12px 40vh}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){
+  .side{display:none}
+  .main{padding:12px 14px 96px}.board{padding-bottom:40vh}
+  .mbsel{display:block;flex-basis:100%}
+  .top{gap:8px;margin-bottom:12px}.top h1{font-size:19px}.topr{gap:10px}
+  .mtab{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}
+  .mtab button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;color:var(--sub);font-size:11px;padding:6px}
+  .mtab button.on{color:var(--blue)}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi.occ{grid-column:1/-1}.kpi{padding:12px}.kpi b{font-size:24px}
   .body{flex-direction:column;align-items:stretch}
-  .panel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:68vh;overflow:auto;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.12);z-index:10}
-  .fl{width:26px}
+  .panel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:68vh;overflow:auto;border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.12);z-index:30}
+  .grid{padding:12px}.fl{width:28px}
   .rooms{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
-  .stat{min-width:0;flex:1}.stat.occ{margin-left:0}
+  .tline{grid-template-columns:110px 1fr 44px}
 }
 /* 탭 */
-.tabs{display:flex;gap:2px;background:var(--bg);border-radius:9px;padding:3px}
+.tabs_old{display:flex;gap:2px;background:var(--bg);border-radius:9px;padding:3px}
 .tabs button{background:transparent;color:var(--sub);padding:6px 12px}
 .tabs button.on{background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 /* 예약 */
-.resv{display:flex;gap:14px;padding:14px 16px;align-items:flex-start}
+.resv{display:flex;gap:14px;align-items:flex-start}
 .form{width:360px;flex:none;padding:18px;display:flex;flex-direction:column;gap:8px}
 .listwrap{flex:1;min-width:0;padding:16px;overflow-x:auto}
 .seg{display:flex;background:var(--bg);border-radius:9px;padding:3px}
@@ -80,7 +134,7 @@ nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .fl2{font-size:12px;font-weight:700;color:var(--sub);margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chips button{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:6px 10px;font-size:13px}
-.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .row{display:flex;gap:6px;align-items:center}
 .inl{flex-direction:row;align-items:center;gap:4px;color:var(--ink);white-space:nowrap}.inl input{width:64px}
 input.tiny{width:96px;padding:4px 6px}
@@ -90,7 +144,7 @@ input.tiny{width:96px;padding:4px 6px}
 .cand{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:6px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .cand b{font-size:14px}.cand span{font-size:11px;color:var(--sub)}
 .cand.s1{background:#F3F8FD}.cand.s2{background:#F1EFFB}.cand.s3{background:#FBF3E6}
-.cand.on{background:var(--ink);color:#fff;border-color:var(--ink)}.cand.on span{color:#ddd}
+.cand.on{background:var(--blue);color:#fff;border-color:var(--blue)}.cand.on span{color:#ddd}
 .ok{color:var(--green);font-size:13px}
 button.big{padding:12px;font-size:15px;font-weight:700;margin-top:6px}
 .lh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.lh input{width:auto}
@@ -109,18 +163,18 @@ button.xs{padding:3px 8px;font-size:12px}
 .ql{font-size:12px;font-weight:700;color:var(--red)}
 .qchip{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-size:12px;padding:6px 10px;cursor:grab}
 .qchip.stay{border-left:4px solid var(--blue)}.qchip.day{border-left:4px solid #C2347E}
-.qchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .room.fit{outline:2px solid var(--green);outline-offset:-2px}
 .room.fitwarn{outline:2px dashed var(--amber);outline-offset:-2px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 /* 배정 테트리스 */
-.tet{padding:12px 16px}
+.tet{}
 .tbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tbar input{width:auto}
 .legend{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}
 .lg{display:inline-block;width:12px;height:10px;border-radius:3px;margin-left:8px}.lg.stay{background:#CFE0F3}.lg.day{background:#FBE9F3}.lg.up{background:#F9EEDA}
-button.ai{background:var(--purple);margin-left:auto}
+button.ai{background:linear-gradient(135deg,#4C84FF,#1E4FD8);margin-left:auto}
 .tmain{display:flex;gap:12px;align-items:flex-start}
-.tgrid{flex:1;min-width:0;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding-bottom:6px}
+.tgrid{flex:1;min-width:0;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding-bottom:6px}
 .trow{display:flex;align-items:stretch;height:30px;border-bottom:1px solid #F0F2F5;min-width:max-content}
 .thead{height:24px;position:sticky;top:0;background:var(--panel);z-index:2}
 .tlab{width:64px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px;font-size:12px;position:sticky;left:0;background:var(--panel);z-index:1;border-right:1px solid var(--line)}
@@ -129,7 +183,7 @@ button.ai{background:var(--purple);margin-left:auto}
 .th{position:absolute;top:5px;font-size:11px;color:var(--sub);padding-left:3px}
 .tcell{position:absolute;top:0;bottom:0;border-left:1px solid #F3F4F6}.tcell.even{border-left-color:#E8EAEE}
 .tnow{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:3}
-.tgroup{font-size:11px;font-weight:700;padding:3px 10px;color:#334;position:sticky;left:0}
+.tgroup{font-size:11px;font-weight:700;padding:5px 10px;color:var(--ink);position:sticky;left:0;background:#F6F8FC;border-left:4px solid var(--tier)}
 .trow.tblk{background:repeating-linear-gradient(135deg,#F6F6F6 0 6px,#EEE 6px 12px)}
 .tblkbar{position:absolute;left:8px;top:7px;font-size:11px;color:var(--red)}
 .trow.f-ok .tlane{background:rgba(29,158,117,.08)}.trow.f-warn .tlane{background:rgba(239,159,39,.12)}.trow.f-no{opacity:.45}
@@ -140,7 +194,7 @@ button.ai{background:var(--purple);margin-left:auto}
 .tbar2 em{font-style:normal;font-weight:800;color:#9A5B00;margin-right:4px}
 .tbar2.on{outline:2px solid var(--ink)}
 .tghost{position:absolute;top:4px;height:22px;border-radius:6px;font-size:11px;line-height:20px;padding:0 6px;white-space:nowrap;overflow:hidden;border:2px dashed var(--purple);color:var(--purple);background:rgba(83,74,183,.06);z-index:1;box-sizing:border-box}
-.tq{width:280px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+.tq{width:290px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
 .tqh{display:flex;flex-direction:column;gap:2px}
 .qcard{border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:grab;font-size:13px;display:flex;flex-direction:column;gap:2px}
 .qcard.stay{border-left:4px solid var(--blue)}.qcard.day{border-left:4px solid #C2347E}
@@ -149,12 +203,15 @@ button.ai{background:var(--purple);margin-left:auto}
 .rec{display:flex;flex-direction:column;gap:2px;font-size:12px;border-top:1px solid #E6E2FA;padding-top:6px}
 .rec em{font-style:normal}
 @media (max-width:760px){.tmain{flex-direction:column}.tq{width:auto;position:static;max-height:none}}
+.chips button,.cand,.qchip,.qcard,.tbl select{font-weight:500}
+.chips button:hover,.cand:hover,.qchip:hover{background:var(--blue-s)}
+.queue{background:#fff;border:1px dashed #BFD0F5;border-radius:14px;padding:10px 12px;margin:0}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 </head><body><div id="root"></div>
-<script>/* 서랩 OS — 로그인 + 객실 현황판 (Supabase 연결) */
+<script>/* 현장 OS (서랩) — 업장 선택 + 객실 현황 대시보드 · 예약리스트 · 배정 테트리스 */
 const {
   useState,
   useEffect,
@@ -194,7 +251,7 @@ const ROLE = {
   field: '현장',
   owner: '사업주'
 };
-const TIER = ['#E8EEF7', '#DCE8F6', '#CFE0F3', '#E5DEF7', '#DDD5F3', '#F6E7CF', '#F3DCC0'];
+const TIER = ['#C3CFE2', '#8FB2FF', '#4F82FF', '#8A7BF2', '#B07CF0', '#F2B33D', '#EE7B52'];
 const fmtT = d => new Date(d).toLocaleTimeString('ko-KR', {
   hour: '2-digit',
   minute: '2-digit',
@@ -552,22 +609,46 @@ function Board({
   return /*#__PURE__*/React.createElement("div", {
     className: "board"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "stats"
-  }, [['전체', stats.total, ''], ['숙박', stats.stay, 'stay'], ['대실', stats.day, 'day'], ['공실', stats.empty, 'empty'], ['사용불가', stats.blocked, 'blocked']].map(([l, v, k]) => /*#__PURE__*/React.createElement("button", {
+    className: "kpis"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpi occ"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ring",
+    style: {
+      '--p': stats.occ
+    }
+  }, /*#__PURE__*/React.createElement("b", null, stats.occ, /*#__PURE__*/React.createElement("small", null, "%"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "가동률"), /*#__PURE__*/React.createElement("em", null, "판매가능 ", stats.total - stats.blocked, "실 기준"))), [['숙박', stats.stay, 'stay'], ['대실', stats.day, 'day'], ['공실', stats.empty, 'empty'], ['사용불가', stats.blocked, 'blocked']].map(([l, v, k]) => /*#__PURE__*/React.createElement("button", {
     key: l,
-    className: 'stat ' + k + (filter === (k || 'all') ? ' on' : ''),
-    onClick: () => setFilter(k || 'all')
-  }, /*#__PURE__*/React.createElement("span", null, l), /*#__PURE__*/React.createElement("b", null, v))), /*#__PURE__*/React.createElement("div", {
-    className: "stat occ"
-  }, /*#__PURE__*/React.createElement("span", null, "OCC"), /*#__PURE__*/React.createElement("b", null, stats.occ, "%"))), /*#__PURE__*/React.createElement("div", {
-    className: "types"
-  }, types.map(t => /*#__PURE__*/React.createElement("span", {
+    className: 'kpi ' + k + (filter === k ? ' on' : ''),
+    onClick: () => setFilter(f => f === k ? 'all' : k)
+  }, /*#__PURE__*/React.createElement("span", null, l), /*#__PURE__*/React.createElement("b", null, v), /*#__PURE__*/React.createElement("em", null, stats.total ? Math.round(v / stats.total * 100) : 0, "% · 전체 ", stats.total))), /*#__PURE__*/React.createElement("div", {
+    className: 'kpi queue-k' + (queue.length ? ' hot' : '')
+  }, /*#__PURE__*/React.createElement("span", null, "미배정"), /*#__PURE__*/React.createElement("b", null, queue.length), /*#__PURE__*/React.createElement("em", null, queue.length ? '오늘 배정 필요' : '모두 배정됨'))), /*#__PURE__*/React.createElement("div", {
+    className: "card types"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ch"
+  }, /*#__PURE__*/React.createElement("b", null, "타입별 잔여"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "공실 / 전체")), /*#__PURE__*/React.createElement("div", {
+    className: "tlist"
+  }, types.map(t => /*#__PURE__*/React.createElement("div", {
     key: t.code,
-    className: "tchip",
+    className: "tline"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tn"
+  }, /*#__PURE__*/React.createElement("i", {
     style: {
       background: TIER[t.tier - 1]
     }
-  }, t.tier, ". ", t.name, " ", /*#__PURE__*/React.createElement("em", null, t.free, "/", t.n)))), err && /*#__PURE__*/React.createElement("div", {
+  }), t.tier, ". ", t.name), /*#__PURE__*/React.createElement("span", {
+    className: "tb"
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: (t.n ? t.free / t.n * 100 : 0) + '%'
+    }
+  })), /*#__PURE__*/React.createElement("span", {
+    className: "tc"
+  }, /*#__PURE__*/React.createElement("b", null, t.free), "/", t.n))))), err && /*#__PURE__*/React.createElement("div", {
     className: "err bar"
   }, err), canEdit && queue.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "queue"
@@ -590,7 +671,7 @@ function Board({
   }, flash), /*#__PURE__*/React.createElement("div", {
     className: "body"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "grid"
+    className: "grid card"
   }, floors.map(([f, list]) => /*#__PURE__*/React.createElement("div", {
     className: "floor",
     key: f
@@ -1304,7 +1385,7 @@ function Tetris({
     }, head && /*#__PURE__*/React.createElement("div", {
       className: "tgroup",
       style: {
-        background: TIER[rm.room_type.tier - 1]
+        '--tier': TIER[rm.room_type.tier - 1]
       }
     }, rm.room_type.tier, ". ", rm.room_type.name), /*#__PURE__*/React.createElement("div", {
       className: 'trow ' + (rm.blocked ? 'tblk ' : '') + (fitCls ? 'f-' + fitCls : ''),
@@ -1439,15 +1520,113 @@ function Tetris({
   }, "미배정 없음"))));
 }
 
-/* ───────── 앱 ───────── */
+/* ───────── 앱 셸: 업장 드롭다운 + 사이드바 대시보드 ───────── */
+const LSB = 'svlab-os-branch';
+const getB = () => {
+  try {
+    return localStorage.getItem(LSB);
+  } catch (e) {
+    return null;
+  }
+};
+const setB = v => {
+  try {
+    v ? localStorage.setItem(LSB, v) : localStorage.removeItem(LSB);
+  } catch (e) {}
+};
+const ICON = {
+  board: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  resv: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 12h3M8 16h6',
+  tet: 'M3 6h8M3 12h13M3 18h6M14 6h7M19 12h2M12 18h9',
+  out: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10'
+};
+const Ico = ({
+  d
+}) => /*#__PURE__*/React.createElement("svg", {
+  viewBox: "0 0 24 24",
+  width: "18",
+  height: "18",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: "1.8",
+  strokeLinecap: "round",
+  strokeLinejoin: "round"
+}, /*#__PURE__*/React.createElement("path", {
+  d: d
+}));
+const PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스']];
+function BranchSelect({
+  branches,
+  value,
+  onChange,
+  big
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: 'bsel' + (big ? ' big' : '')
+  }, /*#__PURE__*/React.createElement("select", {
+    value: value || '',
+    onChange: e => onChange(e.target.value || null),
+    "aria-label": "업장 선택"
+  }, !value && /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "업장 선택"), branches.map(b => /*#__PURE__*/React.createElement("option", {
+    key: b.id,
+    value: b.id
+  }, b.name, " · ", b.code))));
+}
+function Entry({
+  me,
+  branches,
+  onEnter,
+  onOut
+}) {
+  const [v, setV] = useState(branches[0] ? branches[0].id : '');
+  return /*#__PURE__*/React.createElement("div", {
+    className: "center entry"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card auth"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "logo"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mark"
+  }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "현장 OS"), /*#__PURE__*/React.createElement("em", null, "서랩 운영 시스템"))), /*#__PURE__*/React.createElement("div", {
+    className: "muted"
+  }, me.name, " · ", ROLE[me.role], " — 들어갈 업장 선택"), /*#__PURE__*/React.createElement(BranchSelect, {
+    branches: branches,
+    value: v,
+    onChange: setV,
+    big: true
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "big",
+    disabled: !v,
+    onClick: () => onEnter(v)
+  }, "들어가기"), /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: onOut
+  }, "로그아웃")));
+}
+function Clock() {
+  const [n, setN] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setN(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  return /*#__PURE__*/React.createElement("span", {
+    className: "clock"
+  }, n.toLocaleDateString('ko-KR', {
+    month: 'long',
+    day: 'numeric',
+    weekday: 'short'
+  }), " ", /*#__PURE__*/React.createElement("b", null, fmtT(n)));
+}
 function App() {
   const [cfg, setCfg] = useState(loadCfg);
   const sb = useMemo(() => cfg ? makeClient(cfg) : null, [cfg]);
   const [session, setSession] = useState(undefined);
   const [me, setMe] = useState(null);
   const [meErr, setMeErr] = useState('');
-  const [branches, setBranches] = useState([]);
-  const [bid, setBid] = useState(null);
+  const [branches, setBranches] = useState(null);
+  const [bid, setBid] = useState(getB);
   const [tab, setTab] = useState('board');
   useEffect(() => {
     if (!sb) return;
@@ -1462,7 +1641,7 @@ function App() {
   useEffect(() => {
     if (!session) {
       setMe(null);
-      setBranches([]);
+      setBranches(null);
       return;
     }
     (async () => {
@@ -1476,10 +1655,17 @@ function App() {
       const b = await sb.from('branch').select('id,code,name').order('code');
       if (!b.error) {
         setBranches(b.data);
-        setBid(id => id || b.data[0] && b.data[0].id);
+        if (b.data.length === 1) setBid(b.data[0].id); // 업장 하나뿐이면 바로 입장
       }
     })();
   }, [session, sb]);
+  const enter = id => {
+    setBid(id);
+    setB(id);
+  };
+  const out = () => {
+    sb.auth.signOut();
+  };
   if (!cfg) return /*#__PURE__*/React.createElement(Setup, {
     onDone: setCfg
   });
@@ -1493,44 +1679,114 @@ function App() {
       setCfg(null);
     }
   });
+  if (meErr) return /*#__PURE__*/React.createElement("div", {
+    className: "center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card auth"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "err"
+  }, meErr), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: out
+  }, "로그아웃")));
+  if (!me || !branches) return /*#__PURE__*/React.createElement("div", {
+    className: "center muted"
+  }, "불러오는 중…");
+  if (!branches.length) return /*#__PURE__*/React.createElement("div", {
+    className: "center"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card auth"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "muted"
+  }, "볼 수 있는 업장이 없음 — 마스터에게 업장 권한 요청"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: out
+  }, "로그아웃")));
   const branch = branches.find(b => b.id === bid);
+  if (!branch) return /*#__PURE__*/React.createElement(Entry, {
+    me: me,
+    branches: branches,
+    onEnter: enter,
+    onOut: out
+  });
+  const title = (PAGES.find(p => p[0] === tab) || [])[1];
   return /*#__PURE__*/React.createElement("div", {
-    className: "app"
-  }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("div", {
-    className: "brand sm"
-  }, "서랩 OS"), /*#__PURE__*/React.createElement("div", {
-    className: "tabs"
-  }, [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    className: "shell"
+  }, /*#__PURE__*/React.createElement("aside", {
+    className: "side"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "logo"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mark"
+  }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "현장 OS"), /*#__PURE__*/React.createElement("em", null, "서랩 운영 시스템"))), /*#__PURE__*/React.createElement("div", {
+    className: "slabel"
+  }, "업장"), /*#__PURE__*/React.createElement(BranchSelect, {
+    branches: branches,
+    value: bid,
+    onChange: v => v && enter(v)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "slabel"
+  }, "메뉴"), /*#__PURE__*/React.createElement("nav", {
+    className: "snav"
+  }, PAGES.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     className: tab === k ? 'on' : '',
     onClick: () => setTab(k)
-  }, l))), /*#__PURE__*/React.createElement("nav", null, branches.map(b => /*#__PURE__*/React.createElement("button", {
-    key: b.id,
-    className: b.id === bid ? 'on' : '',
-    onClick: () => setBid(b.id)
-  }, b.name))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON[k]
+  }), l))), /*#__PURE__*/React.createElement("div", {
+    className: "sfoot"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "avatar"
+  }, (me.name || '?').slice(0, 1)), /*#__PURE__*/React.createElement("div", {
     className: "who"
-  }, me && /*#__PURE__*/React.createElement("span", null, me.name, " · ", ROLE[me.role]), /*#__PURE__*/React.createElement("button", {
-    className: "ghost",
-    onClick: () => sb.auth.signOut()
-  }, "로그아웃"))), meErr && /*#__PURE__*/React.createElement("div", {
-    className: "err bar"
-  }, meErr), me && branch && tab === 'board' && /*#__PURE__*/React.createElement(Board, {
+  }, /*#__PURE__*/React.createElement("b", null, me.name), /*#__PURE__*/React.createElement("span", null, ROLE[me.role])), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
+    title: "로그아웃",
+    onClick: out
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.out
+  })))), /*#__PURE__*/React.createElement("main", {
+    className: "main"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "top"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mbsel"
+  }, /*#__PURE__*/React.createElement(BranchSelect, {
+    branches: branches,
+    value: bid,
+    onChange: v => v && enter(v)
+  })), /*#__PURE__*/React.createElement("h1", null, title, /*#__PURE__*/React.createElement("span", {
+    className: "crumb"
+  }, branch.name)), /*#__PURE__*/React.createElement("div", {
+    className: "topr"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "live"
+  }, /*#__PURE__*/React.createElement("i", null), "실시간"), /*#__PURE__*/React.createElement(Clock, null))), tab === 'board' && /*#__PURE__*/React.createElement(Board, {
+    key: 'b' + bid,
     sb: sb,
     me: me,
     branch: branch
-  }), me && branch && tab === 'resv' && /*#__PURE__*/React.createElement(Reservations, {
+  }), tab === 'resv' && /*#__PURE__*/React.createElement(Reservations, {
+    key: 'r' + bid,
     sb: sb,
     me: me,
     branch: branch,
     session: session
-  }), me && branch && tab === 'tet' && /*#__PURE__*/React.createElement(Tetris, {
+  }), tab === 'tet' && /*#__PURE__*/React.createElement(Tetris, {
+    key: 't' + bid,
     sb: sb,
     me: me,
     branch: branch
-  }), me && !branches.length && /*#__PURE__*/React.createElement("div", {
-    className: "muted pad"
-  }, "볼 수 있는 지점이 없음 — 마스터에게 지점 권한 요청"));
+  })), /*#__PURE__*/React.createElement("nav", {
+    className: "mtab"
+  }, PAGES.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: tab === k ? 'on' : '',
+    onClick: () => setTab(k)
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON[k]
+  }), /*#__PURE__*/React.createElement("span", null, l)))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));</script>
 </body></html>
