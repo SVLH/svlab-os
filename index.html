@@ -104,6 +104,51 @@ button.big{padding:12px;font-size:15px;font-weight:700;margin-top:6px}
 .stp.s2{background:#EFEDFF;color:var(--purple)}.stp.s3{background:#F9EEDA;color:#9A5B00}.stp.s-1,.stp.s-2{background:#FBEBEB;color:var(--red)}
 button.xs{padding:3px 8px;font-size:12px}
 @media (max-width:760px){.resv{flex-direction:column;align-items:stretch;padding:10px 12px}.form{width:auto}}
+/* 현황판 미배정 줄 */
+.queue{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.ql{font-size:12px;font-weight:700;color:var(--red)}
+.qchip{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-size:12px;padding:6px 10px;cursor:grab}
+.qchip.stay{border-left:4px solid var(--blue)}.qchip.day{border-left:4px solid #C2347E}
+.qchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.room.fit{outline:2px solid var(--green);outline-offset:-2px}
+.room.fitwarn{outline:2px dashed var(--amber);outline-offset:-2px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+/* 배정 테트리스 */
+.tet{padding:12px 16px}
+.tbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tbar input{width:auto}
+.legend{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:4px}
+.lg{display:inline-block;width:12px;height:10px;border-radius:3px;margin-left:8px}.lg.stay{background:#CFE0F3}.lg.day{background:#FBE9F3}.lg.up{background:#F9EEDA}
+button.ai{background:var(--purple);margin-left:auto}
+.tmain{display:flex;gap:12px;align-items:flex-start}
+.tgrid{flex:1;min-width:0;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding-bottom:6px}
+.trow{display:flex;align-items:stretch;height:30px;border-bottom:1px solid #F0F2F5;min-width:max-content}
+.thead{height:24px;position:sticky;top:0;background:var(--panel);z-index:2}
+.tlab{width:64px;flex:none;display:flex;align-items:center;gap:4px;padding:0 8px;font-size:12px;position:sticky;left:0;background:var(--panel);z-index:1;border-right:1px solid var(--line)}
+.tlab span{font-size:10px;color:var(--sub)}
+.tlane{position:relative;flex:none}
+.th{position:absolute;top:5px;font-size:11px;color:var(--sub);padding-left:3px}
+.tcell{position:absolute;top:0;bottom:0;border-left:1px solid #F3F4F6}.tcell.even{border-left-color:#E8EAEE}
+.tnow{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:3}
+.tgroup{font-size:11px;font-weight:700;padding:3px 10px;color:#334;position:sticky;left:0}
+.trow.tblk{background:repeating-linear-gradient(135deg,#F6F6F6 0 6px,#EEE 6px 12px)}
+.tblkbar{position:absolute;left:8px;top:7px;font-size:11px;color:var(--red)}
+.trow.f-ok .tlane{background:rgba(29,158,117,.08)}.trow.f-warn .tlane{background:rgba(239,159,39,.12)}.trow.f-no{opacity:.45}
+.tbar2{position:absolute;top:4px;height:22px;border-radius:6px;font-size:11px;line-height:22px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;z-index:2;box-sizing:border-box}
+.tbar2.stay{background:#CFE0F3;color:#1B3F66;border:1px solid #A9C6E8}
+.tbar2.day{background:#FBE9F3;color:#8A1F59;border:1px solid #F1C3DD}
+.tbar2.up{box-shadow:inset 0 -3px 0 #EF9F27}
+.tbar2 em{font-style:normal;font-weight:800;color:#9A5B00;margin-right:4px}
+.tbar2.on{outline:2px solid var(--ink)}
+.tghost{position:absolute;top:4px;height:22px;border-radius:6px;font-size:11px;line-height:20px;padding:0 6px;white-space:nowrap;overflow:hidden;border:2px dashed var(--purple);color:var(--purple);background:rgba(83,74,183,.06);z-index:1;box-sizing:border-box}
+.tq{width:280px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+.tqh{display:flex;flex-direction:column;gap:2px}
+.qcard{border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:grab;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.qcard.stay{border-left:4px solid var(--blue)}.qcard.day{border-left:4px solid #C2347E}
+.qcard.on{outline:2px solid var(--ink)}
+.recs{border:1px solid #DDD8F6;background:#F7F6FE;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.rec{display:flex;flex-direction:column;gap:2px;font-size:12px;border-top:1px solid #E6E2FA;padding-top:6px}
+.rec em{font-style:normal}
+@media (max-width:760px){.tmain{flex-direction:column}.tq{width:auto;position:static;max-height:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -263,6 +308,78 @@ function roomState(room, resv, now) {
   };
 }
 
+/* ───────── 배정 공통: 충돌 검사·추천 ───────── */
+const HOUR = 3600000;
+const CLEAN_GAP = HOUR; // 청소 텀 1시간
+const tsOf = r => [new Date(r.check_in).getTime(), new Date(r.check_out).getTime()];
+// res를 room에 넣을 수 있는지: 시간 겹침이면 불가, 청소텀 1시간 미만이면 경고
+function fitCheck(res, roomId, all) {
+  const [a, b] = tsOf(res);
+  let warn = null;
+  for (const x of all) {
+    if (x.id === res.id || x.room_id !== roomId || x.status !== 'active') continue;
+    const [c, d] = tsOf(x);
+    if (a < d && c < b) return {
+      ok: false,
+      why: '시간 겹침'
+    };
+    const gap = a >= d ? a - d : c - b;
+    if (gap < CLEAN_GAP) warn = '청소 텀 1시간 미만';
+  }
+  return {
+    ok: true,
+    warn
+  };
+}
+// 추천: 올림 단계 낮은 방부터, 같은 방에 바로 이어 붙는(회전) 자리 우선, 청소텀 1시간 확보, 트윈·패밀리 후순위
+function recommend(queue, all, rooms, products) {
+  const pool = all.filter(x => x.status === 'active' && x.room_id);
+  const order = [...queue].sort((x, y) => (products[x.sale_product_id]?.base.tier || 9) - (products[y.sale_product_id]?.base.tier || 9) || tsOf(x)[0] - tsOf(y)[0]);
+  const out = [];
+  for (const res of order) {
+    const base = products[res.sale_product_id]?.base.tier || 1;
+    const [a, b] = tsOf(res);
+    let best = null;
+    for (const rm of rooms) {
+      if (rm.blocked || rm.room_type.tier < base) continue;
+      const f = fitCheck(res, rm.id, pool);
+      if (!f.ok || f.warn) continue;
+      const mine = pool.filter(x => x.room_id === rm.id);
+      let near = Infinity;
+      mine.forEach(x => {
+        const [c, d] = tsOf(x);
+        near = Math.min(near, a >= d ? a - d : c - b);
+      });
+      const step = rm.room_type.tier - base;
+      const score = step * 100 + (step > 0 && !rm.room_type.auto_upgrade ? 300 : 0) + (near === Infinity ? 40 : Math.min(near / HOUR, 8) * 4);
+      if (!best || score < best.score) best = {
+        rm,
+        score,
+        step,
+        near
+      };
+    }
+    if (best) {
+      out.push({
+        id: res.id,
+        roomId: best.rm.id,
+        roomNo: best.rm.room_no,
+        step: best.step,
+        why: [best.step === 0 ? '정상 타입' : `+${best.step}단계`, best.near < 4 * HOUR ? '앞뒤 예약에 이어 붙임' : best.near === Infinity ? '빈 방' : null].filter(Boolean).join(' · ')
+      });
+      pool.push({
+        ...res,
+        room_id: best.rm.id
+      });
+    } else out.push({
+      id: res.id,
+      roomId: null,
+      why: '넣을 방 없음'
+    });
+  }
+  return out;
+}
+
 /* ───────── 현황판 ───────── */
 function Board({
   sb,
@@ -275,13 +392,16 @@ function Board({
   const [err, setErr] = useState('');
   const [now, setNow] = useState(new Date());
   const [filter, setFilter] = useState('all');
+  const [prods, setProds] = useState({});
+  const [pick, setPick] = useState(null); // 배정하려고 고른 미배정 예약 id
+  const [flash, setFlash] = useState('');
   const load = useCallback(async () => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
     const end = new Date(start);
     end.setDate(end.getDate() + 1);
     end.setHours(12, 0, 0, 0);
-    const [r1, r2] = await Promise.all([sb.from('room').select('id,room_no,floor,blocked,block_reason,memo,tags,room_type(code,name,tier)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,sale_product(name)').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', end.toISOString()).gt('check_out', start.toISOString())]);
+    const [r1, r2, r3] = await Promise.all([sb.from('room').select('id,room_no,floor,blocked,block_reason,memo,tags,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,sale_product_id,sale_product(name)').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', end.toISOString()).gt('check_out', start.toISOString()), sb.from('sale_product').select('id,name,room_type(tier)').eq('branch_id', branch.id)]);
     if (r1.error || r2.error) {
       setErr((r1.error || r2.error).message);
       return;
@@ -289,6 +409,12 @@ function Board({
     setErr('');
     setRooms(r1.data);
     setResv(r2.data);
+    if (r3 && !r3.error) setProds(Object.fromEntries(r3.data.map(p => [p.id, {
+      ...p,
+      base: {
+        tier: (p.room_type || {}).tier || 1
+      }
+    }])));
   }, [sb, branch.id]);
   useEffect(() => {
     setSel(null);
@@ -364,6 +490,65 @@ function Board({
     return true;
   };
   const selRoom = rooms.find(r => r.id === sel);
+
+  // 오늘 미배정 → 객실 카드로 드래그(또는 탭 → 객실 탭)해서 배정
+  const queue = resv.filter(r => !r.room_id).sort((a, b) => tsOf(a)[0] - tsOf(b)[0]);
+  const picked = queue.find(r => r.id === pick);
+  const fitFor = rm => {
+    if (!picked) return null;
+    if (rm.blocked) return {
+      ok: false
+    };
+    const base = (prods[picked.sale_product_id] || {
+      base: {
+        tier: 1
+      }
+    }).base.tier;
+    if (rm.room_type.tier < base) return {
+      ok: false,
+      why: '하위 타입'
+    };
+    return fitCheck(picked, rm.id, resv);
+  };
+  const assign = async (resId, rm) => {
+    const res = resv.find(r => r.id === resId);
+    if (!res) return;
+    const base = (prods[res.sale_product_id] || {
+      base: {
+        tier: 1
+      }
+    }).base.tier;
+    if (rm.blocked) {
+      setFlash(`${rm.room_no}호 사용불가 — ${rm.block_reason}`);
+      return;
+    }
+    if (rm.room_type.tier < base) {
+      setFlash(`${rm.room_no}호는 판매 상품보다 하위 타입`);
+      return;
+    }
+    const f = fitCheck(res, rm.id, resv);
+    if (!f.ok) {
+      setFlash(`${rm.room_no}호 ${f.why}`);
+      return;
+    }
+    const {
+      error
+    } = await sb.from('reservation').update({
+      room_id: rm.id
+    }).eq('id', resId);
+    if (error) {
+      setFlash(/excl|overlap|conflict/i.test(error.message) ? `${rm.room_no}호 시간 겹침` : error.message);
+      return;
+    }
+    setPick(null);
+    setFlash(`${rm.room_no}호 배정 (+${rm.room_type.tier - base}단계)${f.warn ? ' · ' + f.warn : ''}`);
+    load();
+  };
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(''), 3500);
+    return () => clearTimeout(t);
+  }, [flash]);
   return /*#__PURE__*/React.createElement("div", {
     className: "board"
   }, /*#__PURE__*/React.createElement("div", {
@@ -384,7 +569,25 @@ function Board({
     }
   }, t.tier, ". ", t.name, " ", /*#__PURE__*/React.createElement("em", null, t.free, "/", t.n)))), err && /*#__PURE__*/React.createElement("div", {
     className: "err bar"
-  }, err), /*#__PURE__*/React.createElement("div", {
+  }, err), canEdit && queue.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "queue"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "ql"
+  }, "미배정 ", queue.length), queue.map(r => /*#__PURE__*/React.createElement("button", {
+    key: r.id,
+    draggable: true,
+    className: 'qchip ' + (r.kind === 'stay' ? 'stay' : 'day') + (pick === r.id ? ' on' : ''),
+    onDragStart: e => {
+      e.dataTransfer.setData('text/plain', r.id);
+      setPick(r.id);
+    },
+    onDragEnd: () => setPick(null),
+    onClick: () => setPick(p => p === r.id ? null : r.id)
+  }, /*#__PURE__*/React.createElement("b", null, fmtT(r.check_in)), " ", r.kind === 'stay' ? '숙박' : '대실', " · ", (r.sale_product || {}).name, r.guest_name ? ' · ' + r.guest_name : '')), picked && /*#__PURE__*/React.createElement("span", {
+    className: "small muted"
+  }, "초록 테두리 객실을 누르거나 끌어다 놓기")), flash && /*#__PURE__*/React.createElement("div", {
+    className: "toast"
+  }, flash), /*#__PURE__*/React.createElement("div", {
     className: "body"
   }, /*#__PURE__*/React.createElement("div", {
     className: "grid"
@@ -397,14 +600,23 @@ function Board({
     className: "rooms"
   }, list.map(r => {
     const st = states[r.id];
-    const dim = filter !== 'all' && st.k !== filter;
+    const fit = fitFor(r);
+    const dim = filter !== 'all' && st.k !== filter || fit && !fit.ok;
     return /*#__PURE__*/React.createElement("button", {
       key: r.id,
-      className: 'room ' + st.k + (sel === r.id ? ' sel' : '') + (dim ? ' dim' : ''),
+      className: 'room ' + st.k + (sel === r.id ? ' sel' : '') + (dim ? ' dim' : '') + (fit && fit.ok ? fit.warn ? ' fitwarn' : ' fit' : ''),
       style: {
         '--tier': TIER[r.room_type.tier - 1]
       },
-      onClick: () => setSel(r.id)
+      onClick: () => picked ? assign(picked.id, r) : setSel(r.id),
+      onDragOver: e => {
+        if (pick) e.preventDefault();
+      },
+      onDrop: e => {
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text/plain') || pick;
+        if (id) assign(id, r);
+      }
     }, /*#__PURE__*/React.createElement("div", {
       className: "rn"
     }, r.room_no, r.memo && /*#__PURE__*/React.createElement("i", {
@@ -914,6 +1126,319 @@ function Reservations({
   }, "예약 없음"))))));
 }
 
+/* ───────── 배정 테트리스 ───────── */
+const T0 = 10,
+  TSPAN = 28,
+  HW = 30; // 10시 시작, 28시간(다음날 14시), 시간당 30px
+function Tetris({
+  sb,
+  me,
+  branch
+}) {
+  const [day, setDay] = useState(ymd(new Date()));
+  const [rooms, setRooms] = useState([]);
+  const [resv, setResv] = useState([]);
+  const [prods, setProds] = useState({});
+  const [chans, setChans] = useState({});
+  const [drag, setDrag] = useState(null); // 끌고 있는 예약 id
+  const [pick, setPick] = useState(null); // 탭으로 고른 예약 id
+  const [recs, setRecs] = useState(null);
+  const [flash, setFlash] = useState('');
+  const [busy, setBusy] = useState(false);
+  const canEdit = me.role !== 'owner';
+  const w0 = useMemo(() => {
+    const d = new Date(day + 'T00:00:00');
+    d.setHours(T0);
+    return d.getTime();
+  }, [day]);
+  const w1 = w0 + TSPAN * HOUR;
+  const load = useCallback(async () => {
+    const [r1, r2, r3, r4] = await Promise.all([sb.from('room').select('id,room_no,blocked,block_reason,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,paid_amount,sale_product_id,channel_id').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', new Date(w1).toISOString()).gt('check_out', new Date(w0).toISOString()), sb.from('sale_product').select('id,name,room_type(tier)').eq('branch_id', branch.id), sb.from('channel').select('id,name')]);
+    const e = [r1, r2, r3, r4].find(x => x.error);
+    if (e) {
+      setFlash(e.error.message);
+      return;
+    }
+    setRooms(r1.data.slice().sort((a, b) => a.room_type.tier - b.room_type.tier || a.room_no.localeCompare(b.room_no)));
+    setResv(r2.data);
+    setProds(Object.fromEntries(r3.data.map(p => [p.id, {
+      ...p,
+      base: {
+        tier: (p.room_type || {}).tier || 1
+      }
+    }])));
+    setChans(Object.fromEntries(r4.data.map(c => [c.id, c.name])));
+  }, [sb, branch.id, w0, w1]);
+  useEffect(() => {
+    setRecs(null);
+    setPick(null);
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('tetris-' + branch.id).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'reservation',
+      filter: 'branch_id=eq.' + branch.id
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, branch.id, load]);
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(''), 3500);
+    return () => clearTimeout(t);
+  }, [flash]);
+  const queue = resv.filter(r => !r.room_id).sort((a, b) => tsOf(a)[0] - tsOf(b)[0]);
+  const baseOf = r => (prods[r.sale_product_id] || {
+    base: {
+      tier: 1
+    }
+  }).base.tier;
+  const x = t => (Math.max(w0, Math.min(w1, t)) - w0) / HOUR * HW;
+  const move = async (resId, rm) => {
+    const res = resv.find(r => r.id === resId);
+    if (!res) return;
+    if (rm) {
+      if (rm.blocked) return setFlash(`${rm.room_no}호 사용불가 — ${rm.block_reason}`);
+      if (rm.room_type.tier < baseOf(res)) return setFlash(`${rm.room_no}호는 판매 상품보다 하위 타입`);
+      const f = fitCheck(res, rm.id, resv);
+      if (!f.ok) return setFlash(`${rm.room_no}호 ${f.why}`);
+      if (f.warn) setFlash(`${rm.room_no}호 배정 · ${f.warn}`);else setFlash(`${rm.room_no}호 배정 (+${rm.room_type.tier - baseOf(res)}단계)`);
+    } else setFlash('미배정으로 돌림');
+    setResv(list => list.map(r => r.id === resId ? {
+      ...r,
+      room_id: rm ? rm.id : null
+    } : r)); // 화면 먼저 반영
+    const {
+      error
+    } = await sb.from('reservation').update({
+      room_id: rm ? rm.id : null
+    }).eq('id', resId);
+    if (error) setFlash(/excl|overlap|conflict/i.test(error.message) ? '시간 겹침 — 되돌림' : error.message);
+    setPick(null);
+    load();
+  };
+  const runRecs = () => setRecs(recommend(queue, resv, rooms, prods));
+  const applyRecs = async ids => {
+    setBusy(true);
+    let ok = 0;
+    for (const rc of recs.filter(r => r.roomId && ids.includes(r.id))) {
+      const {
+        error
+      } = await sb.from('reservation').update({
+        room_id: rc.roomId
+      }).eq('id', rc.id);
+      if (!error) ok++;
+    }
+    setBusy(false);
+    setRecs(rs => rs ? rs.filter(r => !ids.includes(r.id)) : rs);
+    setFlash(`${ok}건 확정`);
+    load();
+  };
+  const recBy = recs ? Object.fromEntries(recs.filter(r => r.roomId).map(r => [r.id, r])) : {};
+  const pickedRes = resv.find(r => r.id === (drag || pick));
+  const rowFit = rm => {
+    if (!pickedRes) return '';
+    if (rm.blocked || rm.room_type.tier < baseOf(pickedRes)) return 'no';
+    const f = fitCheck(pickedRes, rm.id, resv);
+    return !f.ok ? 'no' : f.warn ? 'warn' : 'ok';
+  };
+  const label = r => `${(prods[r.sale_product_id] || {}).name || ''}${r.guest_name ? ' · ' + r.guest_name : ''}`;
+  const hours = Array.from({
+    length: TSPAN
+  }, (_, i) => (T0 + i) % 24);
+  const nowX = Date.now() >= w0 && Date.now() <= w1 ? x(Date.now()) : null;
+  let lastTier = null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "tet"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tbar"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: day,
+    onChange: e => setDay(e.target.value)
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "small muted"
+  }, day.slice(5), " 10시 ~ 다음날 14시"), /*#__PURE__*/React.createElement("span", {
+    className: "legend"
+  }, /*#__PURE__*/React.createElement("i", {
+    className: "lg stay"
+  }), "숙박 ", /*#__PURE__*/React.createElement("i", {
+    className: "lg day"
+  }), "대실 ", /*#__PURE__*/React.createElement("i", {
+    className: "lg up"
+  }), "올림"), canEdit && /*#__PURE__*/React.createElement("button", {
+    className: "ai",
+    disabled: !queue.length,
+    onClick: runRecs
+  }, "추천 배치 ", queue.length ? `(${queue.length})` : '')), flash && /*#__PURE__*/React.createElement("div", {
+    className: "toast"
+  }, flash), /*#__PURE__*/React.createElement("div", {
+    className: "tmain"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tgrid"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "trow thead"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tlab"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "tlane",
+    style: {
+      width: TSPAN * HW
+    }
+  }, hours.map((h, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    className: "th",
+    style: {
+      left: i * HW
+    }
+  }, h % 2 === 0 ? h : '')))), rooms.map(rm => {
+    const head = rm.room_type.tier !== lastTier;
+    lastTier = rm.room_type.tier;
+    const fitCls = rowFit(rm);
+    return /*#__PURE__*/React.createElement(React.Fragment, {
+      key: rm.id
+    }, head && /*#__PURE__*/React.createElement("div", {
+      className: "tgroup",
+      style: {
+        background: TIER[rm.room_type.tier - 1]
+      }
+    }, rm.room_type.tier, ". ", rm.room_type.name), /*#__PURE__*/React.createElement("div", {
+      className: 'trow ' + (rm.blocked ? 'tblk ' : '') + (fitCls ? 'f-' + fitCls : ''),
+      onDragOver: e => {
+        if (drag) e.preventDefault();
+      },
+      onDrop: e => {
+        e.preventDefault();
+        if (drag) move(drag, rm);
+        setDrag(null);
+      },
+      onClick: () => {
+        if (pick && canEdit) move(pick, rm);
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "tlab"
+    }, /*#__PURE__*/React.createElement("b", null, rm.room_no), /*#__PURE__*/React.createElement("span", null, rm.room_type.code)), /*#__PURE__*/React.createElement("div", {
+      className: "tlane",
+      style: {
+        width: TSPAN * HW
+      }
+    }, hours.map((_, i) => /*#__PURE__*/React.createElement("span", {
+      key: i,
+      className: 'tcell' + (i % 2 ? '' : ' even'),
+      style: {
+        left: i * HW,
+        width: HW
+      }
+    })), nowX != null && /*#__PURE__*/React.createElement("span", {
+      className: "tnow",
+      style: {
+        left: nowX
+      }
+    }), rm.blocked && /*#__PURE__*/React.createElement("span", {
+      className: "tblkbar"
+    }, "사용불가 · ", rm.block_reason), resv.filter(r => r.room_id === rm.id).map(r => {
+      const [a, b] = tsOf(r);
+      const st = rm.room_type.tier - baseOf(r);
+      return /*#__PURE__*/React.createElement("div", {
+        key: r.id,
+        draggable: canEdit,
+        className: 'tbar2 ' + (r.kind === 'stay' ? 'stay' : 'day') + (st > 0 ? ' up' : '') + (pick === r.id ? ' on' : ''),
+        style: {
+          left: x(a),
+          width: Math.max(x(b) - x(a), 14)
+        },
+        title: `${label(r)} ${fmtT(r.check_in)}–${fmtT(r.check_out)} ${chans[r.channel_id] || ''} ${won(r.paid_amount)}원`,
+        onDragStart: e => {
+          e.dataTransfer.setData('text/plain', r.id);
+          setDrag(r.id);
+        },
+        onDragEnd: () => setDrag(null),
+        onClick: e => {
+          e.stopPropagation();
+          if (canEdit) setPick(p => p === r.id ? null : r.id);
+        }
+      }, st > 0 && /*#__PURE__*/React.createElement("em", null, "+", st), label(r));
+    }), Object.values(recBy).filter(rc => rc.roomId === rm.id).map(rc => {
+      const r = resv.find(v => v.id === rc.id);
+      if (!r) return null;
+      const [a, b] = tsOf(r);
+      return /*#__PURE__*/React.createElement("div", {
+        key: 'g' + rc.id,
+        className: "tghost",
+        style: {
+          left: x(a),
+          width: Math.max(x(b) - x(a), 14)
+        }
+      }, "추천 · ", label(r));
+    }))));
+  })), /*#__PURE__*/React.createElement("aside", {
+    className: "tq",
+    onDragOver: e => {
+      if (drag && resv.find(r => r.id === drag)?.room_id) e.preventDefault();
+    },
+    onDrop: e => {
+      e.preventDefault();
+      if (drag) move(drag, null);
+      setDrag(null);
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tqh"
+  }, /*#__PURE__*/React.createElement("b", null, "미배정 대기열"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, queue.length, "건 · 배정된 막대를 여기로 끌면 미배정")), pick && resv.find(r => r.id === pick)?.room_id && canEdit && /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => move(pick, null)
+  }, "선택한 예약 미배정으로"), recs && /*#__PURE__*/React.createElement("div", {
+    className: "recs"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "row"
+  }, /*#__PURE__*/React.createElement("b", {
+    className: "small"
+  }, "추천안 ", recs.filter(r => r.roomId).length, "건"), /*#__PURE__*/React.createElement("button", {
+    className: "xs",
+    disabled: busy,
+    onClick: () => applyRecs(recs.map(r => r.id))
+  }, "전체 확정"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => setRecs(null)
+  }, "닫기")), recs.map(rc => {
+    const r = resv.find(v => v.id === rc.id);
+    if (!r) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      key: rc.id,
+      className: "rec"
+    }, /*#__PURE__*/React.createElement("span", null, fmtT(r.check_in), " ", label(r)), /*#__PURE__*/React.createElement("span", {
+      className: rc.roomId ? '' : 'err'
+    }, rc.roomId ? `→ ${rc.roomNo}호` : '', " ", /*#__PURE__*/React.createElement("em", {
+      className: "muted"
+    }, rc.why)), rc.roomId && /*#__PURE__*/React.createElement("button", {
+      className: "xs",
+      disabled: busy,
+      onClick: () => applyRecs([rc.id])
+    }, "확정"));
+  })), queue.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    draggable: canEdit,
+    className: 'qcard ' + (r.kind === 'stay' ? 'stay' : 'day') + ((drag || pick) === r.id ? ' on' : ''),
+    onDragStart: e => {
+      e.dataTransfer.setData('text/plain', r.id);
+      setDrag(r.id);
+    },
+    onDragEnd: () => setDrag(null),
+    onClick: () => canEdit && setPick(p => p === r.id ? null : r.id)
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, fmtT(r.check_in), "–", fmtT(r.check_out)), " ", r.kind === 'stay' ? '숙박' : '대실'), /*#__PURE__*/React.createElement("div", {
+    className: "small"
+  }, label(r)), /*#__PURE__*/React.createElement("div", {
+    className: "small muted"
+  }, chans[r.channel_id] || '', " · ", won(r.paid_amount), "원", recBy[r.id] ? ` · 추천 ${recBy[r.id].roomNo}호` : ''))), !queue.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small pad"
+  }, "미배정 없음"))));
+}
+
 /* ───────── 앱 ───────── */
 function App() {
   const [cfg, setCfg] = useState(loadCfg);
@@ -975,7 +1500,7 @@ function App() {
     className: "brand sm"
   }, "서랩 OS"), /*#__PURE__*/React.createElement("div", {
     className: "tabs"
-  }, [['board', '객실 현황'], ['resv', '예약']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+  }, [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     className: tab === k ? 'on' : '',
     onClick: () => setTab(k)
@@ -999,6 +1524,10 @@ function App() {
     me: me,
     branch: branch,
     session: session
+  }), me && branch && tab === 'tet' && /*#__PURE__*/React.createElement(Tetris, {
+    sb: sb,
+    me: me,
+    branch: branch
   }), me && !branches.length && /*#__PURE__*/React.createElement("div", {
     className: "muted pad"
   }, "볼 수 있는 지점이 없음 — 마스터에게 지점 권한 요청"));
