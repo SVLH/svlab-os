@@ -233,6 +233,33 @@ button.ai{background:linear-gradient(135deg,#4C84FF,#1E4FD8);margin-left:auto}
 .upd{text-align:right}
 @media (max-width:1180px){.kpis.k5{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:860px){.kpis.k5{grid-template-columns:repeat(2,1fr)}.ovgrid{grid-template-columns:1fr}.bnums{grid-template-columns:1fr 1fr}.bnums div:last-child{grid-column:1/-1}}
+/* 일 마감 */
+.close{display:flex;flex-direction:column;gap:14px}
+.cbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.cday{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.cday input{width:auto}
+.cstat{display:flex;align-items:center;gap:8px}
+.badge{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:20px}
+.badge.open{background:#FFF4E0;color:#A15C00}.badge.done{background:#E3F6EF;color:var(--green)}.badge.reopen{background:#FDECEC;color:var(--red)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+.ccol{display:flex;flex-direction:column;gap:14px;min-width:0}
+.csec{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.csec summary{cursor:pointer;list-style:none}
+.tw{overflow-x:auto}
+.ctbl td em{font-style:normal;color:var(--sub);font-size:11.5px;margin-right:3px}
+.ctbl td.b{font-weight:700}.ctbl tr.tot td{font-weight:800;border-top:1.5px solid var(--line);background:var(--bg)}
+.tbl tr.cont td{color:var(--sub)}
+.li{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.addrow>*{flex:1 1 90px;min-width:0}.addrow select{flex:1 1 110px}.addrow .w60{flex:0 1 70px}.addrow button{flex:0 0 auto}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cashchk{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--bg)}
+.cashchk.ok{background:#E3F6EF;color:var(--green)}.cashchk.bad{background:#FDECEC;color:var(--red)}
+.closebtn{width:100%;padding:15px;font-size:16px}
+.confirm{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,255,.14)}
+.seg.sm button{padding:6px 8px;font-size:13px}
+input:disabled,textarea:disabled,select:disabled{background:var(--bg);color:var(--sub)}
+@media (max-width:1100px){.cgrid{grid-template-columns:1fr}}
+.tbl th.num{text-align:right}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -835,6 +862,18 @@ const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())
 const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const won = n => n == null ? '-' : Number(n).toLocaleString('ko-KR');
 const overlap = (a1, a2, b1, b2) => a1 < b2 && b1 < a2;
+const PAY = [['cash', '현금'], ['card', '카드'], ['transfer', '계좌'], ['online', '온라인']];
+const PAYL = Object.fromEntries(PAY);
+// 영업일: 10:00 ~ 익일 10:00
+const BIZ_H = 10;
+const bizOf = t => ymd(new Date(new Date(t).getTime() - BIZ_H * HOUR));
+const bizRange = d => {
+  const a = new Date(d + 'T00:00:00');
+  a.setHours(BIZ_H);
+  const b = new Date(a);
+  b.setDate(b.getDate() + 1);
+  return [a, b];
+};
 function Reservations({
   sb,
   me,
@@ -864,6 +903,7 @@ function Reservations({
       outTime: '11:00',
       room: null,
       amount: '',
+      pay: 'online',
       note: ''
     };
   };
@@ -903,7 +943,7 @@ function Reservations({
     const {
       data,
       error
-    } = await sb.from('reservation').select('id,kind,check_in,check_out,room_id,guest_name,paid_amount,status,sale_product_id,channel_id,note').eq('branch_id', branch.id).lt('check_in', e.toISOString()).gt('check_out', s0.toISOString()).order('check_in');
+    } = await sb.from('reservation').select('id,kind,check_in,check_out,room_id,guest_name,paid_amount,pay_method,status,sale_product_id,channel_id,note').eq('branch_id', branch.id).lt('check_in', e.toISOString()).gt('check_out', s0.toISOString()).order('check_in');
     if (error) {
       setErr(error.message);
       return;
@@ -993,6 +1033,7 @@ function Reservations({
       check_out: span.b.toISOString(),
       room_id: f.room,
       paid_amount: paid,
+      pay_method: f.pay,
       note: f.note.trim() || null,
       created_by: session.user.id
     };
@@ -1067,7 +1108,8 @@ function Reservations({
     key: c.id,
     className: f.channel === c.id ? 'on' : '',
     onClick: () => set({
-      channel: c.id
+      channel: c.id,
+      pay: c.name === '워크인' ? 'cash' : 'online'
     })
   }, c.name))), /*#__PURE__*/React.createElement("div", {
     className: "fl2"
@@ -1172,7 +1214,15 @@ function Reservations({
       amount: e.target.value
     }),
     placeholder: "결제 금액"
-  }), room && /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, PAY.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: f.pay === k ? 'on' : '',
+    onClick: () => set({
+      pay: k
+    })
+  }, l))), room && /*#__PURE__*/React.createElement("div", {
     className: "small muted"
   }, room.type.name, " 정상가 ", won(rack), "원", step > 0 && rack != null && ` · 업그레이드 ${step}단계, 할인액 ${won(Math.max(0, rack - paid))}원`), /*#__PURE__*/React.createElement("input", {
     value: f.note,
@@ -1222,7 +1272,9 @@ function Reservations({
       className: 'stp s' + Math.min(st, 3)
     }, st < 0 ? '다운' : '+' + st)), /*#__PURE__*/React.createElement("td", {
       className: "num"
-    }, won(r.paid_amount)), /*#__PURE__*/React.createElement("td", null, off ? /*#__PURE__*/React.createElement("span", {
+    }, won(r.paid_amount), " ", /*#__PURE__*/React.createElement("span", {
+      className: "muted small"
+    }, PAYL[r.pay_method] || '')), /*#__PURE__*/React.createElement("td", null, off ? /*#__PURE__*/React.createElement("span", {
       className: "muted small"
     }, "취소") : canEdit && /*#__PURE__*/React.createElement("button", {
       className: "ghost xs",
@@ -1547,6 +1599,653 @@ function Tetris({
   }, "미배정 없음"))));
 }
 
+/* ───────── 일 마감 (판매일보) ───────── */
+const EXP_CATS = ['파출비', '일반소모품', '시설소모품', '종량제봉투', '부식비(식당)', '영업유지비', '기타'];
+const EXTRA_ITEMS = ['레이트체크아웃', '얼리체크인', '인원추가', '주차', '기타'];
+const num = v => +String(v || '').replace(/[^0-9]/g, '') || 0;
+function closeSummary({
+  sales,
+  cont,
+  extras,
+  expenses,
+  chans,
+  sellable,
+  cashStart
+}) {
+  const grid = {};
+  const cell = (k, m) => (grid[k] = grid[k] || {})[m] = grid[k][m] || {
+    n: 0,
+    amt: 0
+  };
+  sales.forEach(r => {
+    const c = cell(r.kind === 'stay' ? 'stay' : 'day', r.pay_method || 'online');
+    c.n++;
+    c.amt += r.paid_amount || 0;
+  });
+  extras.forEach(x => {
+    const c = cell('extra', x.pay_method);
+    c.n++;
+    c.amt += x.amount;
+  });
+  const chMap = {};
+  sales.forEach(r => {
+    const ch = chans[r.channel_id] || {
+      name: '미지정',
+      commission_rate: 0
+    };
+    const o = chMap[ch.name] = chMap[ch.name] || {
+      name: ch.name,
+      rate: Number(ch.commission_rate) || 0,
+      stayN: 0,
+      stayAmt: 0,
+      dayN: 0,
+      dayAmt: 0
+    };
+    if (r.kind === 'stay') {
+      o.stayN++;
+      o.stayAmt += r.paid_amount || 0;
+    } else {
+      o.dayN++;
+      o.dayAmt += r.paid_amount || 0;
+    }
+  });
+  const channels = Object.values(chMap).map(o => ({
+    ...o,
+    total: o.stayAmt + o.dayAmt,
+    deposit: Math.round((o.stayAmt + o.dayAmt) * (1 - o.rate))
+  })).sort((a, b) => b.total - a.total);
+  const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+  const extraAmt = sum(extras, x => x.amount);
+  const salesAmt = sum(sales, r => r.paid_amount || 0) + extraAmt;
+  const deposit = sum(channels, c => c.deposit) + extraAmt;
+  const cashIn = sum(sales.filter(r => r.pay_method === 'cash'), r => r.paid_amount || 0) + sum(extras.filter(x => x.pay_method === 'cash'), x => x.amount);
+  const cashOut = sum(expenses.filter(x => x.pay_method === 'cash'), x => x.amount);
+  const cardOut = sum(expenses.filter(x => x.pay_method === 'card'), x => x.amount);
+  const stayN = sales.filter(r => r.kind === 'stay').length,
+    dayN = sales.length - stayN;
+  const stayAmt = sum(sales.filter(r => r.kind === 'stay'), r => r.paid_amount || 0);
+  const expByCat = {};
+  expenses.forEach(x => {
+    expByCat[x.category] = (expByCat[x.category] || 0) + x.amount;
+  });
+  return {
+    sales: salesAmt,
+    deposit,
+    extra: extraAmt,
+    cashIn,
+    cashOut,
+    cardOut,
+    netCash: cashIn - cashOut,
+    cashExpected: (cashStart || 0) + cashIn - cashOut,
+    stayN,
+    stayCont: cont.length,
+    dayN,
+    stayAmt,
+    dayAmt: salesAmt - stayAmt - extraAmt,
+    occ: sellable ? Math.round((stayN + cont.length) / sellable * 1000) / 10 : 0,
+    adr: stayN ? Math.round(stayAmt / stayN) : 0,
+    sellable,
+    grid,
+    channels,
+    expByCat
+  };
+}
+function Close({
+  sb,
+  me,
+  branch
+}) {
+  const [day, setDay] = useState(bizOf(Date.now()));
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({
+    cashStart: '',
+    cashEnd: '',
+    staffDay: '',
+    staffNight: '',
+    note: ''
+  });
+  const [ex, setEx] = useState({
+    cat: '종량제봉투',
+    method: 'cash',
+    amount: '',
+    memo: ''
+  });
+  const [xc, setXc] = useState({
+    item: '레이트체크아웃',
+    room: '',
+    method: 'cash',
+    amount: ''
+  });
+  const [confirm, setConfirm] = useState(false);
+  const isMaster = me.role === 'master',
+    canEdit = me.role !== 'owner';
+  const load = useCallback(async () => {
+    const [a, b] = bizRange(day);
+    const m0 = day.slice(0, 8) + '01';
+    const [r1, r2, r3, r4, r5, r6, r7] = await Promise.all([sb.from('reservation').select('id,kind,check_in,check_out,room_id,guest_name,paid_amount,pay_method,channel_id,status,room(room_no)').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', b.toISOString()).gt('check_out', a.toISOString()).order('check_in'), sb.from('channel').select('id,name,commission_rate'), sb.from('extra_charge').select('id,room_no,item,pay_method,amount').eq('branch_id', branch.id).eq('biz_date', day).order('created_at'), sb.from('expense').select('id,category,pay_method,amount,memo').eq('branch_id', branch.id).eq('biz_date', day).order('created_at'), sb.from('daily_close').select('*').eq('branch_id', branch.id).gte('biz_date', m0).lte('biz_date', day).order('biz_date'), sb.from('room').select('id,blocked').eq('branch_id', branch.id), sb.from('daily_close').select('biz_date,cash_end').eq('branch_id', branch.id).lt('biz_date', day).order('biz_date', {
+      ascending: false
+    }).limit(1)]);
+    const e = [r1, r2, r3, r4, r5, r6, r7].find(x => x.error);
+    if (e) {
+      setErr(e.error.message);
+      return;
+    }
+    setErr('');
+    const rows = r1.data;
+    const sales = rows.filter(r => {
+      const t = new Date(r.check_in);
+      return t >= a && t < b;
+    });
+    const cont = rows.filter(r => r.kind === 'stay' && new Date(r.check_in) < a && new Date(r.check_out) > b);
+    const closes = r5.data;
+    const cur = closes.find(c => c.biz_date === day) || null;
+    const prev = (r7.data || [])[0];
+    setD({
+      sales,
+      cont,
+      chans: Object.fromEntries(r2.data.map(c => [c.id, c])),
+      extras: r3.data,
+      expenses: r4.data,
+      closes,
+      cur,
+      sellable: r6.data.filter(r => !r.blocked).length,
+      prevCash: prev ? prev.cash_end : null
+    });
+    setForm(cur ? {
+      cashStart: String(cur.cash_start),
+      cashEnd: String(cur.cash_end),
+      staffDay: cur.staff_day || '',
+      staffNight: cur.staff_night || '',
+      note: cur.note || ''
+    } : f => ({
+      ...f,
+      cashStart: f.cashStart || (prev ? String(prev.cash_end) : '')
+    }));
+  }, [sb, branch.id, day]);
+  useEffect(() => {
+    setD(null);
+    setConfirm(false);
+    setMsg('');
+    setForm({
+      cashStart: '',
+      cashEnd: '',
+      staffDay: '',
+      staffNight: '',
+      note: ''
+    });
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const f = 'branch_id=eq.' + branch.id;
+    const ch = sb.channel('close-' + branch.id).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'reservation',
+      filter: f
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'expense',
+      filter: f
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'extra_charge',
+      filter: f
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'daily_close',
+      filter: f
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, branch.id, load]);
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => setMsg(''), 3500);
+    return () => clearTimeout(t);
+  }, [msg]);
+  if (!d) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const closed = d.cur && d.cur.status === 'closed';
+  const locked = closed && !isMaster;
+  const editable = canEdit && !closed;
+  const S = closeSummary({
+    ...d,
+    cashStart: num(form.cashStart)
+  });
+  const cashEnd = num(form.cashEnd),
+    diff = form.cashEnd === '' ? null : cashEnd - S.cashExpected;
+  const monthPrev = d.closes.filter(c => c.biz_date < day && c.status === 'closed').reduce((a, c) => a + ((c.summary || {}).sales || 0), 0);
+  const monthSales = monthPrev + S.sales;
+  const monthDeposit = d.closes.filter(c => c.biz_date < day && c.status === 'closed').reduce((a, c) => a + ((c.summary || {}).deposit || 0), 0) + S.deposit;
+  const [ra, rb] = bizRange(day);
+  const dd = x => `${x.getMonth() + 1}/${x.getDate()} ${pad(x.getHours())}:00`;
+  const run = async (fn, ok) => {
+    setBusy(true);
+    setErr('');
+    const {
+      error
+    } = await fn();
+    setBusy(false);
+    if (error) setErr(error.message);else {
+      if (ok) setMsg(ok);
+      load();
+    }
+  };
+  const addEx = () => run(() => sb.from('expense').insert({
+    branch_id: branch.id,
+    biz_date: day,
+    category: ex.cat,
+    pay_method: ex.method,
+    amount: num(ex.amount),
+    memo: ex.memo.trim() || null
+  }), '지출 추가').then(() => setEx(e => ({
+    ...e,
+    amount: '',
+    memo: ''
+  })));
+  const addXc = () => run(() => sb.from('extra_charge').insert({
+    branch_id: branch.id,
+    biz_date: day,
+    item: xc.item,
+    room_no: xc.room.trim() || null,
+    pay_method: xc.method,
+    amount: num(xc.amount)
+  }), '추가요금 입력').then(() => setXc(x => ({
+    ...x,
+    amount: '',
+    room: ''
+  })));
+  const del = (t, id) => run(() => sb.from(t).delete().eq('id', id), '삭제');
+  const doClose = () => {
+    const row = {
+      branch_id: branch.id,
+      biz_date: day,
+      status: 'closed',
+      cash_start: num(form.cashStart),
+      cash_end: cashEnd,
+      staff_day: form.staffDay.trim() || null,
+      staff_night: form.staffNight.trim() || null,
+      note: form.note.trim() || null,
+      summary: S
+    };
+    setConfirm(false);
+    return run(() => d.cur ? sb.from('daily_close').update(row).eq('id', d.cur.id) : sb.from('daily_close').insert(row), `${day} 마감 완료 — 매출 ${won(S.sales)}원 저장`);
+  };
+  const reopen = () => run(() => sb.from('daily_close').update({
+    status: 'reopened',
+    reopened_by: me.id || null,
+    reopened_at: new Date().toISOString()
+  }).eq('id', d.cur.id), '재오픈 — 수정 후 다시 마감');
+  const mlabel = m => PAYL[m] || m;
+  const G = (k, m) => (S.grid[k] || {})[m] || {
+    n: 0,
+    amt: 0
+  };
+  const rowSum = k => PAY.reduce((a, [m]) => ({
+    n: a.n + G(k, m).n,
+    amt: a.amt + G(k, m).amt
+  }), {
+    n: 0,
+    amt: 0
+  });
+  return /*#__PURE__*/React.createElement("div", {
+    className: "close"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cbar card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cday"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
+    onClick: () => {
+      const x = new Date(day + 'T12:00:00');
+      x.setDate(x.getDate() - 1);
+      setDay(ymd(x));
+    }
+  }, "‹"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: day,
+    onChange: e => e.target.value && setDay(e.target.value)
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
+    onClick: () => {
+      const x = new Date(day + 'T12:00:00');
+      x.setDate(x.getDate() + 1);
+      setDay(ymd(x));
+    }
+  }, "›"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "영업일 ", dd(ra), " ~ ", dd(rb))), /*#__PURE__*/React.createElement("div", {
+    className: "cstat"
+  }, closed ? /*#__PURE__*/React.createElement("span", {
+    className: "badge done"
+  }, "마감 완료 · ", fmtT(d.cur.closed_at)) : d.cur ? /*#__PURE__*/React.createElement("span", {
+    className: "badge reopen"
+  }, "재오픈됨 — 다시 마감 필요") : /*#__PURE__*/React.createElement("span", {
+    className: "badge open"
+  }, "마감 전"), closed && isMaster && /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    disabled: busy,
+    onClick: reopen
+  }, "재오픈"))), err && /*#__PURE__*/React.createElement("div", {
+    className: "err bar"
+  }, err), msg && /*#__PURE__*/React.createElement("div", {
+    className: "toast"
+  }, msg), /*#__PURE__*/React.createElement("div", {
+    className: "kpis"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "일매출 (판매가)"), /*#__PURE__*/React.createElement("b", {
+    className: "won"
+  }, won(S.sales), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "추가요금 ", won(S.extra), "원 포함")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi stay"
+  }, /*#__PURE__*/React.createElement("span", null, "입금가 합계"), /*#__PURE__*/React.createElement("b", {
+    className: "won"
+  }, won(S.deposit), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "채널 수수료 차감")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi empty"
+  }, /*#__PURE__*/React.createElement("span", null, "실 현금매출"), /*#__PURE__*/React.createElement("b", {
+    className: "won"
+  }, won(S.netCash), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "현금매출 ", won(S.cashIn), " − 현금지출 ", won(S.cashOut))), /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "숙박 · 대실"), /*#__PURE__*/React.createElement("b", null, S.stayN, /*#__PURE__*/React.createElement("small", null, " +재숙 ", S.stayCont), " · ", S.dayN), /*#__PURE__*/React.createElement("em", null, "가동률 ", S.occ, "% · ADR ", won(S.adr))), /*#__PURE__*/React.createElement("div", {
+    className: "kpi day"
+  }, /*#__PURE__*/React.createElement("span", null, "월 누적 매출"), /*#__PURE__*/React.createElement("b", {
+    className: "won"
+  }, won(monthSales), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "입금가 ", won(monthDeposit), "원 · 마감분+오늘")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "지출"), /*#__PURE__*/React.createElement("b", {
+    className: "won"
+  }, won(S.cashOut + S.cardOut), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "현금 ", won(S.cashOut), " · 카드 ", won(S.cardOut)))), /*#__PURE__*/React.createElement("div", {
+    className: "cgrid"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ccol"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ch"
+  }, /*#__PURE__*/React.createElement("b", null, "일일 영업현황"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "건 / 금액")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl ctbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "구분"), PAY.map(([m, l]) => /*#__PURE__*/React.createElement("th", {
+    key: m,
+    className: "num"
+  }, l)), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "소계"))), /*#__PURE__*/React.createElement("tbody", null, [['stay', '숙박'], ['day', '대실'], ['extra', '추가']].map(([k, l]) => /*#__PURE__*/React.createElement("tr", {
+    key: k
+  }, /*#__PURE__*/React.createElement("td", null, l), PAY.map(([m]) => /*#__PURE__*/React.createElement("td", {
+    key: m,
+    className: "num"
+  }, G(k, m).n ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("em", null, G(k, m).n), " ", won(G(k, m).amt)) : /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, "-"))), /*#__PURE__*/React.createElement("td", {
+    className: "num b"
+  }, /*#__PURE__*/React.createElement("em", null, rowSum(k).n), " ", won(rowSum(k).amt)))), /*#__PURE__*/React.createElement("tr", {
+    className: "tot"
+  }, /*#__PURE__*/React.createElement("td", null, "합계"), PAY.map(([m]) => {
+    const t = ['stay', 'day', 'extra'].reduce((a, k) => a + G(k, m).amt, 0);
+    return /*#__PURE__*/React.createElement("td", {
+      key: m,
+      className: "num"
+    }, won(t));
+  }), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, won(S.sales))))))), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ch"
+  }, /*#__PURE__*/React.createElement("b", null, "채널별 매출"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "입금가 = 판매가 × (1 − 수수료)")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl ctbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "채널"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "숙박"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "대실"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "판매가"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "수수료"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "입금가"))), /*#__PURE__*/React.createElement("tbody", null, S.channels.map(c => /*#__PURE__*/React.createElement("tr", {
+    key: c.name
+  }, /*#__PURE__*/React.createElement("td", null, c.name), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, /*#__PURE__*/React.createElement("em", null, c.stayN), " ", won(c.stayAmt)), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, /*#__PURE__*/React.createElement("em", null, c.dayN), " ", won(c.dayAmt)), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, won(c.total)), /*#__PURE__*/React.createElement("td", {
+    className: "num muted"
+  }, Math.round(c.rate * 100), "%"), /*#__PURE__*/React.createElement("td", {
+    className: "num b"
+  }, won(c.deposit)))), !S.channels.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: "6",
+    className: "muted pad"
+  }, "이 영업일 입실 예약 없음")), S.channels.length > 0 && /*#__PURE__*/React.createElement("tr", {
+    className: "tot"
+  }, /*#__PURE__*/React.createElement("td", null, "합계"), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, S.stayN), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, S.dayN), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, won(S.sales - S.extra)), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, won(S.deposit - S.extra))))))), /*#__PURE__*/React.createElement("details", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("summary", null, /*#__PURE__*/React.createElement("b", null, "판매 내역"), " ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "입실 ", d.sales.length, "건 · 재숙 ", d.cont.length, "건")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "입실"), /*#__PURE__*/React.createElement("th", null, "구분"), /*#__PURE__*/React.createElement("th", null, "객실"), /*#__PURE__*/React.createElement("th", null, "채널"), /*#__PURE__*/React.createElement("th", null, "예약자"), /*#__PURE__*/React.createElement("th", null, "수단"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "금액"))), /*#__PURE__*/React.createElement("tbody", null, d.sales.map(r => /*#__PURE__*/React.createElement("tr", {
+    key: r.id
+  }, /*#__PURE__*/React.createElement("td", null, fmtT(r.check_in)), /*#__PURE__*/React.createElement("td", null, r.kind === 'stay' ? '숙박' : '대실'), /*#__PURE__*/React.createElement("td", null, (r.room || {}).room_no || '미배정'), /*#__PURE__*/React.createElement("td", null, (d.chans[r.channel_id] || {}).name || '-'), /*#__PURE__*/React.createElement("td", null, r.guest_name || '-'), /*#__PURE__*/React.createElement("td", null, mlabel(r.pay_method)), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, won(r.paid_amount)))), d.cont.map(r => /*#__PURE__*/React.createElement("tr", {
+    key: r.id,
+    className: "cont"
+  }, /*#__PURE__*/React.createElement("td", null, "재숙"), /*#__PURE__*/React.createElement("td", null, "숙박"), /*#__PURE__*/React.createElement("td", null, (r.room || {}).room_no || '미배정'), /*#__PURE__*/React.createElement("td", null, (d.chans[r.channel_id] || {}).name || '-'), /*#__PURE__*/React.createElement("td", null, r.guest_name || '-'), /*#__PURE__*/React.createElement("td", null, "-"), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, "0")))))))), /*#__PURE__*/React.createElement("div", {
+    className: "ccol"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ch"
+  }, /*#__PURE__*/React.createElement("b", null, "추가요금"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, won(S.extra), "원")), d.extras.map(x => /*#__PURE__*/React.createElement("div", {
+    key: x.id,
+    className: "li"
+  }, /*#__PURE__*/React.createElement("span", null, x.item, x.room_no ? ` · ${x.room_no}호` : ''), /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, mlabel(x.pay_method)), /*#__PURE__*/React.createElement("b", null, won(x.amount)), editable && /*#__PURE__*/React.createElement("button", {
+    className: "x",
+    onClick: () => del('extra_charge', x.id)
+  }, "✕"))), editable && /*#__PURE__*/React.createElement("div", {
+    className: "addrow"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: xc.item,
+    onChange: e => setXc({
+      ...xc,
+      item: e.target.value
+    })
+  }, EXTRA_ITEMS.map(i => /*#__PURE__*/React.createElement("option", {
+    key: i
+  }, i))), /*#__PURE__*/React.createElement("input", {
+    value: xc.room,
+    onChange: e => setXc({
+      ...xc,
+      room: e.target.value
+    }),
+    placeholder: "객실",
+    className: "w60"
+  }), /*#__PURE__*/React.createElement("select", {
+    value: xc.method,
+    onChange: e => setXc({
+      ...xc,
+      method: e.target.value
+    })
+  }, PAY.map(([m, l]) => /*#__PURE__*/React.createElement("option", {
+    key: m,
+    value: m
+  }, l))), /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    value: xc.amount,
+    onChange: e => setXc({
+      ...xc,
+      amount: e.target.value
+    }),
+    placeholder: "금액"
+  }), /*#__PURE__*/React.createElement("button", {
+    disabled: busy || !num(xc.amount),
+    onClick: addXc
+  }, "추가"))), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ch"
+  }, /*#__PURE__*/React.createElement("b", null, "유동지출"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "현금 ", won(S.cashOut), " · 카드 ", won(S.cardOut))), d.expenses.map(x => /*#__PURE__*/React.createElement("div", {
+    key: x.id,
+    className: "li"
+  }, /*#__PURE__*/React.createElement("span", null, x.category, x.memo ? ` · ${x.memo}` : ''), /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, x.pay_method === 'cash' ? '현금' : '카드'), /*#__PURE__*/React.createElement("b", null, won(x.amount)), editable && /*#__PURE__*/React.createElement("button", {
+    className: "x",
+    onClick: () => del('expense', x.id)
+  }, "✕"))), !d.expenses.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "지출 없음"), editable && /*#__PURE__*/React.createElement("div", {
+    className: "addrow"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: ex.cat,
+    onChange: e => setEx({
+      ...ex,
+      cat: e.target.value
+    })
+  }, EXP_CATS.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c
+  }, c))), /*#__PURE__*/React.createElement("select", {
+    value: ex.method,
+    onChange: e => setEx({
+      ...ex,
+      method: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: "cash"
+  }, "현금"), /*#__PURE__*/React.createElement("option", {
+    value: "card"
+  }, "카드")), /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    value: ex.amount,
+    onChange: e => setEx({
+      ...ex,
+      amount: e.target.value
+    }),
+    placeholder: "금액"
+  }), /*#__PURE__*/React.createElement("input", {
+    value: ex.memo,
+    onChange: e => setEx({
+      ...ex,
+      memo: e.target.value
+    }),
+    placeholder: "내용"
+  }), /*#__PURE__*/React.createElement("button", {
+    disabled: busy || !num(ex.amount),
+    onClick: addEx
+  }, "추가"))), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ch"
+  }, /*#__PURE__*/React.createElement("b", null, "현금시재 · 근무자")), /*#__PURE__*/React.createElement("div", {
+    className: "frow"
+  }, /*#__PURE__*/React.createElement("label", null, "시재 시작", /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    disabled: !editable,
+    value: form.cashStart,
+    onChange: e => setForm({
+      ...form,
+      cashStart: e.target.value
+    }),
+    placeholder: d.prevCash != null ? `전일 마감 ${won(d.prevCash)}` : '0'
+  })), /*#__PURE__*/React.createElement("label", null, "시재 마감 (실제)", /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    disabled: !editable,
+    value: form.cashEnd,
+    onChange: e => setForm({
+      ...form,
+      cashEnd: e.target.value
+    }),
+    placeholder: won(S.cashExpected)
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: 'cashchk' + (diff == null ? '' : diff === 0 ? ' ok' : ' bad')
+  }, "예상 마감시재 ", /*#__PURE__*/React.createElement("b", null, won(S.cashExpected), "원"), diff != null && (diff === 0 ? ' · 일치' : ` · 차액 ${diff > 0 ? '+' : ''}${won(diff)}원`)), /*#__PURE__*/React.createElement("div", {
+    className: "frow"
+  }, /*#__PURE__*/React.createElement("label", null, "주간 근무자", /*#__PURE__*/React.createElement("input", {
+    disabled: !editable,
+    value: form.staffDay,
+    onChange: e => setForm({
+      ...form,
+      staffDay: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("label", null, "야간 근무자", /*#__PURE__*/React.createElement("input", {
+    disabled: !editable,
+    value: form.staffNight,
+    onChange: e => setForm({
+      ...form,
+      staffNight: e.target.value
+    })
+  }))), /*#__PURE__*/React.createElement("label", null, "특이사항 · 인수인계", /*#__PURE__*/React.createElement("textarea", {
+    disabled: !editable,
+    value: form.note,
+    onChange: e => setForm({
+      ...form,
+      note: e.target.value
+    }),
+    placeholder: "고객 클레임, 시설 이상, 다음 근무자 전달사항"
+  }))), canEdit && !closed && (!confirm ? /*#__PURE__*/React.createElement("button", {
+    className: "big closebtn",
+    disabled: busy || form.cashEnd === '',
+    onClick: () => setConfirm(true)
+  }, form.cashEnd === '' ? '시재 마감 입력 후 마감' : `${day} 마감`) : /*#__PURE__*/React.createElement("div", {
+    className: "card csec confirm"
+  }, /*#__PURE__*/React.createElement("b", null, day, " 영업일을 마감할까?"), /*#__PURE__*/React.createElement("div", {
+    className: "small"
+  }, "일매출 ", won(S.sales), "원 · 입금가 ", won(S.deposit), "원 · 실현금 ", won(S.netCash), "원", diff ? ` · 시재 차액 ${won(diff)}원` : ''), /*#__PURE__*/React.createElement("div", {
+    className: "small muted"
+  }, "마감 후에는 마스터만 재오픈해서 고칠 수 있음"), /*#__PURE__*/React.createElement("div", {
+    className: "row"
+  }, /*#__PURE__*/React.createElement("button", {
+    disabled: busy,
+    onClick: doClose
+  }, "마감 확정"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: () => setConfirm(false)
+  }, "취소")))), locked && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "마감된 영업일 — 수정은 마스터 재오픈 필요"))));
+}
+
 /* ───────── 마스터: 전 업장 현황 ───────── */
 function Overview({
   sb,
@@ -1764,6 +2463,7 @@ const ICON = {
   board: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   resv: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 12h3M8 16h6',
   tet: 'M3 6h8M3 12h13M3 18h6M14 6h7M19 12h2M12 18h9',
+  close: 'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11',
   all: 'M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01',
   out: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10'
 };
@@ -1781,7 +2481,7 @@ const Ico = ({
 }, /*#__PURE__*/React.createElement("path", {
   d: d
 }));
-const PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스']];
+const PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스'], ['close', '일 마감']];
 function BranchSelect({
   branches,
   value,
@@ -2024,6 +2724,14 @@ function App() {
     sb: sb,
     me: me,
     branch: branch
+  }), tab === 'close' && branch && /*#__PURE__*/React.createElement(Close, {
+    key: 'c' + bid,
+    sb: sb,
+    me: {
+      ...me,
+      id: session.user.id
+    },
+    branch: branch
   })), /*#__PURE__*/React.createElement("nav", {
     className: "mtab"
   }, isMaster && /*#__PURE__*/React.createElement("button", {
@@ -2037,7 +2745,7 @@ function App() {
     onClick: () => setTab(k)
   }, /*#__PURE__*/React.createElement(Ico, {
     d: ICON[k]
-  }), /*#__PURE__*/React.createElement("span", null, l)))));
+  }), /*#__PURE__*/React.createElement("span", null, l.replace('배정 ', ''))))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));</script>
 </body></html>
