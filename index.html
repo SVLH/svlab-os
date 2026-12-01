@@ -206,6 +206,33 @@ button.ai{background:linear-gradient(135deg,#4C84FF,#1E4FD8);margin-left:auto}
 .chips button,.cand,.qchip,.qcard,.tbl select{font-weight:500}
 .chips button:hover,.cand:hover,.qchip:hover{background:var(--blue-s)}
 .queue{background:#fff;border:1px dashed #BFD0F5;border-radius:14px;padding:10px 12px;margin:0}
+/* 마스터: 전 업장 현황 */
+.ov{display:flex;flex-direction:column;gap:14px}
+.kpis.k5{grid-template-columns:1.4fr repeat(4,1fr)}
+.kpi b.won{font-size:24px}.kpi b small,.kpi b.won small{font-size:13px;color:var(--sub);margin-left:2px;font-weight:600}
+.ovgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
+.bcard{padding:18px;display:flex;flex-direction:column;gap:14px}
+.bh{display:flex;justify-content:space-between;align-items:center}
+.bh b{font-size:17px;letter-spacing:-.02em}.code{font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-s);padding:2px 7px;border-radius:6px;margin-left:8px}
+.bmain{display:flex;align-items:center;gap:16px}
+.ring.sm{width:64px;height:64px}.ring.sm::before{inset:7px}.ring.sm b{font-size:17px}
+.bstat{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.sbar{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--line2)}
+.sbar i{display:block;height:100%}
+.sbar i.stay,.slegend i.stay{background:var(--blue)}.sbar i.day,.slegend i.day{background:var(--purple)}
+.sbar i.empty,.slegend i.empty{background:#BFE8D9}.sbar i.blocked,.slegend i.blocked{background:var(--red)}
+.slegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.slegend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+.bnums{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:8px}
+.bnums div{background:var(--bg);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.bnums span{font-size:11.5px;color:var(--sub);font-weight:600}.bnums b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bnums .alert{background:var(--blue);color:#fff}.bnums .alert span{color:rgba(255,255,255,.8)}
+.bnotes{border-top:1px solid var(--line2);padding-top:10px;display:flex;flex-direction:column;gap:5px}
+.note{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.note b{display:inline-block;min-width:38px}
+.note.bad{color:var(--red)}
+.upd{text-align:right}
+@media (max-width:1180px){.kpis.k5{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:860px){.kpis.k5{grid-template-columns:repeat(2,1fr)}.ovgrid{grid-template-columns:1fr}.bnums{grid-template-columns:1fr 1fr}.bnums div:last-child{grid-column:1/-1}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1520,6 +1547,205 @@ function Tetris({
   }, "미배정 없음"))));
 }
 
+/* ───────── 마스터: 전 업장 현황 ───────── */
+function Overview({
+  sb,
+  branches,
+  onOpen
+}) {
+  const [rooms, setRooms] = useState([]);
+  const [resv, setResv] = useState([]);
+  const [err, setErr] = useState('');
+  const [now, setNow] = useState(new Date());
+  const [at, setAt] = useState(null);
+  const load = useCallback(async () => {
+    const s0 = new Date();
+    s0.setHours(0, 0, 0, 0);
+    const e0 = new Date(s0);
+    e0.setDate(e0.getDate() + 1);
+    e0.setHours(12, 0, 0, 0);
+    const [r1, r2] = await Promise.all([sb.from('room').select('id,branch_id,room_no,blocked,block_reason,memo,room_type(tier)').order('room_no'), sb.from('reservation').select('id,branch_id,kind,check_in,check_out,room_id,paid_amount,status').eq('status', 'active').lt('check_in', e0.toISOString()).gt('check_out', s0.toISOString())]);
+    if (r1.error || r2.error) {
+      setErr((r1.error || r2.error).message);
+      return;
+    }
+    setErr('');
+    setRooms(r1.data);
+    setResv(r2.data);
+    setNow(new Date());
+    setAt(new Date());
+  }, [sb]);
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 60000);
+    return () => clearInterval(t);
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('overview').on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'room'
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'reservation'
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, load]);
+  const day0 = new Date(now);
+  day0.setHours(0, 0, 0, 0);
+  const day1 = new Date(day0);
+  day1.setDate(day1.getDate() + 1);
+  const isToday = r => {
+    const t = new Date(r.check_in);
+    return t >= day0 && t < day1;
+  };
+  const rows = useMemo(() => branches.map(b => {
+    const rm = rooms.filter(r => r.branch_id === b.id);
+    const rv = resv.filter(r => r.branch_id === b.id);
+    const s = {
+      b,
+      total: rm.length,
+      stay: 0,
+      day: 0,
+      empty: 0,
+      blocked: 0
+    };
+    rm.forEach(r => {
+      s[roomState(r, rv, now).k]++;
+    });
+    const sellable = s.total - s.blocked;
+    s.occ = sellable ? Math.round((s.stay + s.day) / sellable * 100) : 0;
+    const td = rv.filter(isToday);
+    s.inStay = td.filter(r => r.kind === 'stay').length;
+    s.inDay = td.filter(r => r.kind !== 'stay').length;
+    s.unassigned = rv.filter(r => !r.room_id && new Date(r.check_out) > now).length;
+    s.paid = td.reduce((a, r) => a + (Number(r.paid_amount) || 0), 0);
+    s.blockedList = rm.filter(r => r.blocked);
+    s.memoList = rm.filter(r => r.memo && !r.blocked);
+    return s;
+  }), [branches, rooms, resv, now]);
+  const T = rows.reduce((a, s) => ({
+    total: a.total + s.total,
+    blocked: a.blocked + s.blocked,
+    used: a.used + s.stay + s.day,
+    inStay: a.inStay + s.inStay,
+    inDay: a.inDay + s.inDay,
+    unassigned: a.unassigned + s.unassigned,
+    paid: a.paid + s.paid
+  }), {
+    total: 0,
+    blocked: 0,
+    used: 0,
+    inStay: 0,
+    inDay: 0,
+    unassigned: 0,
+    paid: 0
+  });
+  const tOcc = T.total - T.blocked ? Math.round(T.used / (T.total - T.blocked) * 100) : 0;
+  const seg = (s, k) => (s.total ? s[k] / s.total * 100 : 0) + '%';
+  return /*#__PURE__*/React.createElement("div", {
+    className: "ov"
+  }, err && /*#__PURE__*/React.createElement("div", {
+    className: "err bar"
+  }, err), /*#__PURE__*/React.createElement("div", {
+    className: "kpis k5"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpi occ"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ring",
+    style: {
+      '--p': tOcc
+    }
+  }, /*#__PURE__*/React.createElement("b", null, tOcc, /*#__PURE__*/React.createElement("small", null, "%"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "전 업장 가동률"), /*#__PURE__*/React.createElement("em", null, branches.length, "개 업장 · 판매가능 ", T.total - T.blocked, "실"))), /*#__PURE__*/React.createElement("div", {
+    className: "kpi stay"
+  }, /*#__PURE__*/React.createElement("span", null, "오늘 숙박"), /*#__PURE__*/React.createElement("b", null, T.inStay), /*#__PURE__*/React.createElement("em", null, "오늘 입실 기준")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi day"
+  }, /*#__PURE__*/React.createElement("span", null, "오늘 대실"), /*#__PURE__*/React.createElement("b", null, T.inDay), /*#__PURE__*/React.createElement("em", null, "오늘 입실 기준")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "오늘 결제"), /*#__PURE__*/React.createElement("b", {
+    className: "won"
+  }, won(T.paid), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "입력된 결제금액 합")), /*#__PURE__*/React.createElement("div", {
+    className: 'kpi queue-k' + (T.unassigned ? ' hot' : '')
+  }, /*#__PURE__*/React.createElement("span", null, "미배정"), /*#__PURE__*/React.createElement("b", null, T.unassigned), /*#__PURE__*/React.createElement("em", null, T.unassigned ? '배정 필요' : '모두 배정됨'))), /*#__PURE__*/React.createElement("div", {
+    className: "ovgrid"
+  }, rows.map(s => /*#__PURE__*/React.createElement("div", {
+    key: s.b.id,
+    className: "card bcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "bh"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, s.b.name), /*#__PURE__*/React.createElement("span", {
+    className: "code"
+  }, s.b.code)), /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => onOpen(s.b.id)
+  }, "객실 현황 →")), /*#__PURE__*/React.createElement("div", {
+    className: "bmain"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ring sm",
+    style: {
+      '--p': s.occ
+    }
+  }, /*#__PURE__*/React.createElement("b", null, s.occ, /*#__PURE__*/React.createElement("small", null, "%"))), /*#__PURE__*/React.createElement("div", {
+    className: "bstat"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "sbar"
+  }, /*#__PURE__*/React.createElement("i", {
+    className: "stay",
+    style: {
+      width: seg(s, 'stay')
+    }
+  }), /*#__PURE__*/React.createElement("i", {
+    className: "day",
+    style: {
+      width: seg(s, 'day')
+    }
+  }), /*#__PURE__*/React.createElement("i", {
+    className: "empty",
+    style: {
+      width: seg(s, 'empty')
+    }
+  }), /*#__PURE__*/React.createElement("i", {
+    className: "blocked",
+    style: {
+      width: seg(s, 'blocked')
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "slegend"
+  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    className: "stay"
+  }), "숙박 ", s.stay), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    className: "day"
+  }), "대실 ", s.day), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    className: "empty"
+  }), "공실 ", s.empty), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", {
+    className: "blocked"
+  }), "불가 ", s.blocked)))), /*#__PURE__*/React.createElement("div", {
+    className: "bnums"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "오늘 입실"), /*#__PURE__*/React.createElement("b", null, "숙박 ", s.inStay, " · 대실 ", s.inDay)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "오늘 결제"), /*#__PURE__*/React.createElement("b", null, won(s.paid), "원")), /*#__PURE__*/React.createElement("div", {
+    className: s.unassigned ? 'alert' : ''
+  }, /*#__PURE__*/React.createElement("span", null, "미배정"), /*#__PURE__*/React.createElement("b", null, s.unassigned, "건"))), (s.blockedList.length > 0 || s.memoList.length > 0) && /*#__PURE__*/React.createElement("div", {
+    className: "bnotes"
+  }, s.blockedList.map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "note bad"
+  }, /*#__PURE__*/React.createElement("b", null, r.room_no), " 사용불가 · ", r.block_reason)), s.memoList.slice(0, 4).map(r => /*#__PURE__*/React.createElement("div", {
+    key: r.id,
+    className: "note"
+  }, /*#__PURE__*/React.createElement("b", null, r.room_no), " 📌 ", r.memo)), s.memoList.length > 4 && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "메모 ", s.memoList.length - 4, "건 더")), !s.blockedList.length && !s.memoList.length && /*#__PURE__*/React.createElement("div", {
+    className: "bnotes"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "사용불가·메모 없음"))))), at && /*#__PURE__*/React.createElement("div", {
+    className: "muted small upd"
+  }, fmtT(at), " 기준 · 1분마다·변경 즉시 갱신"));
+}
+
 /* ───────── 앱 셸: 업장 드롭다운 + 사이드바 대시보드 ───────── */
 const LSB = 'svlab-os-branch';
 const getB = () => {
@@ -1538,6 +1764,7 @@ const ICON = {
   board: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   resv: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 12h3M8 16h6',
   tet: 'M3 6h8M3 12h13M3 18h6M14 6h7M19 12h2M12 18h9',
+  all: 'M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01',
   out: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10'
 };
 const Ico = ({
@@ -1628,6 +1855,7 @@ function App() {
   const [branches, setBranches] = useState(null);
   const [bid, setBid] = useState(getB);
   const [tab, setTab] = useState('board');
+  const isMaster = me && me.role === 'master';
   useEffect(() => {
     if (!sb) return;
     sb.auth.getSession().then(({
@@ -1652,6 +1880,7 @@ function App() {
       }
       setMe(u.data);
       setMeErr('');
+      if (u.data.role === 'master' && !getB()) setTab('all'); // 마스터는 업장 미선택 시 전 업장 현황부터
       const b = await sb.from('branch').select('id,code,name').order('code');
       if (!b.error) {
         setBranches(b.data);
@@ -1703,13 +1932,17 @@ function App() {
     onClick: out
   }, "로그아웃")));
   const branch = branches.find(b => b.id === bid);
-  if (!branch) return /*#__PURE__*/React.createElement(Entry, {
+  if (!branch && !(isMaster && tab === 'all')) return /*#__PURE__*/React.createElement(Entry, {
     me: me,
     branches: branches,
     onEnter: enter,
     onOut: out
   });
-  const title = (PAGES.find(p => p[0] === tab) || [])[1];
+  const title = tab === 'all' ? '전 업장 현황' : (PAGES.find(p => p[0] === tab) || [])[1];
+  const openBranch = id => {
+    enter(id);
+    setTab('board');
+  };
   return /*#__PURE__*/React.createElement("div", {
     className: "shell"
   }, /*#__PURE__*/React.createElement("aside", {
@@ -1734,7 +1967,16 @@ function App() {
     onClick: () => setTab(k)
   }, /*#__PURE__*/React.createElement(Ico, {
     d: ICON[k]
-  }), l))), /*#__PURE__*/React.createElement("div", {
+  }), l))), isMaster && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "slabel"
+  }, "마스터"), /*#__PURE__*/React.createElement("nav", {
+    className: "snav"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: tab === 'all' ? 'on' : '',
+    onClick: () => setTab('all')
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.all
+  }), "전 업장 현황"))), /*#__PURE__*/React.createElement("div", {
     className: "sfoot"
   }, /*#__PURE__*/React.createElement("div", {
     className: "avatar"
@@ -1758,29 +2000,38 @@ function App() {
     onChange: v => v && enter(v)
   })), /*#__PURE__*/React.createElement("h1", null, title, /*#__PURE__*/React.createElement("span", {
     className: "crumb"
-  }, branch.name)), /*#__PURE__*/React.createElement("div", {
+  }, tab === 'all' ? '마스터' : branch && branch.name)), /*#__PURE__*/React.createElement("div", {
     className: "topr"
   }, /*#__PURE__*/React.createElement("span", {
     className: "live"
-  }, /*#__PURE__*/React.createElement("i", null), "실시간"), /*#__PURE__*/React.createElement(Clock, null))), tab === 'board' && /*#__PURE__*/React.createElement(Board, {
+  }, /*#__PURE__*/React.createElement("i", null), "실시간"), /*#__PURE__*/React.createElement(Clock, null))), tab === 'all' && isMaster && /*#__PURE__*/React.createElement(Overview, {
+    sb: sb,
+    branches: branches,
+    onOpen: openBranch
+  }), tab === 'board' && branch && /*#__PURE__*/React.createElement(Board, {
     key: 'b' + bid,
     sb: sb,
     me: me,
     branch: branch
-  }), tab === 'resv' && /*#__PURE__*/React.createElement(Reservations, {
+  }), tab === 'resv' && branch && /*#__PURE__*/React.createElement(Reservations, {
     key: 'r' + bid,
     sb: sb,
     me: me,
     branch: branch,
     session: session
-  }), tab === 'tet' && /*#__PURE__*/React.createElement(Tetris, {
+  }), tab === 'tet' && branch && /*#__PURE__*/React.createElement(Tetris, {
     key: 't' + bid,
     sb: sb,
     me: me,
     branch: branch
   })), /*#__PURE__*/React.createElement("nav", {
     className: "mtab"
-  }, PAGES.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+  }, isMaster && /*#__PURE__*/React.createElement("button", {
+    className: tab === 'all' ? 'on' : '',
+    onClick: () => setTab('all')
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.all
+  }), /*#__PURE__*/React.createElement("span", null, "전 업장")), PAGES.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     className: tab === k ? 'on' : '',
     onClick: () => setTab(k)
