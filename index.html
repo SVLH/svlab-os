@@ -260,6 +260,34 @@ button.ai{background:linear-gradient(135deg,#4C84FF,#1E4FD8);margin-left:auto}
 input:disabled,textarea:disabled,select:disabled{background:var(--bg);color:var(--sub)}
 @media (max-width:1100px){.cgrid{grid-template-columns:1fr}}
 .tbl th.num{text-align:right}
+/* 월 결산 */
+.month{display:flex;flex-direction:column;gap:14px}
+.warnbar{background:#FFF4E0;color:#8A4B00;border-radius:12px;padding:10px 14px;font-size:13px}
+.report{padding:24px 26px;display:flex;flex-direction:column;gap:18px}
+.rh{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.rh h2{margin:2px 0 0;font-size:24px;letter-spacing:-.03em}
+.rk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rk>div{background:var(--bg);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.rk span{font-size:12px;color:var(--sub);font-weight:600}.rk b{font-size:24px;letter-spacing:-.03em}.rk em{font-style:normal;font-size:11.5px;color:var(--sub)}
+.rk .pos b{color:var(--blue)}.rk .neg b{color:var(--red)}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.rgrid.three{grid-template-columns:repeat(3,1fr)}
+.rgrid section{min-width:0;display:flex;flex-direction:column;gap:6px}
+.report h3{font-size:13px;margin:6px 0 2px;color:var(--sub)}.report h3.rsec{font-size:15px;color:var(--ink);border-top:1px solid var(--line);padding-top:14px;margin:0}
+.rl{display:grid;grid-template-columns:88px 1fr 96px 44px;align-items:center;gap:8px;font-size:13px}
+.rl i{display:block;height:8px;border-radius:5px;background:var(--blue);min-width:2px}.rl i.d{background:var(--purple)}.rl i.x{background:var(--amber)}
+.rl b{text-align:right}.rl em{font-style:normal;color:var(--sub);font-size:11.5px;text-align:right}
+.sh{display:flex;justify-content:space-between;border-bottom:1.5px solid var(--ink);padding-bottom:6px;margin-bottom:2px}.sh span{font-weight:800}
+.ri{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px dashed var(--line2)}
+.ri span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri.in input{width:120px;padding:5px 8px;text-align:right;font-size:13px}
+@media (max-width:1100px){.rgrid.three{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.rk{grid-template-columns:1fr 1fr}.rgrid,.rgrid.three{grid-template-columns:1fr}.report{padding:16px}}
+@media print{
+  .side,.top,.mtab,.noprint,.toast{display:none!important}
+  body,.main{background:#fff;padding:0}.report{border:0;box-shadow:none;padding:0}
+  .ri.in input{border:0;padding:0;background:none}
+  .rgrid.three{grid-template-columns:repeat(3,1fr)}.rk{grid-template-columns:repeat(4,1fr)}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -2246,6 +2274,386 @@ function Close({
   }, "마감된 영업일 — 수정은 마스터 재오픈 필요"))));
 }
 
+/* ───────── 월 결산 (월결산보고서) ───────── */
+const FIXED_ITEMS = ['카드수수료', '안마의자 렌탈료', '비품', '세탁', '야놀자 광고', '여기어때 광고', '4대보험', '전기', '가스', '상·하수도', '인터넷·전화·TV', '팩스·E/V 전화', '영화 VOD', '승강기 안전관리', '화재배상책임보험', '음식물보험', '카드단말기', '소방 안전관리', '전기 안전관리', '네이버 마케팅', '노무관리', '프린터 렌탈료', '소독 관리', '사업장 휴대폰', '정수기 렌탈료', '외부주차료', '온라인 물품구입비', '폐기물 처리비', '공기청정기·비데 렌탈료', '향기·방충', '사업소득세', '지방소득세', '갑근세'];
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const monthKey = d => d.slice(0, 7) + '-01';
+const shiftMonth = (m, k) => {
+  const d = new Date(m + 'T12:00:00');
+  d.setDate(1);
+  d.setMonth(d.getMonth() + k);
+  return ymd(d);
+};
+function Month({
+  sb,
+  me,
+  branch
+}) {
+  const [month, setMonth] = useState(monthKey(bizOf(Date.now())));
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [msg, setMsg] = useState('');
+  const [edit, setEdit] = useState({});
+  const [lab, setLab] = useState({
+    name: '',
+    position: '',
+    status: '재직',
+    amount: ''
+  });
+  const [showAll, setShowAll] = useState(false);
+  const canEdit = me.role === 'master' || me.role === 'remote';
+  const load = useCallback(async () => {
+    const end = shiftMonth(month, 1);
+    const [c, e, f, l, r] = await Promise.all([sb.from('daily_close').select('biz_date,status,summary').eq('branch_id', branch.id).gte('biz_date', month).lt('biz_date', end).order('biz_date'), sb.from('expense').select('category,pay_method,amount').eq('branch_id', branch.id).gte('biz_date', month).lt('biz_date', end), sb.from('fixed_cost').select('id,item,amount,memo').eq('branch_id', branch.id).eq('month', month), sb.from('labor_cost').select('id,name,position,status,amount,memo').eq('branch_id', branch.id).eq('month', month).order('created_at'), sb.from('room').select('id,blocked').eq('branch_id', branch.id)]);
+    const x = [c, e, f, l, r].find(q => q.error);
+    if (x) {
+      setErr(x.error.message);
+      return;
+    }
+    setErr('');
+    setEdit({});
+    setD({
+      closes: c.data,
+      expenses: e.data,
+      fixed: f.data,
+      labor: l.data,
+      sellable: r.data.filter(q => !q.blocked).length
+    });
+  }, [sb, branch.id, month]);
+  useEffect(() => {
+    setD(null);
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => setMsg(''), 3000);
+    return () => clearTimeout(t);
+  }, [msg]);
+  if (!d) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+
+  // 집계 (마감된 영업일만)
+  const days = new Date(new Date(month + 'T12:00:00').getFullYear(), new Date(month + 'T12:00:00').getMonth() + 1, 0).getDate();
+  const today = bizOf(Date.now());
+  const closed = d.closes.filter(c => c.status === 'closed');
+  const closedSet = new Set(closed.map(c => c.biz_date));
+  const missing = [];
+  for (let i = 1; i <= days; i++) {
+    const k = month.slice(0, 8) + pad(i);
+    if (k < today && !closedSet.has(k)) missing.push(i);
+  }
+  const S = closed.map(c => c.summary || {});
+  const tot = k => S.reduce((a, s) => a + (s[k] || 0), 0);
+  const sales = tot('sales'),
+    deposit = tot('deposit'),
+    stayN = tot('stayN'),
+    dayN = tot('dayN'),
+    stayAmt = tot('stayAmt'),
+    dayAmt = tot('dayAmt'),
+    extra = tot('extra');
+  const byMethod = Object.fromEntries(PAY.map(([m]) => [m, S.reduce((a, s) => a + ['stay', 'day', 'extra'].reduce((b, k) => b + (((s.grid || {})[k] || {})[m] || {
+    amt: 0
+  }).amt, 0), 0)]));
+  const chan = {};
+  S.forEach(s => (s.channels || []).forEach(c => {
+    const o = chan[c.name] = chan[c.name] || {
+      name: c.name,
+      stayN: 0,
+      stayAmt: 0,
+      dayN: 0,
+      dayAmt: 0,
+      deposit: 0
+    };
+    o.stayN += c.stayN;
+    o.stayAmt += c.stayAmt;
+    o.dayN += c.dayN;
+    o.dayAmt += c.dayAmt;
+    o.deposit += c.deposit;
+  }));
+  const chans = Object.values(chan).sort((a, b) => b.stayAmt + b.dayAmt - (a.stayAmt + a.dayAmt));
+  const third = [[1, 10], [11, 20], [21, days]].map(([a, b]) => closed.filter(c => {
+    const n = +c.biz_date.slice(8);
+    return n >= a && n <= b;
+  }).reduce((x, c) => x + ((c.summary || {}).sales || 0), 0));
+  const expCat = {};
+  d.expenses.forEach(x => {
+    expCat[x.category] = (expCat[x.category] || 0) + x.amount;
+  });
+  const varExp = d.expenses.reduce((a, x) => a + x.amount, 0);
+  const fixedMap = Object.fromEntries(d.fixed.map(f => [f.item, f]));
+  const fixedItems = [...FIXED_ITEMS, ...d.fixed.map(f => f.item).filter(i => !FIXED_ITEMS.includes(i))];
+  const otaFee = Math.max(0, sales - deposit);
+  const fixedTot = d.fixed.reduce((a, f) => a + f.amount, 0) + otaFee;
+  const laborTot = d.labor.reduce((a, l) => a + l.amount, 0);
+  const expTot = varExp + fixedTot + laborTot;
+  const profit = sales - expTot;
+  const nDays = closed.length;
+  const occ = nDays ? Math.round(S.reduce((a, s) => a + (s.occ || 0), 0) / nDays * 10) / 10 : 0;
+  const adr = stayN ? Math.round(stayAmt / stayN) : 0;
+  const revpar = nDays && d.sellable ? Math.round((stayAmt + dayAmt) / (d.sellable * nDays)) : 0;
+  const [yy, mm] = [month.slice(0, 4), +month.slice(5, 7)];
+  const run = async (fn, ok) => {
+    setErr('');
+    const {
+      error
+    } = await fn();
+    if (error) setErr(error.message);else {
+      if (ok) setMsg(ok);
+      load();
+    }
+  };
+  const saveFixed = item => {
+    const v = edit[item];
+    if (v == null) return;
+    const amount = num(v);
+    const cur = fixedMap[item];
+    if (cur && cur.amount === amount) {
+      setEdit(e => {
+        const n = {
+          ...e
+        };
+        delete n[item];
+        return n;
+      });
+      return;
+    }
+    return run(() => cur ? sb.from('fixed_cost').update({
+      amount,
+      updated_at: new Date().toISOString()
+    }).eq('id', cur.id) : sb.from('fixed_cost').insert({
+      branch_id: branch.id,
+      month,
+      item,
+      amount
+    }), `${item} 저장`);
+  };
+  const copyPrev = async () => {
+    const {
+      data,
+      error
+    } = await sb.from('fixed_cost').select('item,amount').eq('branch_id', branch.id).eq('month', shiftMonth(month, -1));
+    if (error) {
+      setErr(error.message);
+      return;
+    }
+    const rows = data.filter(p => !fixedMap[p.item]).map(p => ({
+      branch_id: branch.id,
+      month,
+      item: p.item,
+      amount: p.amount
+    }));
+    if (!rows.length) {
+      setMsg('가져올 전월 항목 없음');
+      return;
+    }
+    run(() => sb.from('fixed_cost').insert(rows), `전월 고정지출 ${rows.length}건 가져옴`);
+  };
+  const addLabor = () => run(() => sb.from('labor_cost').insert({
+    branch_id: branch.id,
+    month,
+    name: lab.name.trim(),
+    position: lab.position.trim() || null,
+    status: lab.status,
+    amount: num(lab.amount)
+  }), '인건비 추가').then(() => setLab({
+    name: '',
+    position: '',
+    status: '재직',
+    amount: ''
+  }));
+  const delLabor = id => run(() => sb.from('labor_cost').delete().eq('id', id), '삭제');
+  const shownFixed = canEdit && showAll ? fixedItems : fixedItems.filter(i => fixedMap[i] && fixedMap[i].amount);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "month"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cbar card noprint"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cday"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
+    onClick: () => setMonth(shiftMonth(month, -1))
+  }, "‹"), /*#__PURE__*/React.createElement("input", {
+    type: "month",
+    value: month.slice(0, 7),
+    onChange: e => e.target.value && setMonth(e.target.value + '-01')
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
+    onClick: () => setMonth(shiftMonth(month, 1))
+  }, "›"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "마감 ", nDays, "일 / ", days, "일")), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: () => window.print()
+  }, "인쇄 · PDF")), err && /*#__PURE__*/React.createElement("div", {
+    className: "err bar"
+  }, err), msg && /*#__PURE__*/React.createElement("div", {
+    className: "toast"
+  }, msg), missing.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "warnbar noprint"
+  }, "미마감 영업일 ", missing.length, "일 — ", missing.slice(0, 15).join(', '), "일", missing.length > 15 ? ' …' : '', " · 마감된 날만 집계됨"), /*#__PURE__*/React.createElement("div", {
+    className: "report card"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rh"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, branch.name), /*#__PURE__*/React.createElement("h2", null, yy, "년 ", mm, "월 결산 보고서")), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "마감 ", nDays, "일 기준", missing.length ? ` · 미마감 ${missing.length}일 제외` : '')), /*#__PURE__*/React.createElement("div", {
+    className: "rk"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "실질 총매출"), /*#__PURE__*/React.createElement("b", null, won(sales)), /*#__PURE__*/React.createElement("em", null, "입금가 ", won(deposit))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "총지출"), /*#__PURE__*/React.createElement("b", null, won(expTot)), /*#__PURE__*/React.createElement("em", null, "매출 대비 ", pct(expTot, sales), "%")), /*#__PURE__*/React.createElement("div", {
+    className: profit >= 0 ? 'pos' : 'neg'
+  }, /*#__PURE__*/React.createElement("span", null, "영업이익"), /*#__PURE__*/React.createElement("b", null, won(profit)), /*#__PURE__*/React.createElement("em", null, "이익률 ", pct(profit, sales), "%")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "객실 지표"), /*#__PURE__*/React.createElement("b", null, occ, "%"), /*#__PURE__*/React.createElement("em", null, "ADR ", won(adr), " · RevPAR ", won(revpar)))), /*#__PURE__*/React.createElement("div", {
+    className: "rgrid"
+  }, /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("h3", null, "결제수단별 매출"), PAY.map(([m, l]) => /*#__PURE__*/React.createElement("div", {
+    key: m,
+    className: "rl"
+  }, /*#__PURE__*/React.createElement("span", null, l), /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: pct(byMethod[m], sales) + '%'
+    }
+  }), /*#__PURE__*/React.createElement("b", null, won(byMethod[m])), /*#__PURE__*/React.createElement("em", null, pct(byMethod[m], sales), "%"))), /*#__PURE__*/React.createElement("h3", null, "구분별 매출"), /*#__PURE__*/React.createElement("div", {
+    className: "rl"
+  }, /*#__PURE__*/React.createElement("span", null, "숙박 ", stayN, "건"), /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: pct(stayAmt, sales) + '%'
+    }
+  }), /*#__PURE__*/React.createElement("b", null, won(stayAmt)), /*#__PURE__*/React.createElement("em", null, pct(stayAmt, sales), "%")), /*#__PURE__*/React.createElement("div", {
+    className: "rl"
+  }, /*#__PURE__*/React.createElement("span", null, "대실 ", dayN, "건"), /*#__PURE__*/React.createElement("i", {
+    className: "d",
+    style: {
+      width: pct(dayAmt, sales) + '%'
+    }
+  }), /*#__PURE__*/React.createElement("b", null, won(dayAmt)), /*#__PURE__*/React.createElement("em", null, pct(dayAmt, sales), "%")), /*#__PURE__*/React.createElement("div", {
+    className: "rl"
+  }, /*#__PURE__*/React.createElement("span", null, "추가요금"), /*#__PURE__*/React.createElement("i", {
+    className: "x",
+    style: {
+      width: pct(extra, sales) + '%'
+    }
+  }), /*#__PURE__*/React.createElement("b", null, won(extra)), /*#__PURE__*/React.createElement("em", null, pct(extra, sales), "%")), /*#__PURE__*/React.createElement("h3", null, "순기별 매출"), ['1~10일', '11~20일', `21~${days}일`].map((l, i) => /*#__PURE__*/React.createElement("div", {
+    key: l,
+    className: "rl"
+  }, /*#__PURE__*/React.createElement("span", null, l), /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: pct(third[i], sales) + '%'
+    }
+  }), /*#__PURE__*/React.createElement("b", null, won(third[i])), /*#__PURE__*/React.createElement("em", null, pct(third[i], sales), "%")))), /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("h3", null, "채널별 매출"), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl ctbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "채널"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "숙박"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "대실"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "입금가"))), /*#__PURE__*/React.createElement("tbody", null, chans.map(c => /*#__PURE__*/React.createElement("tr", {
+    key: c.name
+  }, /*#__PURE__*/React.createElement("td", null, c.name), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, /*#__PURE__*/React.createElement("em", null, c.stayN), " ", won(c.stayAmt)), /*#__PURE__*/React.createElement("td", {
+    className: "num"
+  }, /*#__PURE__*/React.createElement("em", null, c.dayN), " ", won(c.dayAmt)), /*#__PURE__*/React.createElement("td", {
+    className: "num b"
+  }, won(c.deposit)))), !chans.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: "4",
+    className: "muted pad"
+  }, "마감 기록 없음"))))))), /*#__PURE__*/React.createElement("h3", {
+    className: "rsec"
+  }, "지출"), /*#__PURE__*/React.createElement("div", {
+    className: "rgrid three"
+  }, /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("div", {
+    className: "sh"
+  }, /*#__PURE__*/React.createElement("b", null, "유동지출"), /*#__PURE__*/React.createElement("span", null, won(varExp))), EXP_CATS.filter(c => expCat[c]).map(c => /*#__PURE__*/React.createElement("div", {
+    key: c,
+    className: "ri"
+  }, /*#__PURE__*/React.createElement("span", null, c), /*#__PURE__*/React.createElement("b", null, won(expCat[c])))), !varExp && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "없음"), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "일 마감에서 입력")), /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("div", {
+    className: "sh"
+  }, /*#__PURE__*/React.createElement("b", null, "고정지출"), /*#__PURE__*/React.createElement("span", null, won(fixedTot))), /*#__PURE__*/React.createElement("div", {
+    className: "ri"
+  }, /*#__PURE__*/React.createElement("span", null, "OTA 수수료 ", /*#__PURE__*/React.createElement("em", {
+    className: "muted small"
+  }, "채널 수수료율 자동")), /*#__PURE__*/React.createElement("b", null, won(otaFee))), shownFixed.map(item => {
+    const cur = fixedMap[item];
+    return canEdit ? /*#__PURE__*/React.createElement("div", {
+      key: item,
+      className: "ri in"
+    }, /*#__PURE__*/React.createElement("span", null, item), /*#__PURE__*/React.createElement("input", {
+      inputMode: "numeric",
+      value: edit[item] ?? (cur ? won(cur.amount) : ''),
+      placeholder: "0",
+      onChange: e => setEdit({
+        ...edit,
+        [item]: e.target.value
+      }),
+      onBlur: () => saveFixed(item),
+      onKeyDown: e => e.key === 'Enter' && e.target.blur()
+    })) : /*#__PURE__*/React.createElement("div", {
+      key: item,
+      className: "ri"
+    }, /*#__PURE__*/React.createElement("span", null, item), /*#__PURE__*/React.createElement("b", null, won(cur.amount)));
+  }), !shownFixed.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "입력된 고정지출 없음"), canEdit && /*#__PURE__*/React.createElement("div", {
+    className: "row noprint"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => setShowAll(v => !v)
+  }, showAll ? '입력한 항목만' : `전체 항목 (${fixedItems.length})`), /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: copyPrev
+  }, "전월 금액 가져오기"))), /*#__PURE__*/React.createElement("section", null, /*#__PURE__*/React.createElement("div", {
+    className: "sh"
+  }, /*#__PURE__*/React.createElement("b", null, "인건비"), /*#__PURE__*/React.createElement("span", null, won(laborTot))), d.labor.map(l => /*#__PURE__*/React.createElement("div", {
+    key: l.id,
+    className: "ri"
+  }, /*#__PURE__*/React.createElement("span", null, l.name, l.position ? ` · ${l.position}` : '', l.status === '퇴사' ? ' (퇴사)' : ''), /*#__PURE__*/React.createElement("b", null, won(l.amount)), canEdit && /*#__PURE__*/React.createElement("button", {
+    className: "x noprint",
+    onClick: () => delLabor(l.id)
+  }, "✕"))), !d.labor.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "입력된 인건비 없음"), canEdit && /*#__PURE__*/React.createElement("div", {
+    className: "addrow noprint"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: lab.name,
+    onChange: e => setLab({
+      ...lab,
+      name: e.target.value
+    }),
+    placeholder: "이름"
+  }), /*#__PURE__*/React.createElement("input", {
+    value: lab.position,
+    onChange: e => setLab({
+      ...lab,
+      position: e.target.value
+    }),
+    placeholder: "직책"
+  }), /*#__PURE__*/React.createElement("select", {
+    value: lab.status,
+    onChange: e => setLab({
+      ...lab,
+      status: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", null, "재직"), /*#__PURE__*/React.createElement("option", null, "퇴사")), /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    value: lab.amount,
+    onChange: e => setLab({
+      ...lab,
+      amount: e.target.value
+    }),
+    placeholder: "지급액"
+  }), /*#__PURE__*/React.createElement("button", {
+    disabled: !lab.name.trim() || !num(lab.amount),
+    onClick: addLabor
+  }, "추가"))))));
+}
+
 /* ───────── 마스터: 전 업장 현황 ───────── */
 function Overview({
   sb,
@@ -2463,6 +2871,7 @@ const ICON = {
   board: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   resv: 'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 12h3M8 16h6',
   tet: 'M3 6h8M3 12h13M3 18h6M14 6h7M19 12h2M12 18h9',
+  month: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   close: 'M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11',
   all: 'M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01',
   out: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10'
@@ -2481,7 +2890,8 @@ const Ico = ({
 }, /*#__PURE__*/React.createElement("path", {
   d: d
 }));
-const PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스'], ['close', '일 마감']];
+const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
+const pagesFor = role => ALL_PAGES.filter(([k]) => k !== 'month' || role !== 'field');
 function BranchSelect({
   branches,
   value,
@@ -2638,6 +3048,7 @@ function App() {
     onEnter: enter,
     onOut: out
   });
+  const PAGES = pagesFor(me.role);
   const title = tab === 'all' ? '전 업장 현황' : (PAGES.find(p => p[0] === tab) || [])[1];
   const openBranch = id => {
     enter(id);
@@ -2724,6 +3135,11 @@ function App() {
     sb: sb,
     me: me,
     branch: branch
+  }), tab === 'month' && branch && me.role !== 'field' && /*#__PURE__*/React.createElement(Month, {
+    key: 'm' + bid,
+    sb: sb,
+    me: me,
+    branch: branch
   }), tab === 'close' && branch && /*#__PURE__*/React.createElement(Close, {
     key: 'c' + bid,
     sb: sb,
@@ -2745,7 +3161,11 @@ function App() {
     onClick: () => setTab(k)
   }, /*#__PURE__*/React.createElement(Ico, {
     d: ICON[k]
-  }), /*#__PURE__*/React.createElement("span", null, l.replace('배정 ', ''))))));
+  }), /*#__PURE__*/React.createElement("span", null, {
+    resv: '예약',
+    tet: '테트리스',
+    board: '객실'
+  }[k] || l)))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));</script>
 </body></html>
