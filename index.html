@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>현장 OS · 서랩</title>
+<title>SVLH ROS · 원격 프론트</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>/* 현장 OS — 블루·화이트 대시보드 */
 :root{--bg:#F5F8FD;--panel:#fff;--line:#E4EAF3;--line2:#EEF2F8;--ink:#0F1B2D;--sub:#6B7A90;--blue:#2F6BFF;--blue2:#1E4FD8;--blue-s:#EAF1FF;--green:#12A67A;--purple:#6A5AE0;--amber:#F0A020;--red:#E5484D;--shadow:0 1px 2px rgba(16,40,90,.04),0 4px 16px rgba(16,40,90,.06);color-scheme:light}
@@ -303,7 +303,7 @@ input:disabled,textarea:disabled,select:disabled{background:var(--bg);color:var(
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 </head><body><div id="root"></div>
-<script>/* 현장 OS (서랩) — 업장 선택 + 객실 현황 대시보드 · 예약리스트 · 배정 테트리스 */
+<script>/* SVLH ROS (SVLH OS 원격 프론트 파티션) — 업장 선택 · 객실 현황 · 예약 · 배정 · 일 마감 · 월 결산 · 마스터 */
 const {
   useState,
   useEffect,
@@ -3176,7 +3176,7 @@ function Entry({
     className: "logo"
   }, /*#__PURE__*/React.createElement("span", {
     className: "mark"
-  }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "현장 OS"), /*#__PURE__*/React.createElement("em", null, "서랩 운영 시스템"))), /*#__PURE__*/React.createElement("div", {
+  }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "SVLH ROS"), /*#__PURE__*/React.createElement("em", null, "원격 프론트 · SVLH OS"))), /*#__PURE__*/React.createElement("div", {
     className: "muted"
   }, me.name, " · ", ROLE[me.role], " — 들어갈 업장 선택"), /*#__PURE__*/React.createElement(BranchSelect, {
     branches: branches,
@@ -3312,7 +3312,7 @@ function App() {
     className: "logo"
   }, /*#__PURE__*/React.createElement("span", {
     className: "mark"
-  }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "현장 OS"), /*#__PURE__*/React.createElement("em", null, "서랩 운영 시스템"))), /*#__PURE__*/React.createElement("div", {
+  }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "SVLH ROS"), /*#__PURE__*/React.createElement("em", null, "원격 프론트 · SVLH OS"))), /*#__PURE__*/React.createElement("div", {
     className: "slabel"
   }, "업장"), /*#__PURE__*/React.createElement(BranchSelect, {
     branches: branches,
