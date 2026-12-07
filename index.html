@@ -433,6 +433,57 @@ button.del{color:var(--sub)}button.del.on{background:var(--red);color:#fff;borde
 @media (max-width:1100px){.lgrid{grid-template-columns:repeat(5,1fr)}}
 @media (max-width:860px){.lhead .daynav{margin-left:0}.lgrid{grid-template-columns:repeat(3,1fr)}.kpis.k4 .kpi b{font-size:20px}.ltabs{width:100%}}
 button.del{white-space:nowrap;min-width:52px}
+/* ═════ 업무지원: 출퇴근 · 근무표 · 근태 ═════ */
+.parts button{padding:7px 4px;font-size:12px}
+.wclock,.wsched,.watt,.wset{display:flex;flex-direction:column;gap:12px}
+.clockcard{display:flex;align-items:center;gap:20px;padding:22px 24px;background:linear-gradient(135deg,#fff 0%,#F2F6FF 100%)}
+.cc-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cc-date{font-size:13px;color:var(--sub);font-weight:600}
+.cc-time{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.cc-time small{font-size:24px;color:#9AA7BA;font-weight:700}
+.cc-shift{display:flex;align-items:center;gap:6px;font-size:14px}.cc-shift i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cc-on{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#0A7D5A;font-weight:700;flex-wrap:wrap}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(16,185,129,.6);animation:pl 1.6s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 9px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+button.punch{width:168px;height:168px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 14px 30px rgba(47,107,255,.28);border:6px solid #fff}
+button.punch b{font-size:30px;font-weight:800}button.punch em{font-style:normal;font-size:12.5px;opacity:.85}
+button.punch.out{background:#1E2B45;box-shadow:0 14px 30px rgba(30,43,69,.28)}
+button.punch:disabled{opacity:.75}
+.punchres{border-radius:12px;padding:11px 14px;font-size:13.5px}.punchres.ok{background:#E3F6EF;color:#0A6B4D}.punchres.warn{background:#FFF4E0;color:#8A4A12}
+.bdg{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-ok{background:#E3F6EF;color:#0A7D5A}.b-wait{background:#FFF4E0;color:#A15C00}.b-bad{background:#FDECEC;color:#B4272B}.b-warn{background:#FFF1E2;color:#A15C00}.b-mute{background:var(--line2);color:var(--sub)}
+.sc{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 4px;border-radius:6px;color:#fff;font-size:12px;font-weight:800}
+.lt tr.dim td{opacity:.5}
+.reqform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 16px 12px;background:#F4F8FF;border-top:1px solid #DCE7FF;border-bottom:1px solid #DCE7FF}
+.reqform input[type=date]{flex:0 0 150px}.reqform label,label.inl{flex-direction:row;align-items:center;gap:6px;font-size:12.5px;flex:0 0 auto;white-space:nowrap}
+.reqform label input,label.inl input{width:110px}.reqform .grow{flex:1 1 180px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub)}.legend span{display:flex;align-items:center;gap:4px}.legend i{width:10px;height:10px;border-radius:3px}
+.lt.sched{min-width:0}.lt.sched th.dc{text-align:center;padding:6px 0;min-width:30px;font-size:11.5px}.lt.sched th.dc em{display:block;font-style:normal;font-weight:500;font-size:10px;color:#9AA7BA}
+.lt.sched th.sun,.lt.sched th.sun em{color:var(--red)}.lt.sched th.sat,.lt.sched th.sat em{color:var(--blue)}
+.lt.sched .tdy{background:#EEF3FF}
+.lt.sched td.sc-td{text-align:center;padding:4px 1px;height:36px}.lt.sched td.ed{cursor:pointer}.lt.sched td.ed:hover{background:#F4F8FF}
+.lt.sched .sticky{position:sticky;left:0;background:#fff;z-index:1;min-width:96px;box-shadow:1px 0 0 var(--line)}
+.lt.sched thead .sticky,.lt.sched tfoot .sticky{background:#FAFBFD}
+.lt.sched td.nm{font-weight:700;white-space:nowrap}.lt.sched td.nm em{display:block;font-style:normal;font-size:10.5px;color:#9AA7BA;font-weight:500}
+.lt.sched tr.meRow td.nm{color:var(--blue)}.lt.sched td.c{text-align:center;font-size:12px;color:var(--sub)}
+.scpick{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(16,40,90,.18);padding:8px;width:184px;display:flex;flex-direction:column;gap:2px}
+.scpick button{background:transparent;color:var(--ink);display:flex;align-items:center;gap:8px;padding:7px 8px;font-weight:600;font-size:13px;text-align:left}.scpick button:hover{background:var(--bg)}
+.scpick button.clr{color:var(--sub);border-top:1px solid var(--line2);border-radius:0 0 8px 8px;margin-top:2px}
+.qi{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;border:1px solid #F5D9A8;background:#FFFBF2;border-radius:12px}
+.qi1{display:flex;gap:8px;align-items:center}.qi2{font-size:13px;color:var(--sub);grid-column:1}.qi2 em{font-style:normal}
+.qi3{grid-row:1/span 2;grid-column:2;display:flex;gap:6px;align-items:center}
+.lt tr.sel td{background:#EEF3FF}.lt td.warnc{color:#A15C00;font-weight:700}
+@media (max-width:860px){
+  .clockcard{flex-direction:column;align-items:stretch;text-align:center;padding:20px 16px}.cc-l{align-items:center}
+  .cc-time{font-size:48px}button.punch{width:100%;height:84px;border-radius:18px;border:none}
+  button.punch b{font-size:24px}
+  .qi{grid-template-columns:1fr}.qi3{grid-row:auto;grid-column:1;margin-top:6px}
+  .legend{width:100%}
+}
+.parts button{white-space:nowrap;padding:7px 2px;font-size:11.5px;letter-spacing:-.02em}
+.mpart .parts button{font-size:13px}
+.card.apq{padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1px solid #F5D9A8}
+.card.apq>b{font-size:14.5px}
+.card.apq{align-items:stretch;text-align:left}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -5762,6 +5813,1064 @@ function Ledgers({
     msg: toast
   }));
 }
+
+/* ═════════ 업무지원 1차 — 출퇴근 · 근무표 · 근태 ═════════ */
+const sum = a => a.reduce((x, y) => x + (y || 0), 0);
+const GRACE = 10; // 지각·조퇴 허용(분)
+const ST = {
+  auto: ['정상', 'ok'],
+  pending: ['승인 대기', 'wait'],
+  approved: ['승인', 'ok'],
+  rejected: ['반려', 'bad'],
+  replaced: ['대체됨', 'mute']
+};
+const FLAG = {
+  far: '위치 밖',
+  nogps: 'GPS 없음',
+  nogeo: '업장 위치 미설정'
+};
+const counted = a => a.status === 'auto' || a.status === 'approved';
+const kstISO = (d, t) => `${d}T${t}:00+09:00`;
+const mins = (a, b) => Math.round((new Date(b) - new Date(a)) / 60000);
+const hhmm = m => `${Math.floor(m / 60)}:${pad(Math.abs(m) % 60)}`;
+const daysOf = m => {
+  const out = [];
+  const d = new Date(m + 'T12:00:00');
+  const mo = d.getMonth();
+  while (d.getMonth() === mo) {
+    out.push(ymd(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+};
+const todayK = () => ymd(new Date());
+const getPos = () => new Promise(res => {
+  if (!navigator.geolocation) return res(null);
+  navigator.geolocation.getCurrentPosition(p => res({
+    lat: p.coords.latitude,
+    lng: p.coords.longitude,
+    acc: Math.round(p.coords.accuracy)
+  }), () => res(null), {
+    enableHighAccuracy: true,
+    timeout: 10000,
+    maximumAge: 0
+  });
+});
+const shiftWin = (date, s) => {
+  // 근무 시작·종료(Date)
+  if (!s || s.kind !== 'work') return null;
+  const st = new Date(kstISO(date, s.start_at.slice(0, 5))),
+    en = new Date(kstISO(date, s.end_at.slice(0, 5)));
+  if (en <= st) en.setDate(en.getDate() + 1);
+  return [st, en];
+};
+// 사람·날짜별 판정
+function judge(date, s, recs, now = new Date()) {
+  const r = recs.filter(counted).sort((a, b) => (a.clock_in || '').localeCompare(b.clock_in || ''))[0];
+  const w = shiftWin(date, s);
+  const pend = recs.some(x => x.status === 'pending');
+  const out = {
+    rec: r,
+    late: 0,
+    early: 0,
+    absent: false,
+    noOut: false,
+    pend,
+    hours: 0,
+    extra: !s
+  };
+  if (r && r.clock_in && r.clock_out) out.hours = mins(r.clock_in, r.clock_out);
+  if (!w) return out;
+  if (!r) {
+    out.absent = !pend && now > w[1];
+    return out;
+  }
+  const lt = mins(w[0], r.clock_in);
+  if (lt > GRACE) out.late = lt;
+  if (r.clock_out) {
+    const e = mins(r.clock_out, w[1]);
+    if (e > GRACE) out.early = e;
+  } else if (now > new Date(w[1].getTime() + 2 * HOUR)) out.noOut = true;
+  return out;
+}
+const verdict = j => j.absent ? ['결근', 'bad'] : j.noOut ? ['퇴근 누락', 'bad'] : j.late && j.early ? [`지각 ${j.late}분·조퇴`, 'warn'] : j.late ? [`지각 ${j.late}분`, 'warn'] : j.early ? [`조퇴 ${j.early}분`, 'warn'] : j.pend && !j.rec ? ['승인 대기', 'wait'] : j.rec ? ['정상', 'ok'] : ['-', 'mute'];
+const Badge = ({
+  v
+}) => /*#__PURE__*/React.createElement("span", {
+  className: 'bdg b-' + v[1]
+}, v[0]);
+function useWorkData(sb, branch, month, opt = {}) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    const m1 = shiftMonth(month, 1);
+    const [st, sc, at, sf] = await Promise.all([sb.from('shift_type').select('*').order('sort'), sb.from('work_schedule').select('*').eq('branch_id', branch.id).gte('work_date', month).lt('work_date', m1), sb.from('attendance').select('*').eq('branch_id', branch.id).gte('work_date', addDay(month, -1)).lt('work_date', m1).order('clock_in'), sb.rpc('branch_staff', {
+      p_branch: branch.id
+    })]);
+    const e = [st, sc, at].find(x => x.error);
+    if (e) {
+      setErr(e.error.message);
+      return;
+    }
+    setD({
+      shifts: st.data,
+      sched: sc.data,
+      att: at.data,
+      staff: sf && sf.data || []
+    });
+  }, [sb, branch.id, month]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const f = 'branch_id=eq.' + branch.id;
+    const ch = sb.channel('work-' + branch.id + opt.k).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'attendance',
+      filter: f
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'work_schedule',
+      filter: f
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, branch.id, load]);
+  return {
+    d,
+    err,
+    load
+  };
+}
+function MonthNav({
+  month,
+  setMonth,
+  max
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "daynav"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
+    onClick: () => setMonth(shiftMonth(month, -1))
+  }, "‹"), /*#__PURE__*/React.createElement("b", null, mLabel(month)), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
+    disabled: max && month >= max,
+    onClick: () => setMonth(shiftMonth(month, 1))
+  }, "›"));
+}
+
+/* ───── 출퇴근 ───── */
+function WorkClock({
+  sb,
+  me,
+  branch
+}) {
+  const [now, setNow] = useState(new Date());
+  const [busy, setBusy] = useState('');
+  const [last, setLast] = useState(null);
+  const [mine, setMine] = useState(null);
+  const [shifts, setShifts] = useState([]);
+  const [sched, setSched] = useState([]);
+  const [geo, setGeo] = useState(null);
+  const [req, setReq] = useState(null);
+  const [toast, setToast] = useToast();
+  const month = todayK().slice(0, 8) + '01';
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const load = useCallback(async () => {
+    const [a, s, w, b] = await Promise.all([sb.from('attendance').select('*').eq('user_id', me.id).gte('work_date', addDay(month, -1)).order('clock_in'), sb.from('shift_type').select('*').order('sort'), sb.from('work_schedule').select('*').eq('user_id', me.id).gte('work_date', month).lt('work_date', shiftMonth(month, 1)), sb.from('branch').select('id,geo_lat,geo_lng,geo_radius').eq('id', branch.id).maybeSingle()]);
+    setMine((a.data || []).filter(x => x.branch_id === branch.id || x.user_id === me.id));
+    setShifts(s.data || []);
+    setSched(w.data || []);
+    setGeo(b.data || null);
+  }, [sb, me.id, branch.id, month]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (!mine) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, "불러오는 중…");
+  if (me.role === 'owner') return /*#__PURE__*/React.createElement("div", {
+    className: "wclock"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card pad muted"
+  }, "사업주 계정은 출퇴근 대상이 아님 — 근태 현황에서 확인"));
+  const sh = id => shifts.find(s => s.id === id);
+  const open = mine.find(a => a.source === 'app' && !a.clock_out && ['auto', 'pending', 'approved'].includes(a.status));
+  const today = todayK(),
+    tSched = sched.find(x => x.work_date === today),
+    tShift = tSched && sh(tSched.shift_id);
+  const w = tShift && shiftWin(today, tShift);
+  const punch = async () => {
+    setBusy(open ? '퇴근' : '출근');
+    const p = await getPos();
+    const r = open ? await sb.from('attendance').update({
+      clock_out: new Date().toISOString(),
+      out_lat: p && p.lat,
+      out_lng: p && p.lng,
+      out_acc: p && p.acc
+    }).eq('id', open.id) : await sb.from('attendance').insert({
+      branch_id: branch.id,
+      user_id: me.id,
+      in_lat: p && p.lat,
+      in_lng: p && p.lng,
+      in_acc: p && p.acc
+    });
+    setBusy('');
+    if (r.error) return setToast(r.error.message.includes('attendance_open') ? '이미 출근 상태' : r.error.message);
+    setLast({
+      kind: open ? '퇴근' : '출근',
+      p
+    });
+    load();
+  };
+  const sendReq = async () => {
+    if (!req.date || !req.in || !req.reason.trim()) return setToast('날짜·출근 시각·사유 입력');
+    const ci = kstISO(req.date, req.in);
+    let co = req.out ? kstISO(req.date, req.out) : null;
+    if (co && new Date(co) <= new Date(ci)) co = kstISO(addDay(req.date, 1), req.out);
+    const r = await sb.from('attendance').insert({
+      branch_id: branch.id,
+      user_id: me.id,
+      source: 'request',
+      clock_in: ci,
+      clock_out: co,
+      reason: req.reason.trim(),
+      replaces_id: req.replaces || null
+    });
+    if (r.error) return setToast(r.error.message);
+    setReq(null);
+    setToast('수정 요청 전송 — 관리자 승인 대기');
+    load();
+  };
+  const rows = mine.filter(a => a.work_date >= month).slice().reverse();
+  const doneMin = sum(mine.filter(a => a.work_date >= month && counted(a) && a.clock_out).map(a => mins(a.clock_in, a.clock_out)));
+  const lastRec = open || rows[0];
+  const lastFlag = last && (last.kind === '출근' ? lastRec && lastRec.in_flag : lastRec && lastRec.out_flag);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "wclock"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card clockcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cc-l"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "cc-date"
+  }, now.getMonth() + 1, "월 ", now.getDate(), "일 (", WD[now.getDay()], ") · ", branch.name), /*#__PURE__*/React.createElement("div", {
+    className: "cc-time"
+  }, hm(now), /*#__PURE__*/React.createElement("small", null, ":", pad(now.getSeconds()))), /*#__PURE__*/React.createElement("div", {
+    className: "cc-shift"
+  }, tShift ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("i", {
+    style: {
+      background: tShift.color
+    }
+  }), "오늘 근무 ", /*#__PURE__*/React.createElement("b", null, tShift.name), w ? ` ${hm(w[0])}~${hm(w[1])}` : '') : /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, "오늘 근무표 없음")), open && /*#__PURE__*/React.createElement("div", {
+    className: "cc-on"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "pulse"
+  }), "근무 중 · ", fmtT(open.clock_in), " 출근 · ", hhmm(mins(open.clock_in, now)), " 경과", open.status === 'pending' && /*#__PURE__*/React.createElement(Badge, {
+    v: ST.pending
+  }))), /*#__PURE__*/React.createElement("button", {
+    className: 'punch ' + (open ? 'out' : 'in'),
+    disabled: !!busy,
+    onClick: punch
+  }, /*#__PURE__*/React.createElement("b", null, busy ? '위치 확인 중…' : open ? '퇴근' : '출근'), /*#__PURE__*/React.createElement("em", null, busy ? '' : open ? '퇴근 찍기' : '출근 찍기'))), last && /*#__PURE__*/React.createElement("div", {
+    className: 'punchres ' + (lastFlag && lastFlag !== 'nogeo' ? 'warn' : 'ok')
+  }, /*#__PURE__*/React.createElement("b", null, last.kind, " 기록 완료"), lastFlag === 'far' ? ` — 업장 반경 밖(${last.kind === '출근' ? lastRec.in_dist : lastRec.out_dist}m) → 관리자 승인 대기` : lastFlag === 'nogps' ? ' — 위치 확인 실패(권한 거부·실내) → 관리자 승인 대기' : lastFlag === 'nogeo' ? ' — 업장 위치가 아직 설정되지 않아 거리 확인 없이 기록' : ` — 업장 반경 안${last.p ? ` · 오차 ±${last.p.acc}m` : ''}`), geo && geo.geo_lat == null && /*#__PURE__*/React.createElement("div", {
+    className: "facnote"
+  }, "업장 위치 미설정 — 마스터 > 근무 설정에서 위치를 등록하면 반경(", geo.geo_radius, "m) 확인이 시작됨"), /*#__PURE__*/React.createElement("div", {
+    className: "kpis k4"
+  }, /*#__PURE__*/React.createElement(K, {
+    l: "이번 달 근무",
+    v: `${new Set(mine.filter(a => a.work_date >= month && counted(a)).map(a => a.work_date)).size}일`,
+    e: `근무표 ${sched.filter(x => (sh(x.shift_id) || {}).kind === 'work').length}일`
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "이번 달 시간",
+    v: hhmm(doneMin),
+    e: "승인·정상 기록 기준"
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "승인 대기",
+    v: mine.filter(a => a.status === 'pending').length,
+    cls: mine.some(a => a.status === 'pending') ? 'warn' : '',
+    e: "위치 밖·GPS 없음·수정 요청"
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "남은 근무",
+    v: `${sched.filter(x => x.work_date > today && (sh(x.shift_id) || {}).kind === 'work').length}일`,
+    e: "이번 달 근무표"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card lcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lh row"
+  }, /*#__PURE__*/React.createElement("b", null, "내 출퇴근 기록"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    style: {
+      marginLeft: 'auto'
+    },
+    onClick: () => setReq(req ? null : {
+      date: today,
+      in: '',
+      out: '',
+      reason: '',
+      replaces: ''
+    })
+  }, req ? '닫기' : '누락·수정 요청')), req && /*#__PURE__*/React.createElement("div", {
+    className: "reqform"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: req.date,
+    onChange: e => setReq({
+      ...req,
+      date: e.target.value,
+      replaces: ''
+    })
+  }), /*#__PURE__*/React.createElement("label", null, "출근", /*#__PURE__*/React.createElement("input", {
+    type: "time",
+    value: req.in,
+    onChange: e => setReq({
+      ...req,
+      in: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("label", null, "퇴근", /*#__PURE__*/React.createElement("input", {
+    type: "time",
+    value: req.out,
+    onChange: e => setReq({
+      ...req,
+      out: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("select", {
+    value: req.replaces,
+    onChange: e => setReq({
+      ...req,
+      replaces: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "새 기록 (누락)"), mine.filter(a => a.work_date === req.date && a.status !== 'replaced').map(a => /*#__PURE__*/React.createElement("option", {
+    key: a.id,
+    value: a.id
+  }, "기존 ", fmtT(a.clock_in), "~", a.clock_out ? fmtT(a.clock_out) : '퇴근 없음', " 수정"))), /*#__PURE__*/React.createElement("input", {
+    className: "grow",
+    value: req.reason,
+    placeholder: "사유 (예: 퇴근 버튼 누락)",
+    onChange: e => setReq({
+      ...req,
+      reason: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: sendReq
+  }, "요청")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "날짜"), /*#__PURE__*/React.createElement("th", null, "근무"), /*#__PURE__*/React.createElement("th", null, "출근"), /*#__PURE__*/React.createElement("th", null, "퇴근"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "시간"), /*#__PURE__*/React.createElement("th", null, "위치"), /*#__PURE__*/React.createElement("th", null, "상태"))), /*#__PURE__*/React.createElement("tbody", null, rows.map(a => {
+    const s = sched.find(x => x.work_date === a.work_date);
+    const t = s && sh(s.shift_id);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: a.id,
+      className: a.status === 'replaced' || a.status === 'rejected' ? 'dim' : ''
+    }, /*#__PURE__*/React.createElement("td", null, md(a.work_date)), /*#__PURE__*/React.createElement("td", null, t ? /*#__PURE__*/React.createElement("span", {
+      className: "sc",
+      style: {
+        background: t.color
+      }
+    }, t.code) : '-'), /*#__PURE__*/React.createElement("td", null, a.clock_in ? fmtT(a.clock_in) : '-'), /*#__PURE__*/React.createElement("td", null, a.clock_out ? fmtT(a.clock_out) : a.source === 'app' ? '근무 중' : '-'), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, a.clock_in && a.clock_out ? hhmm(mins(a.clock_in, a.clock_out)) : ''), /*#__PURE__*/React.createElement("td", {
+      className: "small"
+    }, a.source === 'request' ? `요청: ${a.reason || ''}` : [a.in_flag && '출근 ' + FLAG[a.in_flag], a.out_flag && '퇴근 ' + FLAG[a.out_flag]].filter(Boolean).join(' · ') || (a.in_dist != null ? `${a.in_dist}m` : '')), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Badge, {
+      v: ST[a.status]
+    })));
+  }), !rows.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: 7,
+    className: "muted small emp"
+  }, "이번 달 기록 없음")))))), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
+
+/* ───── 근무표 ───── */
+function WorkSchedule({
+  sb,
+  me,
+  branch
+}) {
+  const [month, setMonth] = useState(todayK().slice(0, 8) + '01');
+  const {
+    d,
+    err,
+    load
+  } = useWorkData(sb, branch, month, {
+    k: 's'
+  });
+  const [pick, setPick] = useState(null); // {uid, date, x, y}
+  const [toast, setToast] = useToast();
+  const mgr = me.role === 'master' || me.role === 'remote';
+  if (!d) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const days = daysOf(month),
+    today = todayK();
+  const sh = id => d.shifts.find(s => s.id === id);
+  const cell = (uid, date) => d.sched.find(x => x.user_id === uid && x.work_date === date);
+  const staff = d.staff.length ? d.staff : [{
+    id: me.id,
+    name: me.name,
+    role: me.role
+  }];
+  const set = async (uid, date, shiftId) => {
+    const c = cell(uid, date);
+    const r = !shiftId ? c ? await sb.from('work_schedule').delete().eq('id', c.id) : {
+      error: null
+    } : c ? await sb.from('work_schedule').update({
+      shift_id: shiftId
+    }).eq('id', c.id) : await sb.from('work_schedule').insert({
+      branch_id: branch.id,
+      user_id: uid,
+      work_date: date,
+      shift_id: shiftId
+    });
+    if (r.error) setToast(r.error.message);
+    setPick(null);
+    load();
+  };
+  const copyPrev = async () => {
+    const pm = shiftMonth(month, -1),
+      p = await sb.from('work_schedule').select('*').eq('branch_id', branch.id).gte('work_date', pm).lt('work_date', month);
+    const prev = p.data || [];
+    if (!prev.length) return setToast('지난달 근무표 없음');
+    let n = 0;
+    const pd = daysOf(pm);
+    for (const u of staff) {
+      const mine = prev.filter(x => x.user_id === u.id);
+      if (!mine.length) continue;
+      // 요일 맞춰 복사: 지난달 같은 요일 순번 기준(4주 반복)
+      for (const day of days) {
+        if (cell(u.id, day)) continue;
+        const src = addDay(day, -28);
+        const x = mine.find(y => y.work_date === src) || mine.find(y => y.work_date === addDay(day, -35));
+        if (x) {
+          await sb.from('work_schedule').insert({
+            branch_id: branch.id,
+            user_id: u.id,
+            work_date: day,
+            shift_id: x.shift_id
+          });
+          n++;
+        }
+      }
+    }
+    setToast(n ? `${n}칸 채움 (4주 전 같은 요일 기준)` : '채울 칸 없음');
+    load();
+  };
+  const workN = uid => d.sched.filter(x => x.user_id === uid && (sh(x.shift_id) || {}).kind === 'work').length;
+  const dayN = date => d.sched.filter(x => x.work_date === date && (sh(x.shift_id) || {}).kind === 'work').length;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "wsched",
+    onClick: () => pick && setPick(null)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lhead"
+  }, /*#__PURE__*/React.createElement(MonthNav, {
+    month: month,
+    setMonth: setMonth
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "legend"
+  }, d.shifts.filter(s => s.active).map(s => /*#__PURE__*/React.createElement("span", {
+    key: s.id
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      background: s.color
+    }
+  }), s.code, " ", s.name, s.kind === 'work' ? ` ${s.start_at.slice(0, 5)}~${s.end_at.slice(0, 5)}` : ''))), mgr && /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: copyPrev
+  }, "4주 전 패턴으로 채우기")), /*#__PURE__*/React.createElement("div", {
+    className: "card lcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt sched"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", {
+    className: "sticky"
+  }, "이름"), days.map(x => {
+    const t = new Date(x + 'T12:00:00');
+    return /*#__PURE__*/React.createElement("th", {
+      key: x,
+      className: 'dc' + (t.getDay() === 0 ? ' sun' : t.getDay() === 6 ? ' sat' : '') + (x === today ? ' tdy' : '')
+    }, +x.slice(8), /*#__PURE__*/React.createElement("em", null, WD[t.getDay()]));
+  }), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "근무"))), /*#__PURE__*/React.createElement("tbody", null, staff.map(u => /*#__PURE__*/React.createElement("tr", {
+    key: u.id,
+    className: u.id === me.id ? 'meRow' : ''
+  }, /*#__PURE__*/React.createElement("td", {
+    className: "sticky nm"
+  }, u.name, /*#__PURE__*/React.createElement("em", null, ROLE[u.role])), days.map(x => {
+    const c = cell(u.id, x),
+      s = c && sh(c.shift_id);
+    return /*#__PURE__*/React.createElement("td", {
+      key: x,
+      className: 'sc-td' + (x === today ? ' tdy' : '') + (mgr ? ' ed' : ''),
+      onClick: e => {
+        if (!mgr) return;
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        setPick({
+          uid: u.id,
+          date: x,
+          x: r.left,
+          y: r.bottom + 4
+        });
+      }
+    }, s ? /*#__PURE__*/React.createElement("span", {
+      className: "sc",
+      style: {
+        background: s.color
+      }
+    }, s.code) : '');
+  }), /*#__PURE__*/React.createElement("td", {
+    className: "r b"
+  }, workN(u.id))))), /*#__PURE__*/React.createElement("tfoot", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    className: "sticky"
+  }, "출근 인원"), days.map(x => /*#__PURE__*/React.createElement("td", {
+    key: x,
+    className: "c"
+  }, dayN(x) || '')), /*#__PURE__*/React.createElement("td", null)))))), !mgr && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "근무표는 관리자(마스터·원격)만 수정 가능"), pick && /*#__PURE__*/React.createElement("div", {
+    className: "scpick",
+    style: {
+      left: Math.min(pick.x, window.innerWidth - 196),
+      top: Math.min(pick.y, window.innerHeight - 260)
+    },
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, (staff.find(u => u.id === pick.uid) || {}).name, " · ", md(pick.date)), d.shifts.filter(s => s.active).map(s => /*#__PURE__*/React.createElement("button", {
+    key: s.id,
+    onClick: () => set(pick.uid, pick.date, s.id)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "sc",
+    style: {
+      background: s.color
+    }
+  }, s.code), s.name)), /*#__PURE__*/React.createElement("button", {
+    className: "clr",
+    onClick: () => set(pick.uid, pick.date, null)
+  }, "비우기")), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
+
+/* ───── 근태 현황 (관리자: 승인·집계 / 현장: 본인) ───── */
+function WorkAttendance({
+  sb,
+  me,
+  branch
+}) {
+  const [month, setMonth] = useState(todayK().slice(0, 8) + '01');
+  const {
+    d,
+    err,
+    load
+  } = useWorkData(sb, branch, month, {
+    k: 'a'
+  });
+  const [who, setWho] = useState('');
+  const [man, setMan] = useState(null);
+  const [toast, setToast] = useToast();
+  const mgr = me.role === 'master' || me.role === 'remote';
+  if (!d) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const sh = id => d.shifts.find(s => s.id === id);
+  const staff = (d.staff.length ? d.staff : [{
+    id: me.id,
+    name: me.name,
+    role: me.role
+  }]).filter(u => mgr || me.role === 'owner' || u.id === me.id);
+  const name = id => (d.staff.find(u => u.id === id) || (id === me.id ? me : {})).name || '-';
+  const days = daysOf(month).filter(x => x <= todayK());
+  const att = d.att.filter(a => a.work_date >= month);
+  const rows = [];
+  staff.forEach(u => {
+    const ds = new Set([...days.filter(x => d.sched.some(s => s.user_id === u.id && s.work_date === x)), ...att.filter(a => a.user_id === u.id).map(a => a.work_date)]);
+    [...ds].sort().forEach(x => {
+      const sc = d.sched.find(s => s.user_id === u.id && s.work_date === x),
+        s = sc && sh(sc.shift_id);
+      if (s && s.kind !== 'work' && !att.some(a => a.user_id === u.id && a.work_date === x)) return;
+      rows.push({
+        u,
+        date: x,
+        s,
+        recs: att.filter(a => a.user_id === u.id && a.work_date === x && a.status !== 'replaced'),
+        j: judge(x, s, att.filter(a => a.user_id === u.id && a.work_date === x && a.status !== 'replaced'))
+      });
+    });
+  });
+  const sumUser = u => {
+    const r = rows.filter(x => x.u.id === u.id);
+    return {
+      planned: d.sched.filter(x => x.user_id === u.id && (sh(x.shift_id) || {}).kind === 'work').length,
+      leave: d.sched.filter(x => x.user_id === u.id && (sh(x.shift_id) || {}).kind === 'leave').length,
+      worked: r.filter(x => x.j.rec).length,
+      min: sum(r.map(x => x.j.hours)),
+      late: r.filter(x => x.j.late).length,
+      early: r.filter(x => x.j.early).length,
+      absent: r.filter(x => x.j.absent).length,
+      noOut: r.filter(x => x.j.noOut).length,
+      pend: att.filter(a => a.user_id === u.id && a.status === 'pending').length
+    };
+  };
+  const queue = d.att.filter(a => a.status === 'pending');
+  const decide = async (a, status) => {
+    const r = await sb.from('attendance').update({
+      status
+    }).eq('id', a.id);
+    if (r.error) return setToast(r.error.message);
+    setToast(status === 'approved' ? '승인' : '반려');
+    load();
+  };
+  const addManual = async () => {
+    if (!man.uid || !man.date || !man.in) return setToast('직원·날짜·출근 입력');
+    const ci = kstISO(man.date, man.in);
+    let co = man.out ? kstISO(man.date, man.out) : null;
+    if (co && new Date(co) <= new Date(ci)) co = kstISO(addDay(man.date, 1), man.out);
+    const r = await sb.from('attendance').insert({
+      branch_id: branch.id,
+      user_id: man.uid,
+      source: 'manual',
+      work_date: man.date,
+      clock_in: ci,
+      clock_out: co,
+      reason: man.note || '관리자 수기 등록'
+    });
+    if (r.error) return setToast(r.error.message);
+    setMan(null);
+    setToast('수기 등록');
+    load();
+  };
+  const shown = rows.filter(r => !who || r.u.id === who).sort((a, b) => b.date.localeCompare(a.date) || a.u.name.localeCompare(b.u.name));
+  const tot = staff.map(sumUser);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "watt"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lhead"
+  }, /*#__PURE__*/React.createElement(MonthNav, {
+    month: month,
+    setMonth: setMonth,
+    max: todayK().slice(0, 8) + '01'
+  }), mgr && /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => setMan(man ? null : {
+      uid: '',
+      date: todayK(),
+      in: '',
+      out: '',
+      note: ''
+    })
+  }, man ? '닫기' : '수기 등록')), /*#__PURE__*/React.createElement("div", {
+    className: "kpis k4"
+  }, /*#__PURE__*/React.createElement(K, {
+    l: "승인 대기",
+    v: queue.length,
+    cls: queue.length ? 'warn' : '',
+    e: mgr ? '아래에서 승인·반려' : '관리자 확인 중'
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "지각 · 조퇴",
+    v: `${sum(tot.map(t => t.late))} · ${sum(tot.map(t => t.early))}`,
+    e: `허용 ${GRACE}분 초과 기준`
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "결근 · 퇴근 누락",
+    v: `${sum(tot.map(t => t.absent))} · ${sum(tot.map(t => t.noOut))}`,
+    cls: sum(tot.map(t => t.absent + t.noOut)) ? 'warn' : '',
+    e: "근무표 대비"
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "총 근무시간",
+    v: hhmm(sum(tot.map(t => t.min))),
+    e: `${staff.length}명 · 승인·정상 기록`
+  })), man && /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("b", null, "출퇴근 수기 등록 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "관리자 등록은 바로 승인 처리")), /*#__PURE__*/React.createElement("div", {
+    className: "addrow"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: man.uid,
+    onChange: e => setMan({
+      ...man,
+      uid: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "직원 선택"), d.staff.map(u => /*#__PURE__*/React.createElement("option", {
+    key: u.id,
+    value: u.id
+  }, u.name))), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: man.date,
+    onChange: e => setMan({
+      ...man,
+      date: e.target.value
+    }),
+    style: {
+      flex: '0 0 160px'
+    }
+  }), /*#__PURE__*/React.createElement("label", {
+    className: "inl"
+  }, "출근", /*#__PURE__*/React.createElement("input", {
+    type: "time",
+    value: man.in,
+    onChange: e => setMan({
+      ...man,
+      in: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("label", {
+    className: "inl"
+  }, "퇴근", /*#__PURE__*/React.createElement("input", {
+    type: "time",
+    value: man.out,
+    onChange: e => setMan({
+      ...man,
+      out: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("input", {
+    className: "grow",
+    value: man.note,
+    placeholder: "메모",
+    onChange: e => setMan({
+      ...man,
+      note: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: addManual
+  }, "등록"))), mgr && queue.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "card apq"
+  }, /*#__PURE__*/React.createElement("b", null, "승인 대기 ", queue.length, "건"), queue.map(a => /*#__PURE__*/React.createElement("div", {
+    key: a.id,
+    className: "qi"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "qi1"
+  }, /*#__PURE__*/React.createElement("b", null, name(a.user_id)), /*#__PURE__*/React.createElement("span", null, md(a.work_date)), /*#__PURE__*/React.createElement("span", {
+    className: "tag"
+  }, a.source === 'request' ? a.replaces_id ? '수정 요청' : '누락 요청' : '앱 기록')), /*#__PURE__*/React.createElement("div", {
+    className: "qi2"
+  }, fmtT(a.clock_in), " ~ ", a.clock_out ? fmtT(a.clock_out) : '근무 중', a.source === 'request' ? /*#__PURE__*/React.createElement("em", null, " · 사유: ", a.reason) : /*#__PURE__*/React.createElement("em", null, " · ", [a.in_flag && `출근 ${FLAG[a.in_flag]}${a.in_dist != null ? ` ${a.in_dist}m` : ''}`, a.out_flag && `퇴근 ${FLAG[a.out_flag]}${a.out_dist != null ? ` ${a.out_dist}m` : ''}`].filter(Boolean).join(' · '))), /*#__PURE__*/React.createElement("div", {
+    className: "qi3"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "sm",
+    onClick: () => decide(a, 'approved')
+  }, "승인"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => decide(a, 'rejected')
+  }, "반려"))))), /*#__PURE__*/React.createElement("div", {
+    className: "card lcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lh"
+  }, /*#__PURE__*/React.createElement("b", null, mLabel(month), " 사람별 집계"), " ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "급여 산출용 — 승인·정상 기록만 합산")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "이름"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "근무표"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "출근일"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "총 시간"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "지각"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "조퇴"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "결근"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "퇴근 누락"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "연차"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "대기"))), /*#__PURE__*/React.createElement("tbody", null, staff.map((u, i) => {
+    const t = tot[i];
+    return /*#__PURE__*/React.createElement("tr", {
+      key: u.id,
+      className: who === u.id ? 'sel' : '',
+      onClick: () => setWho(who === u.id ? '' : u.id),
+      style: {
+        cursor: 'pointer'
+      }
+    }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, u.name), " ", /*#__PURE__*/React.createElement("span", {
+      className: "muted small"
+    }, ROLE[u.role])), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, t.planned), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, t.worked), /*#__PURE__*/React.createElement("td", {
+      className: "r b"
+    }, hhmm(t.min)), /*#__PURE__*/React.createElement("td", {
+      className: 'r' + (t.late ? ' warnc' : '')
+    }, t.late), /*#__PURE__*/React.createElement("td", {
+      className: 'r' + (t.early ? ' warnc' : '')
+    }, t.early), /*#__PURE__*/React.createElement("td", {
+      className: 'r' + (t.absent ? ' bad' : '')
+    }, t.absent), /*#__PURE__*/React.createElement("td", {
+      className: 'r' + (t.noOut ? ' bad' : '')
+    }, t.noOut), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, t.leave), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, t.pend));
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "card lcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lh"
+  }, /*#__PURE__*/React.createElement("b", null, "일자별 기록"), " ", who && /*#__PURE__*/React.createElement("span", {
+    className: "tag"
+  }, name(who), " ", /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => setWho('')
+  }, "전체"))), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "날짜"), /*#__PURE__*/React.createElement("th", null, "이름"), /*#__PURE__*/React.createElement("th", null, "근무"), /*#__PURE__*/React.createElement("th", null, "예정"), /*#__PURE__*/React.createElement("th", null, "출근"), /*#__PURE__*/React.createElement("th", null, "퇴근"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "시간"), /*#__PURE__*/React.createElement("th", null, "판정"), /*#__PURE__*/React.createElement("th", null, "상태"))), /*#__PURE__*/React.createElement("tbody", null, shown.map(r => {
+    const w = shiftWin(r.date, r.s),
+      a = r.j.rec || r.recs[0];
+    return /*#__PURE__*/React.createElement("tr", {
+      key: r.u.id + r.date
+    }, /*#__PURE__*/React.createElement("td", null, md(r.date)), /*#__PURE__*/React.createElement("td", null, r.u.name), /*#__PURE__*/React.createElement("td", null, r.s ? /*#__PURE__*/React.createElement("span", {
+      className: "sc",
+      style: {
+        background: r.s.color
+      }
+    }, r.s.code) : /*#__PURE__*/React.createElement("span", {
+      className: "muted small"
+    }, "근무표 없음")), /*#__PURE__*/React.createElement("td", {
+      className: "small"
+    }, w ? `${hm(w[0])}~${hm(w[1])}` : ''), /*#__PURE__*/React.createElement("td", null, a && a.clock_in ? fmtT(a.clock_in) : '-'), /*#__PURE__*/React.createElement("td", null, a && a.clock_out ? fmtT(a.clock_out) : '-'), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, r.j.hours ? hhmm(r.j.hours) : ''), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(Badge, {
+      v: verdict(r.j)
+    })), /*#__PURE__*/React.createElement("td", null, a ? /*#__PURE__*/React.createElement(Badge, {
+      v: ST[a.status]
+    }) : ''));
+  }), !shown.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: 9,
+    className: "muted small emp"
+  }, "기록 없음")))))), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
+
+/* ───── 마스터: 근무 설정 (업장 위치 · 근무 코드) ───── */
+function WorkSettings({
+  sb,
+  me,
+  branches
+}) {
+  const [bs, setBs] = useState(null);
+  const [shifts, setShifts] = useState(null);
+  const [locating, setLocating] = useState('');
+  const [toast, setToast] = useToast();
+  const load = useCallback(async () => {
+    const [b, s] = await Promise.all([sb.from('branch').select('id,code,name,geo_lat,geo_lng,geo_radius').order('code'), sb.from('shift_type').select('*').order('sort')]);
+    setBs((b.data || []).map(x => ({
+      ...x,
+      __v: Date.now()
+    })));
+    setShifts((s.data || []).map(x => ({
+      ...x,
+      start_at: x.start_at && x.start_at.slice(0, 5),
+      end_at: x.end_at && x.end_at.slice(0, 5),
+      __v: Date.now()
+    })));
+  }, [sb]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (!bs || !shifts) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, "불러오는 중…");
+  const saveB = async (b, p) => {
+    const r = await sb.from('branch').update(p).eq('id', b.id);
+    if (r.error) return setToast(r.error.message);
+    setToast(`${b.name} 위치 저장`);
+    load();
+  };
+  const here = async b => {
+    setLocating(b.id);
+    const p = await getPos();
+    setLocating('');
+    if (!p) return setToast('위치 확인 실패 — 권한 허용 후 다시');
+    saveB(b, {
+      geo_lat: +p.lat.toFixed(6),
+      geo_lng: +p.lng.toFixed(6)
+    });
+  };
+  const okT = v => v == null || /^\d{2}:\d{2}$/.test(v);
+  const updS = async (s, p) => {
+    if ('start_at' in p && !okT(p.start_at) || 'end_at' in p && !okT(p.end_at)) return setToast('시각은 09:00 형식');
+    const r = await sb.from('shift_type').update(p).eq('id', s.id);
+    if (r.error) setToast(r.error.message);
+    load();
+  };
+  const addS = async d0 => {
+    if (!d0.code || !d0.name) {
+      setToast('코드·이름 입력');
+      return false;
+    }
+    if (d0.kind === 'work' && (!okT(d0.start_at) || !okT(d0.end_at) || !d0.start_at || !d0.end_at)) {
+      setToast('근무 시각 09:00 형식');
+      return false;
+    }
+    const r = await sb.from('shift_type').insert({
+      ...d0,
+      operator_id: me.operator_id,
+      start_at: d0.kind === 'work' ? d0.start_at : null,
+      end_at: d0.kind === 'work' ? d0.end_at : null,
+      sort: Math.max(0, ...shifts.map(s => s.sort)) + 10
+    });
+    if (r.error) {
+      setToast(r.error.message);
+      return false;
+    }
+    load();
+    return true;
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "wset"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("b", null, "업장 위치 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "출퇴근 때 이 반경 밖이면 관리자 승인 대기 — 업장에서 '현재 위치로'를 누르는 게 가장 정확")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "업장"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "위도"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "경도"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "반경(m)"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, bs.map(b => /*#__PURE__*/React.createElement("tr", {
+    key: b.id + b.__v
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, b.name), " ", b.geo_lat == null && /*#__PURE__*/React.createElement("span", {
+    className: "tag red"
+  }, "미설정")), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    className: "r",
+    defaultValue: b.geo_lat ?? '',
+    placeholder: "37.000000",
+    onBlur: e => {
+      const v = e.target.value === '' ? null : +e.target.value;
+      if (v !== b.geo_lat) saveB(b, {
+        geo_lat: v
+      });
+    }
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    className: "r",
+    defaultValue: b.geo_lng ?? '',
+    placeholder: "127.000000",
+    onBlur: e => {
+      const v = e.target.value === '' ? null : +e.target.value;
+      if (v !== b.geo_lng) saveB(b, {
+        geo_lng: v
+      });
+    }
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    className: "r",
+    inputMode: "numeric",
+    defaultValue: b.geo_radius,
+    onBlur: e => {
+      const v = num(e.target.value);
+      if (v && v !== b.geo_radius) saveB(b, {
+        geo_radius: Math.min(2000, Math.max(30, v))
+      });
+    }
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("button", {
+    className: "sm",
+    disabled: locating === b.id,
+    onClick: () => here(b)
+  }, locating === b.id ? '확인 중…' : '현재 위치로')))))))), /*#__PURE__*/React.createElement("div", {
+    className: "card lcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lh"
+  }, /*#__PURE__*/React.createElement("b", null, "근무 코드"), " ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "종료가 시작보다 이르면 익일 종료 (예: 야간 18:00~09:00)")), /*#__PURE__*/React.createElement(LedgerGrid, {
+    rows: shifts,
+    canEdit: true,
+    onUpdate: updS,
+    onAdd: addS,
+    addLabel: "코드 추가",
+    draft0: () => ({
+      code: '',
+      name: '',
+      kind: 'work',
+      start_at: '',
+      end_at: '',
+      color: '#2F6BFF'
+    }),
+    cols: [{
+      l: '',
+      t: 'calc',
+      f: s => /*#__PURE__*/React.createElement("span", {
+        className: "sc",
+        style: {
+          background: s.color || '#ccc'
+        }
+      }, s.code || '?'),
+      w: 44
+    }, {
+      k: 'code',
+      l: '코드',
+      w: 70,
+      ph: '주'
+    }, {
+      k: 'name',
+      l: '이름',
+      ph: '주간'
+    }, {
+      k: 'kind',
+      l: '구분',
+      t: 'sel',
+      opts: [['work', '근무'], ['off', '휴무'], ['leave', '연차·휴가']],
+      w: 110
+    }, {
+      k: 'start_at',
+      l: '시작',
+      w: 90,
+      ph: '09:00'
+    }, {
+      k: 'end_at',
+      l: '종료',
+      w: 90,
+      ph: '18:00'
+    }, {
+      k: 'color',
+      l: '색',
+      w: 100
+    }, {
+      k: 'active',
+      l: '사용',
+      t: 'bool',
+      w: 50
+    }]
+  })), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
 const LSB = 'svlab-os-branch';
 const getB = () => {
   try {
@@ -5789,7 +6898,11 @@ const ICON = {
   finsp: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5M8 11l2 2 4-4',
   fmaid: 'M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM5 17l.8 1.7L7.5 19.5l-1.7.8L5 22l-.8-1.7-1.7-.8 1.7-.8zM19 15l.6 1.4 1.4.6-1.4.6L19 19l-.6-1.4-1.4-.6 1.4-.6z',
   tpl: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
-  fled: 'M4 4h11l5 5v11H4zM15 4v5h5M8 13h8M8 17h5'
+  fled: 'M4 4h11l5 5v11H4zM15 4v5h5M8 13h8M8 17h5',
+  wclock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  wsched: 'M4 5h16v15H4zM4 10h16M9 5v15M8 3v4M16 3v4',
+  watt: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11l2 2 4-4',
+  wset: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'
 };
 const Ico = ({
   d
@@ -5808,9 +6921,16 @@ const Ico = ({
 const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
 const pagesFor = role => ALL_PAGES.filter(([k]) => k !== 'month' || role !== 'field');
 const FIELD_PAGES = [['ftoday', '오늘'], ['ffac', '시설 관리'], ['finsp', '인스펙션'], ['fmaid', '메이드'], ['fled', '대장']];
+const WORK_PAGES = [['wclock', '출퇴근'], ['wsched', '근무표'], ['watt', '근태 현황']];
 const PARTS = {
   ros: ['SVLH ROS', '원격 프론트'],
-  field: ['SVLH 현장', '현장 운영']
+  field: ['SVLH 현장', '현장 운영'],
+  work: ['SVLH 업무지원', '업무지원']
+};
+const PART_HOME = {
+  ros: 'board',
+  field: 'ftoday',
+  work: 'wclock'
 };
 const LSP = 'svlab-os-part';
 const getP = () => {
@@ -5909,7 +7029,7 @@ function App() {
   const [meErr, setMeErr] = useState('');
   const [branches, setBranches] = useState(null);
   const [bid, setBid] = useState(getB);
-  const [tab, setTab] = useState(() => getP() === 'field' ? 'ftoday' : 'board');
+  const [tab, setTab] = useState(() => PART_HOME[getP()] || 'board');
   const [part, setPart] = useState(() => getP() || 'ros');
   const isMaster = me && me.role === 'master';
   useEffect(() => {
@@ -5929,7 +7049,7 @@ function App() {
       return;
     }
     (async () => {
-      const u = await sb.from('app_user').select('name,role,operator_id').eq('id', session.user.id).maybeSingle();
+      const u = await sb.from('app_user').select('id,name,role,operator_id').eq('id', session.user.id).maybeSingle();
       if (u.error || !u.data) {
         setMeErr(u.error ? u.error.message : '서랩 OS 사용자로 등록되지 않은 계정 (app_user 등록 필요)');
         return;
@@ -5992,18 +7112,19 @@ function App() {
     onClick: out
   }, "로그아웃")));
   const branch = branches.find(b => b.id === bid);
-  const MASTER_TABS = ['all', 'rates', 'tpl'];
+  const MASTER_TABS = ['all', 'rates', 'tpl', 'wset'];
   if (!branch && !(isMaster && MASTER_TABS.includes(tab))) return /*#__PURE__*/React.createElement(Entry, {
     me: me,
     branches: branches,
     onEnter: enter,
     onOut: out
   });
-  const PAGES = part === 'field' ? FIELD_PAGES : pagesFor(me.role);
+  const PAGES = part === 'field' ? FIELD_PAGES : part === 'work' ? WORK_PAGES : pagesFor(me.role);
   const MT = {
     rates: '채널 수수료율',
     all: '전 업장 현황',
-    tpl: '체크리스트 관리'
+    tpl: '체크리스트 관리',
+    wset: '근무 설정'
   };
   const title = MT[tab] || (PAGES.find(p => p[0] === tab) || [])[1];
   const openBranch = id => {
@@ -6013,7 +7134,7 @@ function App() {
   const goPart = k => {
     setPart(k);
     setP(k);
-    setTab(k === 'field' ? 'ftoday' : 'board');
+    setTab(PART_HOME[k] || 'board');
   };
   const [pb, pe] = PARTS[part];
   return /*#__PURE__*/React.createElement("div", {
@@ -6062,7 +7183,12 @@ function App() {
     onClick: () => setTab('tpl')
   }, /*#__PURE__*/React.createElement(Ico, {
     d: ICON.tpl
-  }), "체크리스트"))), /*#__PURE__*/React.createElement("div", {
+  }), "체크리스트"), /*#__PURE__*/React.createElement("button", {
+    className: tab === 'wset' ? 'on' : '',
+    onClick: () => setTab('wset')
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.wset
+  }), "근무 설정"))), /*#__PURE__*/React.createElement("div", {
     className: "sfoot"
   }, /*#__PURE__*/React.createElement("div", {
     className: "avatar"
@@ -6127,6 +7253,25 @@ function App() {
     sb: sb,
     me: me,
     branches: branches
+  }), tab === 'wset' && isMaster && /*#__PURE__*/React.createElement(WorkSettings, {
+    sb: sb,
+    me: me,
+    branches: branches
+  }), tab === 'wclock' && branch && /*#__PURE__*/React.createElement(WorkClock, {
+    key: 'wc' + bid,
+    sb: sb,
+    me: me,
+    branch: branch
+  }), tab === 'wsched' && branch && /*#__PURE__*/React.createElement(WorkSchedule, {
+    key: 'ws' + bid,
+    sb: sb,
+    me: me,
+    branch: branch
+  }), tab === 'watt' && branch && /*#__PURE__*/React.createElement(WorkAttendance, {
+    key: 'wa' + bid,
+    sb: sb,
+    me: me,
+    branch: branch
   }), tab === 'ftoday' && branch && /*#__PURE__*/React.createElement(FieldToday, {
     key: 'ft' + bid,
     sb: sb,
@@ -6177,7 +7322,8 @@ function App() {
     resv: '예약',
     tet: '테트리스',
     board: '객실',
-    ffac: '시설'
+    ffac: '시설',
+    watt: '근태'
   }[k] || l)))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));</script>
