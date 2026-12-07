@@ -484,6 +484,41 @@ button.punch:disabled{opacity:.75}
 .card.apq{padding:14px 16px;display:flex;flex-direction:column;gap:8px;border:1px solid #F5D9A8}
 .card.apq>b{font-size:14.5px}
 .card.apq{align-items:stretch;text-align:left}
+/* ═════ SVLH OS 홈 ═════ */
+.home{min-height:100vh;background:radial-gradient(1200px 500px at 85% -10%,#E3ECFF 0%,transparent 60%),var(--bg);padding:24px max(4vw,16px) 48px;display:flex;flex-direction:column;gap:22px;max-width:1240px;margin:0 auto}
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.h-me{display:flex;align-items:center;gap:10px}.h-me .av{width:34px;height:34px;border-radius:50%;background:var(--blue-s);color:var(--blue);display:grid;place-items:center;font-weight:800}
+.h-me div{display:flex;flex-direction:column;line-height:1.2}.h-me b{font-size:14px}.h-me em{font-style:normal;font-size:11.5px;color:var(--sub)}
+.h-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:18px}
+.h-hero h1{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:0 0 6px}.h-hero p{margin:0}
+.h-branch{display:flex;flex-direction:column;gap:6px;min-width:280px}.h-branch .slabel{margin:0}
+.h-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+button.pcard{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(16,40,90,.04);transition:transform .15s,box-shadow .15s,border-color .15s;min-height:250px}
+button.pcard::before{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:var(--pc)}
+button.pcard:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 30px rgba(16,40,90,.12);border-color:color-mix(in srgb,var(--pc) 40%,#fff)}
+button.pcard:focus-visible{outline:3px solid color-mix(in srgb,var(--pc) 45%,#fff)}
+button.pcard:disabled{cursor:default;opacity:.7}
+.pcard .pi{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc) 12%,#fff);color:var(--pc)}
+.pcard .pi svg{width:26px;height:26px}
+.pcard .pt{display:flex;flex-direction:column;gap:3px}.pcard .pt em{font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--pc)}
+.pcard .pt b{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}.pcard .pt small{font-size:13px;color:var(--sub)}
+.pcard .ps{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.pcard .ps i{font-style:normal;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);padding:4px 9px;border-radius:20px}
+.pcard .ps i.warn{background:#FFF1E2;color:#A15C00}.pcard .ps i.on{background:#E3F6EF;color:#0A7D5A}
+.pcard .pgo{font-size:13px;font-weight:700;color:var(--pc);align-self:flex-end}
+.h-master .slabel{margin:0 0 8px}.h-mlinks{display:flex;gap:8px;flex-wrap:wrap}
+button.ml{background:#fff;color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:8px;font-weight:600;padding:9px 14px}
+button.ml:hover{background:#fff;border-color:var(--blue);color:var(--blue)}button.ml svg{width:17px;height:17px}
+button.logobtn{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%}
+button.logobtn:hover b{color:var(--blue)}
+.mhome{flex:0 0 auto;margin-right:6px}.mpart{display:none}
+.lt.utbl th.c,.lt.utbl td.c{text-align:center}
+@media (max-width:860px){
+  .mpart{display:flex;align-items:center}.mpart .parts{flex:1}
+  .h-hero h1{font-size:26px}.h-branch{min-width:0;width:100%}
+  button.pcard{min-height:0;padding:18px}.pcard .pt b{font-size:21px}
+  .h-me .ghost{padding:6px 10px}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -6871,6 +6906,301 @@ function WorkSettings({
     msg: toast
   }));
 }
+
+/* ═════════ SVLH OS 홈 (파티션 런처) · 사용자 권한 ═════════ */
+const PART_DEF = {
+  master: ['ros', 'field', 'work'],
+  remote: ['ros', 'work'],
+  field: ['field', 'work'],
+  owner: ['ros', 'field']
+};
+const partsOf = u => u.role === 'master' ? ['ros', 'field', 'work'] : Array.isArray(u.parts) ? u.parts : PART_DEF[u.role] || [];
+const PART_INFO = {
+  ros: {
+    name: '원격 프론트',
+    en: 'SVLH ROS',
+    desc: '객실 현황 · 예약 · 배정 · 일 마감 · 월 결산',
+    ic: 'board',
+    color: '#2F6BFF'
+  },
+  field: {
+    name: '현장 운영',
+    en: 'SVLH 현장',
+    desc: '체크리스트 · 일일보고 · 시설 · 인스펙션 · 대장',
+    ic: 'ftoday',
+    color: '#0E9F8E'
+  },
+  work: {
+    name: '업무지원',
+    en: 'SVLH 업무지원',
+    desc: '출퇴근 · 근무표 · 근태 현황',
+    ic: 'wclock',
+    color: '#6B4EE6'
+  }
+};
+const MASTER_LINKS = [['all', '전 업장 현황'], ['rates', '수수료율'], ['tpl', '체크리스트'], ['wset', '근무 설정'], ['users', '사용자 권한']];
+function usePartSummary(sb, me, branch, allowed) {
+  const [s, setS] = useState({});
+  useEffect(() => {
+    if (!branch) {
+      setS({});
+      return;
+    }
+    let live = true;
+    (async () => {
+      const out = {},
+        day = bizOf(Date.now()),
+        prev = addDay(day, -1);
+      const jobs = [],
+        add = f => {
+          try {
+            jobs.push(f());
+          } catch (e) {/* 한 카드 요약 실패는 무시 */}
+        };
+      if (allowed.includes('ros')) add(() => Promise.all([sb.from('room').select('id,blocked').eq('branch_id', branch.id), sb.from('daily_close').select('status').eq('branch_id', branch.id).eq('biz_date', prev)]).then(([r, c]) => {
+        const rooms = r.data || [];
+        const closed = (c.data || []).some(x => x.status === 'closed');
+        out.ros = [`객실 ${rooms.length}실`, `사용불가 ${rooms.filter(x => x.blocked).length}`, closed ? '전일 마감 완료' : '전일 마감 전'];
+        out.rosWarn = !closed;
+      }));
+      if (allowed.includes('field')) add(() => Promise.all([sb.from('task_template').select('id,branch_id,freq').eq('active', true), sb.from('task_log').select('template_id').eq('branch_id', branch.id).eq('biz_date', day), sb.from('facility_issue').select('id').eq('branch_id', branch.id).neq('status', '완료')]).then(([t, l, f]) => {
+        const daily = (t.data || []).filter(x => x.freq === 'daily' && (!x.branch_id || x.branch_id === branch.id));
+        const ids = new Set(daily.map(x => x.id));
+        const done = (l.data || []).filter(x => ids.has(x.template_id)).length;
+        out.field = [`체크리스트 ${done}/${daily.length}`, `시설 미완료 ${(f.data || []).length}`];
+        out.fieldWarn = (f.data || []).length > 0;
+      }));
+      if (allowed.includes('work')) add(() => Promise.all([me.role === 'owner' ? Promise.resolve({
+        data: []
+      }) : sb.from('attendance').select('clock_in,clock_out,source,status,user_id').eq('user_id', me.id).gte('work_date', addDay(day, -1)), ['master', 'remote'].includes(me.role) ? sb.from('attendance').select('id,status').eq('branch_id', branch.id).eq('status', 'pending') : Promise.resolve({
+        data: null
+      })]).then(([a, p]) => {
+        const open = (a.data || []).find(x => x.source === 'app' && !x.clock_out && ['auto', 'pending', 'approved'].includes(x.status));
+        out.work = [me.role === 'owner' ? '근태 현황 열람' : open ? `근무 중 · ${fmtT(open.clock_in)} 출근` : '미출근'];
+        if (p.data) {
+          out.work.push(`승인 대기 ${p.data.length}`);
+          out.workWarn = p.data.length > 0;
+        }
+        out.workOn = !!open;
+      }));
+      await Promise.all(jobs.map(j => j.catch(() => null)));
+      if (live) setS(out);
+    })();
+    return () => {
+      live = false;
+    };
+  }, [sb, me.id, branch && branch.id, allowed.join()]);
+  return s;
+}
+function Home({
+  sb,
+  me,
+  branches,
+  bid,
+  onBranch,
+  allowed,
+  onOpen,
+  onMaster,
+  onOut
+}) {
+  const branch = branches.find(b => b.id === bid);
+  const sum = usePartSummary(sb, me, branch, allowed);
+  const now = new Date();
+  const hour = now.getHours();
+  return /*#__PURE__*/React.createElement("div", {
+    className: "home"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "h-top"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "logo"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "mark"
+  }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, "SVLH OS"), /*#__PURE__*/React.createElement("em", null, "SVL Hospitality 운영 시스템"))), /*#__PURE__*/React.createElement("div", {
+    className: "h-me"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "av"
+  }, (me.name || '?').slice(0, 1)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, me.name), /*#__PURE__*/React.createElement("em", null, ROLE[me.role])), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: onOut
+  }, "로그아웃"))), /*#__PURE__*/React.createElement("section", {
+    className: "h-hero"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h1", null, hour < 11 ? '좋은 아침' : hour < 18 ? '안녕하세요' : '수고 많으셨어요', ", ", me.name, "님"), /*#__PURE__*/React.createElement("p", {
+    className: "muted"
+  }, now.toLocaleDateString('ko-KR', {
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long'
+  }), " · 들어갈 업장과 업무를 선택")), /*#__PURE__*/React.createElement("div", {
+    className: "h-branch"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "slabel"
+  }, "업장"), /*#__PURE__*/React.createElement(BranchSelect, {
+    branches: branches,
+    value: bid || '',
+    onChange: v => v && onBranch(v),
+    big: true
+  }))), !allowed.length && /*#__PURE__*/React.createElement("div", {
+    className: "card pad muted"
+  }, "열린 업무가 없음 — 마스터에게 권한 요청"), /*#__PURE__*/React.createElement("section", {
+    className: "h-parts"
+  }, ['ros', 'field', 'work'].filter(k => allowed.includes(k)).map(k => {
+    const P = PART_INFO[k],
+      s = sum[k];
+    return /*#__PURE__*/React.createElement("button", {
+      key: k,
+      className: "pcard",
+      style: {
+        '--pc': P.color
+      },
+      disabled: !branch,
+      onClick: () => onOpen(k)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "pi"
+    }, /*#__PURE__*/React.createElement(Ico, {
+      d: ICON[P.ic]
+    })), /*#__PURE__*/React.createElement("span", {
+      className: "pt"
+    }, /*#__PURE__*/React.createElement("em", null, P.en), /*#__PURE__*/React.createElement("b", null, P.name), /*#__PURE__*/React.createElement("small", null, P.desc)), /*#__PURE__*/React.createElement("span", {
+      className: "ps"
+    }, !branch ? /*#__PURE__*/React.createElement("i", null, "업장을 먼저 선택") : s ? s.map((x, i) => /*#__PURE__*/React.createElement("i", {
+      key: i,
+      className: i === s.length - 1 && sum[k + 'Warn'] || k === 'work' && i === 0 && sum.workOn ? k === 'work' && i === 0 ? 'on' : 'warn' : ''
+    }, x)) : /*#__PURE__*/React.createElement("i", null, "불러오는 중…")), /*#__PURE__*/React.createElement("span", {
+      className: "pgo"
+    }, "들어가기 →"));
+  })), me.role === 'master' && /*#__PURE__*/React.createElement("section", {
+    className: "h-master"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "slabel"
+  }, "마스터"), /*#__PURE__*/React.createElement("div", {
+    className: "h-mlinks"
+  }, MASTER_LINKS.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: "ml",
+    onClick: () => onMaster(k)
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON[k]
+  }), l)))));
+}
+
+/* 마스터: 사용자 권한 (파티션 · 업장 연결) */
+function Users({
+  sb,
+  me,
+  branches
+}) {
+  const [users, setUsers] = useState(null);
+  const [links, setLinks] = useState([]);
+  const [err, setErr] = useState('');
+  const [toast, setToast] = useToast();
+  const load = useCallback(async () => {
+    const [u, l] = await Promise.all([sb.from('app_user').select('id,name,role,active,parts,operator_id').order('name'), sb.from('user_branch').select('user_id,branch_id')]);
+    if (u.error) {
+      setErr(u.error.message);
+      return;
+    }
+    setUsers((u.data || []).filter(x => x.operator_id === me.operator_id).sort((a, b) => ['master', 'remote', 'field', 'owner'].indexOf(a.role) - ['master', 'remote', 'field', 'owner'].indexOf(b.role) || a.name.localeCompare(b.name, 'ko')));
+    setLinks(l.data || []);
+  }, [sb, me.operator_id]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (!users) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const setParts = async (u, k, on) => {
+    const cur = partsOf(u);
+    const next = ['ros', 'field', 'work'].filter(x => x === k ? on : cur.includes(x));
+    const r = await sb.from('app_user').update({
+      parts: next
+    }).eq('id', u.id);
+    if (r.error) return setToast(r.error.message);
+    setToast(`${u.name} · ${PART_INFO[k].name} ${on ? '허용' : '해제'}`);
+    load();
+  };
+  const resetParts = async u => {
+    const r = await sb.from('app_user').update({
+      parts: null
+    }).eq('id', u.id);
+    if (r.error) return setToast(r.error.message);
+    setToast(`${u.name} · 역할 기본값으로`);
+    load();
+  };
+  const link = async (u, b, on) => {
+    const r = on ? await sb.from('user_branch').insert({
+      user_id: u.id,
+      branch_id: b.id
+    }) : await sb.from('user_branch').delete().eq('user_id', u.id).eq('branch_id', b.id);
+    if (r.error) return setToast(r.error.message);
+    setToast(`${u.name} · ${b.name} ${on ? '연결' : '해제'}`);
+    load();
+  };
+  const linked = (u, b) => links.some(x => x.user_id === u.id && x.branch_id === b.id);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "users"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("b", null, "사용자별 권한 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "파티션 = 홈에서 보이는 업무 · 업장 = 들어갈 수 있는 업장. 계정 생성·이름·역할 변경은 Supabase에서")), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "역할 기본값 — 원격: 원격 프론트·업무지원 / 현장: 현장 운영·업무지원 / 사업주: 원격 프론트·현장 운영(열람) / 마스터: 전체")), /*#__PURE__*/React.createElement("div", {
+    className: "card lcard"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt utbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "이름"), /*#__PURE__*/React.createElement("th", null, "역할"), ['ros', 'field', 'work'].map(k => /*#__PURE__*/React.createElement("th", {
+    key: k,
+    className: "c"
+  }, PART_INFO[k].name)), /*#__PURE__*/React.createElement("th", null), branches.map(b => /*#__PURE__*/React.createElement("th", {
+    key: b.id,
+    className: "c"
+  }, b.name)))), /*#__PURE__*/React.createElement("tbody", null, users.map(u => {
+    const ps = partsOf(u),
+      isM = u.role === 'master';
+    return /*#__PURE__*/React.createElement("tr", {
+      key: u.id,
+      className: u.active ? '' : 'dim'
+    }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, u.name), u.id === me.id && /*#__PURE__*/React.createElement("span", {
+      className: "tag"
+    }, "나"), !u.active && /*#__PURE__*/React.createElement("span", {
+      className: "tag red"
+    }, "비활성")), /*#__PURE__*/React.createElement("td", {
+      className: "small"
+    }, ROLE[u.role]), ['ros', 'field', 'work'].map(k => /*#__PURE__*/React.createElement("td", {
+      key: k,
+      className: "c"
+    }, /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      className: "cb",
+      checked: ps.includes(k),
+      disabled: isM,
+      onChange: e => setParts(u, k, e.target.checked)
+    }))), /*#__PURE__*/React.createElement("td", {
+      className: "small"
+    }, isM ? /*#__PURE__*/React.createElement("span", {
+      className: "muted"
+    }, "항상 전체") : Array.isArray(u.parts) ? /*#__PURE__*/React.createElement("a", {
+      className: "link",
+      onClick: () => resetParts(u)
+    }, "기본값으로") : /*#__PURE__*/React.createElement("span", {
+      className: "muted"
+    }, "기본값")), branches.map(b => /*#__PURE__*/React.createElement("td", {
+      key: b.id,
+      className: "c"
+    }, isM ? /*#__PURE__*/React.createElement("span", {
+      className: "muted small"
+    }, "전체") : /*#__PURE__*/React.createElement("input", {
+      type: "checkbox",
+      className: "cb",
+      checked: linked(u, b),
+      onChange: e => link(u, b, e.target.checked)
+    }))));
+  }))))), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
 const LSB = 'svlab-os-branch';
 const getB = () => {
   try {
@@ -6902,7 +7232,9 @@ const ICON = {
   wclock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   wsched: 'M4 5h16v15H4zM4 10h16M9 5v15M8 3v4M16 3v4',
   watt: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11l2 2 4-4',
-  wset: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'
+  wset: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11l2 2 4-4',
+  home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6'
 };
 const Ico = ({
   d
@@ -6947,15 +7279,18 @@ const setP = v => {
 };
 function PartSwitch({
   part,
-  onPart
+  onPart,
+  allowed
 }) {
+  const ks = Object.keys(PARTS).filter(k => !allowed || allowed.includes(k));
+  if (ks.length < 2) return null;
   return /*#__PURE__*/React.createElement("div", {
     className: "parts"
-  }, Object.entries(PARTS).map(([k, [, l]]) => /*#__PURE__*/React.createElement("button", {
+  }, ks.map(k => /*#__PURE__*/React.createElement("button", {
     key: k,
     className: part === k ? 'on' : '',
     onClick: () => onPart(k)
-  }, l)));
+  }, PARTS[k][1])));
 }
 function BranchSelect({
   branches,
@@ -7031,6 +7366,11 @@ function App() {
   const [bid, setBid] = useState(getB);
   const [tab, setTab] = useState(() => PART_HOME[getP()] || 'board');
   const [part, setPart] = useState(() => getP() || 'ros');
+  const hashPart = () => {
+    const h = (location.hash || '').slice(1);
+    return PARTS[h] ? h : null;
+  };
+  const [home, setHome] = useState(() => !hashPart());
   const isMaster = me && me.role === 'master';
   useEffect(() => {
     if (!sb) return;
@@ -7049,18 +7389,20 @@ function App() {
       return;
     }
     (async () => {
-      const u = await sb.from('app_user').select('id,name,role,operator_id').eq('id', session.user.id).maybeSingle();
+      const u = await sb.from('app_user').select('id,name,role,operator_id,parts').eq('id', session.user.id).maybeSingle();
       if (u.error || !u.data) {
         setMeErr(u.error ? u.error.message : '서랩 OS 사용자로 등록되지 않은 계정 (app_user 등록 필요)');
         return;
       }
       setMe(u.data);
       setMeErr('');
-      if (u.data.role === 'field' && !getP()) {
-        setPart('field');
-        setTab('ftoday');
-      } // 현장 직원은 현장 앱부터
-      if (u.data.role === 'master' && !getB()) setTab('all'); // 마스터는 업장 미선택 시 전 업장 현황부터
+      const hp = hashPart(); // #ros·#field·#work 바로가기
+      if (hp && partsOf(u.data).includes(hp)) {
+        setPart(hp);
+        setP(hp);
+        setTab(PART_HOME[hp]);
+        setHome(false);
+      } else setHome(true);
       const b = await sb.from('branch').select('id,code,name').order('code');
       if (!b.error) {
         setBranches(b.data);
@@ -7112,11 +7454,41 @@ function App() {
     onClick: out
   }, "로그아웃")));
   const branch = branches.find(b => b.id === bid);
-  const MASTER_TABS = ['all', 'rates', 'tpl', 'wset'];
-  if (!branch && !(isMaster && MASTER_TABS.includes(tab))) return /*#__PURE__*/React.createElement(Entry, {
+  const MASTER_TABS = ['all', 'rates', 'tpl', 'wset', 'users'];
+  const allowed = partsOf(me);
+  const setHash = h => {
+    try {
+      history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : ''));
+    } catch (e) {}
+  };
+  const goHome = () => {
+    setHome(true);
+    setHash('');
+  };
+  const openPart = k => {
+    if (!allowed.includes(k)) return;
+    setPart(k);
+    setP(k);
+    setTab(PART_HOME[k] || 'board');
+    setHome(false);
+    setHash(k);
+  };
+  const openMaster = k => {
+    if (!allowed.includes(part)) setPart(allowed[0] || 'ros');
+    setTab(k);
+    setHome(false);
+    setHash('');
+  };
+  const masterView = isMaster && MASTER_TABS.includes(tab);
+  if (home || !branch && !masterView || !masterView && !allowed.includes(part)) return /*#__PURE__*/React.createElement(Home, {
+    sb: sb,
     me: me,
     branches: branches,
-    onEnter: enter,
+    bid: branch ? bid : '',
+    onBranch: enter,
+    allowed: allowed,
+    onOpen: openPart,
+    onMaster: openMaster,
     onOut: out
   });
   const PAGES = part === 'field' ? FIELD_PAGES : part === 'work' ? WORK_PAGES : pagesFor(me.role);
@@ -7124,30 +7496,30 @@ function App() {
     rates: '채널 수수료율',
     all: '전 업장 현황',
     tpl: '체크리스트 관리',
-    wset: '근무 설정'
+    wset: '근무 설정',
+    users: '사용자 권한'
   };
   const title = MT[tab] || (PAGES.find(p => p[0] === tab) || [])[1];
   const openBranch = id => {
     enter(id);
     goPart('ros');
   };
-  const goPart = k => {
-    setPart(k);
-    setP(k);
-    setTab(PART_HOME[k] || 'board');
-  };
+  const goPart = openPart;
   const [pb, pe] = PARTS[part];
   return /*#__PURE__*/React.createElement("div", {
     className: "shell"
   }, /*#__PURE__*/React.createElement("aside", {
     className: "side"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "logo"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "logo logobtn",
+    onClick: goHome,
+    title: "SVLH OS 홈"
   }, /*#__PURE__*/React.createElement("span", {
     className: "mark"
   }, "S"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, pb), /*#__PURE__*/React.createElement("em", null, pe, " · SVLH OS"))), /*#__PURE__*/React.createElement(PartSwitch, {
     part: part,
-    onPart: goPart
+    onPart: goPart,
+    allowed: allowed
   }), /*#__PURE__*/React.createElement("div", {
     className: "slabel"
   }, "업장"), /*#__PURE__*/React.createElement(BranchSelect, {
@@ -7158,7 +7530,11 @@ function App() {
     className: "slabel"
   }, "메뉴"), /*#__PURE__*/React.createElement("nav", {
     className: "snav"
-  }, PAGES.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: goHome
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.home
+  }), "홈"), PAGES.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
     key: k,
     className: tab === k ? 'on' : '',
     onClick: () => setTab(k)
@@ -7188,7 +7564,12 @@ function App() {
     onClick: () => setTab('wset')
   }, /*#__PURE__*/React.createElement(Ico, {
     d: ICON.wset
-  }), "근무 설정"))), /*#__PURE__*/React.createElement("div", {
+  }), "근무 설정"), /*#__PURE__*/React.createElement("button", {
+    className: tab === 'users' ? 'on' : '',
+    onClick: () => setTab('users')
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.users
+  }), "사용자 권한"))), /*#__PURE__*/React.createElement("div", {
     className: "sfoot"
   }, /*#__PURE__*/React.createElement("div", {
     className: "avatar"
@@ -7214,9 +7595,13 @@ function App() {
     className: "crumb"
   }, MT[tab] ? '마스터' : branch && branch.name)), /*#__PURE__*/React.createElement("div", {
     className: "mpart"
-  }, /*#__PURE__*/React.createElement(PartSwitch, {
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm mhome",
+    onClick: goHome
+  }, "⌂ 홈"), /*#__PURE__*/React.createElement(PartSwitch, {
     part: part,
-    onPart: goPart
+    onPart: goPart,
+    allowed: allowed
   })), /*#__PURE__*/React.createElement("div", {
     className: "topr"
   }, /*#__PURE__*/React.createElement("span", {
@@ -7254,6 +7639,10 @@ function App() {
     me: me,
     branches: branches
   }), tab === 'wset' && isMaster && /*#__PURE__*/React.createElement(WorkSettings, {
+    sb: sb,
+    me: me,
+    branches: branches
+  }), tab === 'users' && isMaster && /*#__PURE__*/React.createElement(Users, {
     sb: sb,
     me: me,
     branches: branches
