@@ -519,6 +519,83 @@ button.logobtn:hover b{color:var(--blue)}
   button.pcard{min-height:0;padding:18px}.pcard .pt b{font-size:21px}
   .h-me .ghost{padding:6px 10px}
 }
+/* ───── 전자결재 ───── */
+.appr{display:flex;flex-direction:column;gap:14px}
+.appr .kpi.queue-k{cursor:pointer}
+.anew{gap:10px}
+.fpick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fp{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:700;position:relative;overflow:hidden}
+.fp:hover{background:#fff;border-color:var(--fc);box-shadow:0 0 0 3px color-mix(in srgb,var(--fc) 14%,transparent)}
+.fp i{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fc)}
+.fp small{font-weight:500;font-size:11.5px;color:var(--sub)}
+.seg.avs{flex:0 1 auto}.seg.avs button{padding:7px 14px;white-space:nowrap}
+.cnt{font-style:normal;background:var(--red);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;margin-left:6px}
+.alist{padding:4px 0;overflow:hidden}
+.adoc{display:grid;grid-template-columns:96px minmax(0,1fr) 110px minmax(0,auto) 72px;align-items:center;gap:12px;width:100%;background:#fff;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line2);padding:12px 16px;text-align:left;font-weight:400;position:relative}
+.adoc:last-child{border-bottom:0}.adoc:hover{background:#FAFBFE}
+.adoc::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--fc)}
+.af{display:inline-block;font-size:11.5px;font-weight:700;color:var(--fc);background:color-mix(in srgb,var(--fc) 11%,#fff);padding:3px 9px;border-radius:20px;white-space:nowrap}
+.at{display:flex;flex-direction:column;gap:2px;min-width:0}.at b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at em{font-style:normal;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aa{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.ldots{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ld{font-size:11px;padding:2px 7px;border-radius:12px;background:var(--bg);color:var(--sub);white-space:nowrap}
+.ld.approved{background:#E6F6F0;color:var(--green)}.ld.rejected{background:#FDECEC;color:var(--red)}.ld.cur{background:var(--blue-s);color:var(--blue);font-weight:700;box-shadow:inset 0 0 0 1px var(--blue)}
+.st{font-size:12px;font-weight:700;text-align:center;padding:4px 0;border-radius:8px;white-space:nowrap}
+.st.ok{color:var(--green);background:#E6F6F0}.st.wait{color:var(--blue);background:var(--blue-s)}.st.bad{color:var(--red);background:#FDECEC}.st.mute{color:var(--sub);background:var(--bg)}
+b.st{padding:2px 8px;margin-left:4px}
+.amod{position:fixed;inset:0;background:rgba(15,27,45,.38);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+.asheet{background:#fff;border-radius:18px;width:min(760px,100%);box-shadow:0 20px 60px rgba(15,27,45,.25);padding:0 22px 20px;display:flex;flex-direction:column;gap:14px}
+.asheet.edit{width:min(860px,100%)}
+.ahead{position:relative;margin:0 -22px;padding:18px 22px 14px;border-bottom:1px solid var(--line);border-top:5px solid var(--fc);border-radius:18px 18px 0 0}
+.ahead>div{display:flex;align-items:center;gap:10px}.ahead em{font-style:normal;font-size:12px;color:var(--sub)}
+.ahead h2{margin:8px 0 0;font-size:21px;letter-spacing:-.03em;padding-right:40px}
+.ahead .x{position:absolute;right:14px;top:14px}
+.stamps{display:flex;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;align-self:flex-end;max-width:100%;overflow-x:auto}
+.ast{min-width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 10px;border-left:1px solid var(--line)}
+.ast:first-child{border-left:0}
+.ast span{font-size:11px;color:var(--sub);font-weight:600}.ast b{font-size:13.5px}
+.ast i{font-style:normal;font-size:12px;font-weight:800;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:transparent}
+.ast.approved i{color:var(--red);border:2px solid var(--red);transform:rotate(-12deg)}
+.ast.rejected i{color:#fff;background:var(--red)}
+.ast.cur{background:var(--blue-s)}.ast.cur i{color:var(--blue);border:2px dashed var(--blue)}
+.ast em{font-style:normal;font-size:10.5px;color:#9AA7BA;min-height:13px}
+.ameta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub)}.ameta b{color:var(--ink);margin-left:4px}
+.dtbl td{padding:8px}
+.abody{white-space:pre-wrap;line-height:1.6;background:var(--bg);border-radius:10px;padding:12px 14px}
+.acms{display:flex;flex-direction:column;gap:6px}
+.acm{display:flex;gap:10px;align-items:baseline;font-size:13px;padding:8px 12px;border-radius:10px;background:var(--bg)}
+.acm.rejected{background:#FDECEC}.acm em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--sub)}
+.aapplied{font-size:13px;font-weight:600;color:var(--green);background:#E6F6F0;border-radius:10px;padding:10px 14px}
+.aact{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);margin:0 -22px;padding:14px 22px 0}
+.aact input{flex:1 1 220px;width:auto}.aact .muted{margin-right:auto}
+.egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.egrid .g2{grid-column:span 2}
+.egrid .seg{padding:3px}
+.eitems td{padding:4px}.eitems .del{color:#B4BFCE;cursor:pointer;padding:0 6px}.eitems .del:hover{color:var(--red)}
+.eitems tfoot td{padding:10px 8px;font-weight:600}.eitems input.w60{width:70px}
+.addrow.rng{align-items:center}.addrow.rng>span{flex:0 0 auto}
+.pad8{padding:8px 4px 0}
+.lineed{display:flex;flex-direction:column;gap:6px}
+.lchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:700;font-size:13px;background:#fff}
+.lc em{font-style:normal;font-size:11px;color:var(--blue);font-weight:700}.lc small{font-weight:500;color:var(--sub);font-size:11px}
+.lc.me{background:var(--bg);color:var(--sub)}.lc.m{border-color:var(--purple)}
+.lcb{display:inline-flex;gap:2px}.lcb a{cursor:pointer;color:#9AA7BA;padding:0 4px;font-weight:600}.lcb a:hover{color:var(--ink)}
+.lchips select{width:auto;padding:6px 10px;font-size:13px}
+.lwarn{font-size:12px;color:var(--amber)}
+.routes .rrow{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)}
+@media (max-width:900px){
+  .fpick{grid-template-columns:repeat(2,1fr)}
+  .adoc{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'f s' 't t' 'l a';gap:6px 10px}
+  .adoc .af{grid-area:f;justify-self:start}.adoc .st{grid-area:s;padding:3px 8px}.adoc .at{grid-area:t}.adoc .ldots{grid-area:l;justify-content:flex-start}.adoc .aa{grid-area:a}
+  .amod{padding:0;align-items:stretch}.asheet{border-radius:0;min-height:100%;width:100%}.ahead{border-radius:0}
+  .egrid{grid-template-columns:1fr 1fr}.egrid .g2{grid-column:span 2}
+  .stamps{align-self:stretch}.ast{min-width:78px;flex:1}
+  .routes .rrow{grid-template-columns:1fr}
+  .seg.avs{overflow-x:auto;max-width:100%}
+}
+.eitems input[type=date]{width:150px}
+.eitems tfoot td .small{white-space:normal}
+@media (max-width:900px){.eitems input[type=date]{width:128px;font-size:12.5px;padding:6px 4px}.eitems select{min-width:0;max-width:140px}.eitems tfoot td{white-space:normal}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -6907,6 +6984,994 @@ function WorkSettings({
   }));
 }
 
+/* ═════════ 업무지원 2차: 전자결재 ═════════ */
+const FORMS = {
+  expense: {
+    name: '지출결의',
+    color: '#2F6BFF',
+    hint: '승인되면 일 마감 유동지출에 자동 기록'
+  },
+  purchase: {
+    name: '구매요청',
+    color: '#0E9F8E',
+    hint: '승인되면 식자재 대장·비품 입고에 자동 기록'
+  },
+  leave: {
+    name: '휴가·근무변경',
+    color: '#F0A020',
+    hint: '승인되면 근무표에 자동 반영'
+  },
+  general: {
+    name: '일반 기안',
+    color: '#6A5AE0',
+    hint: '보고·품의 — 자유 양식'
+  }
+};
+const DST = {
+  draft: ['임시저장', 'mute'],
+  pending: ['결재 중', 'wait'],
+  approved: ['승인', 'ok'],
+  rejected: ['반려', 'bad']
+};
+const PAYK = [['card', '카드'], ['cash', '현금']];
+const isoDay = t => t ? ymd(new Date(t)) : '';
+const fmtDT = t => {
+  if (!t) return '';
+  const d = new Date(t);
+  return `${d.getMonth() + 1}/${d.getDate()} ${fmtT(d)}`;
+};
+const amtOf = (form, data) => {
+  const it = data && data.items || [];
+  if (form === 'expense') return it.reduce((s, x) => s + num(x.amount), 0);
+  if (form === 'purchase') return it.reduce((s, x) => s + Math.round((+x.qty || 0) * num(x.price)), 0);
+  return 0;
+};
+const leaveDesc = (items, shifts, staff, me) => {
+  const by = {};
+  (items || []).forEach(x => {
+    const u = x.user || me;
+    (by[u] = by[u] || []).push(x);
+  });
+  return Object.entries(by).map(([u, xs]) => `${(staff.find(s => s.id === u) || {}).name || '본인'} ${xs.map(x => `${md(x.date)} ${x.code}`).join(', ')}`).join(' / ');
+};
+function useApproval(sb, me) {
+  const [S, setS] = useState(null);
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    const since = new Date(Date.now() - 200 * 864e5).toISOString();
+    const [d, l, a, r, sh] = await Promise.all([sb.from('approval_doc').select('*').gte('created_at', since).order('created_at', {
+      ascending: false
+    }), sb.from('approval_line').select('*').order('step'), sb.rpc('approver_list'), sb.from('approval_route').select('*'), sb.from('shift_type').select('*').order('sort')]);
+    const e = [d, l, r].find(x => x.error);
+    if (e) {
+      setErr(e.error.message);
+      return;
+    }
+    const lines = {};
+    (l.data || []).forEach(x => {
+      (lines[x.doc_id] = lines[x.doc_id] || []).push(x);
+    });
+    Object.values(lines).forEach(xs => xs.sort((p, q) => p.step - q.step));
+    const docs = (d.data || []).slice().sort((p, q) => (q.submitted_at || q.created_at) > (p.submitted_at || p.created_at) ? 1 : -1);
+    setS({
+      docs,
+      lines,
+      approvers: a && a.data || [],
+      routes: r.data || [],
+      shifts: (sh.data || []).filter(s => s.active)
+    });
+  }, [sb]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('appr-' + me.id).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'approval_doc'
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'approval_line'
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, me.id, load]);
+  return {
+    S,
+    err,
+    load
+  };
+}
+const myTurn = (doc, lines, me) => doc.status === 'pending' && (lines[doc.id] || []).some(l => l.step === doc.cur_step && l.approver === me.id && l.state === 'wait');
+function Approval({
+  sb,
+  me,
+  branch,
+  branches
+}) {
+  const {
+    S,
+    err,
+    load
+  } = useApproval(sb, me);
+  const [view, setView] = useState('todo');
+  const [openId, setOpenId] = useState(null);
+  const [edit, setEdit] = useState(null);
+  const [staff, setStaff] = useState([]);
+  const [toast, setToast] = useToast();
+  const isM = me.role === 'master',
+    canDraft = me.role !== 'owner';
+  useEffect(() => {
+    sb.rpc('branch_staff', {
+      p_branch: branch.id
+    }).then(r => setStaff(r && r.data || []));
+  }, [sb, branch.id]);
+  if (!S) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const {
+    docs,
+    lines
+  } = S;
+  const todo = docs.filter(d => myTurn(d, lines, me));
+  const mine = docs.filter(d => d.drafter === me.id);
+  const done = docs.filter(d => d.drafter !== me.id && (isM ? d.status !== 'draft' : (lines[d.id] || []).some(l => l.approver === me.id && l.state !== 'wait')) && !myTurn(d, lines, me));
+  const m0 = todayK().slice(0, 8) + '01';
+  const monthAppr = docs.filter(d => d.status === 'approved' && isoDay(d.done_at) >= m0);
+  const views = [['todo', '결재할 문서', todo.length], ['mine', '내 기안', mine.filter(d => d.status === 'pending').length], ['done', isM ? '전체 문서' : '결재한 문서', null]];
+  if (isM) views.push(['route', '기본 결재선', null]);
+  const list = view === 'todo' ? todo : view === 'mine' ? mine : done;
+  const openDoc = docs.find(d => d.id === openId);
+  const newDoc = form => setEdit({
+    form,
+    title: '',
+    body: '',
+    branch_id: branch.id,
+    data: form === 'purchase' ? {
+      kind: 'food',
+      date: bizOf(Date.now()),
+      items: [{}]
+    } : form === 'general' ? {} : form === 'leave' ? {
+      items: []
+    } : {
+      date: bizOf(Date.now()),
+      items: [{
+        category: '일반소모품',
+        pay: 'card'
+      }]
+    }
+  });
+  return /*#__PURE__*/React.createElement("div", {
+    className: "appr"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpis k4"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: 'kpi queue-k' + (todo.length ? ' hot' : ''),
+    onClick: () => setView('todo')
+  }, /*#__PURE__*/React.createElement("span", null, "내 결재 대기"), /*#__PURE__*/React.createElement("b", null, todo.length), /*#__PURE__*/React.createElement("em", null, todo.length ? '지금 내 차례' : '대기 없음')), /*#__PURE__*/React.createElement(K, {
+    l: "내 기안 진행 중",
+    v: mine.filter(d => d.status === 'pending').length,
+    e: `반려 ${mine.filter(d => d.status === 'rejected').length} · 임시 ${mine.filter(d => d.status === 'draft').length}`
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "이번 달 승인",
+    v: `${monthAppr.length}건`,
+    e: `지출·구매 ${won(sumBy(monthAppr, d => d.amount))}원`
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "결재 진행 중",
+    v: docs.filter(d => d.status === 'pending').length,
+    e: isM ? '전 문서 · 최종 결재는 대표' : '내가 관련된 문서'
+  })), canDraft && /*#__PURE__*/React.createElement("div", {
+    className: "card csec anew"
+  }, /*#__PURE__*/React.createElement("b", null, "새 기안"), /*#__PURE__*/React.createElement("div", {
+    className: "fpick"
+  }, Object.entries(FORMS).map(([k, F]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: "fp",
+    style: {
+      '--fc': F.color
+    },
+    onClick: () => newDoc(k)
+  }, /*#__PURE__*/React.createElement("i", null), F.name, /*#__PURE__*/React.createElement("small", null, F.hint))))), /*#__PURE__*/React.createElement("div", {
+    className: "lhead"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "seg avs"
+  }, views.map(([k, l, n]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: view === k ? 'on' : '',
+    onClick: () => setView(k)
+  }, l, n ? /*#__PURE__*/React.createElement("em", {
+    className: "cnt"
+  }, n) : null)))), view === 'route' ? /*#__PURE__*/React.createElement(RouteSet, {
+    sb: sb,
+    me: me,
+    S: S,
+    load: load,
+    toast: setToast
+  }) : /*#__PURE__*/React.createElement("div", {
+    className: "card alist"
+  }, list.length ? list.map(d => /*#__PURE__*/React.createElement(DocRow, {
+    key: d.id,
+    d: d,
+    ls: lines[d.id] || [],
+    me: me,
+    branches: branches,
+    onClick: () => setOpenId(d.id)
+  })) : /*#__PURE__*/React.createElement("div", {
+    className: "muted pad c"
+  }, view === 'todo' ? '지금 결재할 문서 없음' : view === 'mine' ? '작성한 기안 없음 — 위에서 양식 선택' : '문서 없음')), openDoc && /*#__PURE__*/React.createElement(DocView, {
+    sb: sb,
+    me: me,
+    d: openDoc,
+    ls: lines[openDoc.id] || [],
+    S: S,
+    staff: staff,
+    branches: branches,
+    toast: setToast,
+    onClose: () => setOpenId(null),
+    onEdit: () => {
+      setEdit({
+        ...openDoc,
+        data: JSON.parse(JSON.stringify(openDoc.data || {})),
+        __line: (lines[openDoc.id] || []).filter(l => l.comment !== '기안자 본인').map(l => l.approver)
+      });
+      setOpenId(null);
+    },
+    reload: load
+  }), edit && /*#__PURE__*/React.createElement(DocEdit, {
+    sb: sb,
+    me: me,
+    doc: edit,
+    S: S,
+    staff: staff,
+    branches: branches,
+    toast: setToast,
+    onClose: () => setEdit(null),
+    onSaved: id => {
+      setEdit(null);
+      load();
+      if (id) setOpenId(id);
+    }
+  }), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
+function LineDots({
+  ls,
+  d
+}) {
+  if (!ls.length) return /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "결재선 미지정");
+  return /*#__PURE__*/React.createElement("span", {
+    className: "ldots"
+  }, ls.map(l => /*#__PURE__*/React.createElement("span", {
+    key: l.step,
+    className: 'ld ' + l.state + (d.status === 'pending' && l.step === d.cur_step ? ' cur' : ''),
+    title: `${l.approver_name} ${l.state}`
+  }, l.approver_name)));
+}
+function DocRow({
+  d,
+  ls,
+  me,
+  branches,
+  onClick
+}) {
+  const F = FORMS[d.form],
+    st = DST[d.status],
+    b = branches.find(x => x.id === d.branch_id);
+  return /*#__PURE__*/React.createElement("button", {
+    className: "adoc",
+    style: {
+      '--fc': F.color
+    },
+    onClick: onClick
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "af"
+  }, F.name), /*#__PURE__*/React.createElement("span", {
+    className: "at"
+  }, /*#__PURE__*/React.createElement("b", null, d.title), /*#__PURE__*/React.createElement("em", null, d.doc_no || '번호 없음', " · ", d.drafter_name, b ? ' · ' + b.name : ' · 전사', " · ", fmtDT(d.submitted_at || d.created_at))), /*#__PURE__*/React.createElement("span", {
+    className: "aa"
+  }, d.amount ? won(d.amount) + '원' : ''), /*#__PURE__*/React.createElement(LineDots, {
+    ls: ls,
+    d: d
+  }), /*#__PURE__*/React.createElement("span", {
+    className: 'st ' + st[1]
+  }, d.status === 'pending' && myTurn(d, {
+    [d.id]: ls
+  }, me) ? '내 차례' : st[0]));
+}
+function DocBody({
+  d,
+  S,
+  staff,
+  me
+}) {
+  const it = d.data && d.data.items || [];
+  const userName = u => !u || u === d.drafter ? d.drafter_name : (staff.find(s => s.id === u) || {}).name || '교대 근무자';
+  if (d.form === 'expense') return /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt dtbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "지출일"), /*#__PURE__*/React.createElement("th", null, "항목"), /*#__PURE__*/React.createElement("th", null, "결제"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "금액"), /*#__PURE__*/React.createElement("th", null, "내용"))), /*#__PURE__*/React.createElement("tbody", null, it.map((x, i) => /*#__PURE__*/React.createElement("tr", {
+    key: i
+  }, /*#__PURE__*/React.createElement("td", null, i === 0 ? md(d.data.date) : ''), /*#__PURE__*/React.createElement("td", null, x.category), /*#__PURE__*/React.createElement("td", null, (PAYK.find(p => p[0] === x.pay) || [])[1]), /*#__PURE__*/React.createElement("td", {
+    className: "r"
+  }, won(num(x.amount))), /*#__PURE__*/React.createElement("td", null, x.memo)))), /*#__PURE__*/React.createElement("tfoot", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, "합계"), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", {
+    className: "r b"
+  }, won(d.amount)), /*#__PURE__*/React.createElement("td", null)))));
+  if (d.form === 'purchase') return /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt dtbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, d.data.kind === 'supply' ? '비품' : '식자재'), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "수량"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "단가"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "금액"), /*#__PURE__*/React.createElement("th", null, "거래처"))), /*#__PURE__*/React.createElement("tbody", null, it.map((x, i) => /*#__PURE__*/React.createElement("tr", {
+    key: i
+  }, /*#__PURE__*/React.createElement("td", null, x.name, x.unit ? ` (${x.unit})` : ''), /*#__PURE__*/React.createElement("td", {
+    className: "r"
+  }, x.qty), /*#__PURE__*/React.createElement("td", {
+    className: "r"
+  }, won(num(x.price))), /*#__PURE__*/React.createElement("td", {
+    className: "r"
+  }, won(Math.round((+x.qty || 0) * num(x.price)))), /*#__PURE__*/React.createElement("td", null, x.vendor)))), /*#__PURE__*/React.createElement("tfoot", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, "합계 · 구매일 ", md(d.data.date)), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", {
+    className: "r b"
+  }, won(d.amount)), /*#__PURE__*/React.createElement("td", null)))));
+  if (d.form === 'leave') return /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt dtbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "날짜"), /*#__PURE__*/React.createElement("th", null, "근무자"), /*#__PURE__*/React.createElement("th", null, "변경 근무"))), /*#__PURE__*/React.createElement("tbody", null, it.map((x, i) => {
+    const s = S.shifts.find(y => y.code === x.code);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: i
+    }, /*#__PURE__*/React.createElement("td", null, md(x.date)), /*#__PURE__*/React.createElement("td", null, userName(x.user)), /*#__PURE__*/React.createElement("td", null, s ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+      className: "sc",
+      style: {
+        background: s.color
+      }
+    }, s.code), " ", s.name) : x.code));
+  }))));
+  return null;
+}
+const appliedText = a => !a ? '' : [a.expense != null && `유동지출 ${a.expense}건 → ${md(a.date)} 일 마감`, a.food != null && `식자재 대장 ${a.food}건`, a.supply != null && `비품 입고 ${a.supply}건`, a.schedule != null && `근무표 ${a.schedule}칸`].filter(Boolean).join(' · ');
+function DocView({
+  sb,
+  me,
+  d,
+  ls,
+  S,
+  staff,
+  branches,
+  toast,
+  onClose,
+  onEdit,
+  reload
+}) {
+  const [cm, setCm] = useState('');
+  const [busy, setBusy] = useState(false);
+  const F = FORMS[d.form],
+    st = DST[d.status],
+    b = branches.find(x => x.id === d.branch_id);
+  const turn = myTurn(d, {
+      [d.id]: ls
+    }, me),
+    mine = d.drafter === me.id;
+  const run = async (fn, args, ok) => {
+    setBusy(true);
+    const r = await sb.rpc(fn, args);
+    setBusy(false);
+    if (r.error) return toast(r.error.message);
+    toast(ok);
+    setCm('');
+    reload();
+  };
+  const del = async () => {
+    const r = await sb.from('approval_doc').delete().eq('id', d.id);
+    if (r.error) return toast(r.error.message);
+    toast('임시저장 문서 삭제');
+    onClose();
+    reload();
+  };
+  const boxes = [{
+    role: '기안',
+    name: d.drafter_name,
+    state: d.status === 'draft' ? 'wait' : 'approved',
+    at: d.submitted_at
+  }, ...ls.map(l => ({
+    role: l.step === ls.length ? '최종' : `${l.step}차`,
+    name: l.approver_name,
+    state: l.state,
+    at: l.acted_at,
+    cur: d.status === 'pending' && l.step === d.cur_step,
+    self: l.comment === '기안자 본인'
+  }))];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "amod",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "asheet",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ahead",
+    style: {
+      '--fc': F.color
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "af"
+  }, F.name), /*#__PURE__*/React.createElement("em", null, d.doc_no || '번호는 상신 때 부여')), /*#__PURE__*/React.createElement("h2", null, d.title), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon x",
+    onClick: onClose
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    className: "stamps"
+  }, boxes.map((x, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: 'ast ' + x.state + (x.cur ? ' cur' : '')
+  }, /*#__PURE__*/React.createElement("span", null, x.role), /*#__PURE__*/React.createElement("b", null, x.name), /*#__PURE__*/React.createElement("i", null, x.state === 'approved' ? x.self ? '전결' : i === 0 ? '상신' : '승인' : x.state === 'rejected' ? '반려' : x.cur ? '대기' : ''), /*#__PURE__*/React.createElement("em", null, x.at ? fmtDT(x.at) : '')))), /*#__PURE__*/React.createElement("div", {
+    className: "ameta"
+  }, /*#__PURE__*/React.createElement("span", null, "상태 ", /*#__PURE__*/React.createElement("b", {
+    className: 'st ' + st[1]
+  }, st[0])), /*#__PURE__*/React.createElement("span", null, "기안자 ", /*#__PURE__*/React.createElement("b", null, d.drafter_name)), /*#__PURE__*/React.createElement("span", null, "업장 ", /*#__PURE__*/React.createElement("b", null, b ? b.name : '전사')), d.amount ? /*#__PURE__*/React.createElement("span", null, "금액 ", /*#__PURE__*/React.createElement("b", null, won(d.amount), "원")) : null), /*#__PURE__*/React.createElement(DocBody, {
+    d: d,
+    S: S,
+    staff: staff,
+    me: me
+  }), d.body && /*#__PURE__*/React.createElement("div", {
+    className: "abody"
+  }, d.body), ls.some(l => l.comment && l.comment !== '기안자 본인') && /*#__PURE__*/React.createElement("div", {
+    className: "acms"
+  }, ls.filter(l => l.comment && l.comment !== '기안자 본인').map(l => /*#__PURE__*/React.createElement("div", {
+    key: l.step,
+    className: 'acm ' + l.state
+  }, /*#__PURE__*/React.createElement("b", null, l.approver_name), /*#__PURE__*/React.createElement("span", null, l.comment), /*#__PURE__*/React.createElement("em", null, fmtDT(l.acted_at))))), d.status === 'approved' && d.applied && appliedText(d.applied) && /*#__PURE__*/React.createElement("div", {
+    className: "aapplied"
+  }, "✓ 자동 반영 — ", appliedText(d.applied)), d.status === 'approved' && FORMS[d.form] && d.form !== 'general' && !d.applied && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "반영 기록 없음"), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, turn && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
+    value: cm,
+    placeholder: "의견 (반려 시 필수)",
+    onChange: e => setCm(e.target.value)
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "warn",
+    disabled: busy,
+    onClick: () => cm.trim() ? run('approval_act', {
+      p_doc: d.id,
+      p_ok: false,
+      p_comment: cm
+    }, '반려 처리') : toast('반려 사유 입력')
+  }, "반려"), /*#__PURE__*/React.createElement("button", {
+    disabled: busy,
+    onClick: () => run('approval_act', {
+      p_doc: d.id,
+      p_ok: true,
+      p_comment: cm || null
+    }, ls.filter(l => l.state === 'wait').length <= 1 ? '최종 승인 — 자동 반영 완료' : '승인 — 다음 결재자에게')
+  }, "승인")), mine && d.status === 'pending' && !ls.some(l => l.state === 'approved' && l.comment !== '기안자 본인') && /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    disabled: busy,
+    onClick: () => run('approval_withdraw', {
+      p_doc: d.id
+    }, '회수 — 임시저장으로')
+  }, "회수"), mine && ['draft', 'rejected'].includes(d.status) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: onEdit
+  }, d.status === 'rejected' ? '수정 후 재상신' : '수정·상신'), d.status === 'draft' && /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: del
+  }, "삭제")), !turn && !(mine && d.status !== 'approved') && /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, d.status === 'pending' ? `${(ls.find(l => l.step === d.cur_step) || {}).approver_name || ''} 결재 대기` : d.status === 'approved' ? `결재 완료 · ${fmtDT(d.done_at)}` : d.status === 'rejected' ? `반려 · ${fmtDT(d.done_at)}` : '임시저장 — 기안자만 상신 가능'))));
+}
+function LineEdit({
+  line,
+  setLine,
+  approvers,
+  me
+}) {
+  const avail = approvers.filter(a => !line.includes(a.id));
+  const nm = id => approvers.find(a => a.id === id) || {
+    name: '?',
+    role: ''
+  };
+  const mv = (i, k) => {
+    const x = line.slice();
+    const [v] = x.splice(i, 1);
+    x.splice(i + k, 0, v);
+    setLine(x);
+  };
+  const last = line.length ? nm(line[line.length - 1]) : null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "lineed"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lchips"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "lc me"
+  }, "기안 · ", me.name), line.map((id, i) => {
+    const a = nm(id);
+    return /*#__PURE__*/React.createElement("span", {
+      key: id,
+      className: 'lc' + (a.role === 'master' ? ' m' : '')
+    }, /*#__PURE__*/React.createElement("em", null, i === line.length - 1 ? '최종' : `${i + 1}차`), a.name, /*#__PURE__*/React.createElement("small", null, ROLE[a.role]), /*#__PURE__*/React.createElement("span", {
+      className: "lcb"
+    }, i > 0 && /*#__PURE__*/React.createElement("a", {
+      onClick: () => mv(i, -1)
+    }, "‹"), i < line.length - 1 && /*#__PURE__*/React.createElement("a", {
+      onClick: () => mv(i, 1)
+    }, "›"), /*#__PURE__*/React.createElement("a", {
+      onClick: () => setLine(line.filter(x => x !== id))
+    }, "✕")));
+  }), avail.length > 0 && /*#__PURE__*/React.createElement("select", {
+    value: "",
+    onChange: e => e.target.value && setLine([...line, e.target.value])
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "+ 결재자"), avail.map(a => /*#__PURE__*/React.createElement("option", {
+    key: a.id,
+    value: a.id
+  }, a.name, " · ", ROLE[a.role])))), (!last || last.role !== 'master') && /*#__PURE__*/React.createElement("div", {
+    className: "lwarn"
+  }, "최종 결재자는 대표(마스터) — 상신 때 자동으로 맨 뒤에 추가"));
+}
+const withMaster = (line, approvers) => {
+  const lastM = line.length && (approvers.find(a => a.id === line[line.length - 1]) || {}).role === 'master';
+  if (lastM) return line;
+  const m = approvers.find(a => a.role === 'master');
+  return m ? [...line.filter(x => x !== m.id), m.id] : line;
+};
+function DocEdit({
+  sb,
+  me,
+  doc,
+  S,
+  staff,
+  branches,
+  toast,
+  onClose,
+  onSaved
+}) {
+  const [d, setD] = useState(doc);
+  const [busy, setBusy] = useState(false);
+  const route = (S.routes.find(r => r.form === doc.form) || {}).approvers;
+  const [line, setLine] = useState(() => {
+    const base = doc.__line && doc.__line.length ? doc.__line : route && route.length ? route : [];
+    return withMaster(base.filter(id => S.approvers.some(a => a.id === id)), S.approvers);
+  });
+  const F = FORMS[d.form],
+    data = d.data || {},
+    items = data.items || [];
+  const setData = p => setD({
+    ...d,
+    data: {
+      ...data,
+      ...p
+    }
+  });
+  const setItem = (i, p) => setData({
+    items: items.map((x, j) => j === i ? {
+      ...x,
+      ...p
+    } : x)
+  });
+  const addItem = x => setData({
+    items: [...items, x || {}]
+  });
+  const delItem = i => setData({
+    items: items.filter((_, j) => j !== i)
+  });
+  const myBranches = me.role === 'master' ? branches : branches; // 업장 목록은 연결된 업장만 내려옴
+  const [rng, setRng] = useState({
+    from: '',
+    to: '',
+    code: (S.shifts.find(s => s.kind === 'leave') || {}).code || ''
+  });
+  const total = amtOf(d.form, data);
+  const clean = () => {
+    const its = items.filter(x => d.form === 'expense' ? num(x.amount) > 0 : d.form === 'purchase' ? (x.name || '').trim() && +x.qty > 0 : x.date && x.code).map(x => d.form === 'expense' ? {
+      category: x.category || '기타',
+      pay: x.pay || 'card',
+      amount: num(x.amount),
+      memo: x.memo || ''
+    } : d.form === 'purchase' ? {
+      name: x.name.trim(),
+      qty: +x.qty,
+      price: num(x.price),
+      vendor: x.vendor || '',
+      unit: x.unit || '',
+      category: x.category || ''
+    } : {
+      date: x.date,
+      code: x.code,
+      ...(x.user && x.user !== me.id ? {
+        user: x.user
+      } : {})
+    });
+    return d.form === 'general' ? {} : {
+      ...data,
+      items: its
+    };
+  };
+  const save = async submit => {
+    if (!d.title.trim()) return toast('제목 입력');
+    if (d.form !== 'general' && !d.branch_id) return toast('업장 선택');
+    const payload = {
+      form: d.form,
+      title: d.title.trim(),
+      body: d.body || null,
+      branch_id: d.branch_id || null,
+      data: clean()
+    };
+    if (submit && d.form !== 'general' && !payload.data.items.length) return toast(d.form === 'leave' ? '날짜·근무 입력' : '내역 입력');
+    setBusy(true);
+    let id = d.id,
+      r;
+    if (id) r = await sb.from('approval_doc').update(payload).eq('id', id);else {
+      r = await sb.from('approval_doc').insert(payload).select('id');
+      if (!r.error) id = r.data && r.data[0] && r.data[0].id;
+    }
+    if (r.error) {
+      setBusy(false);
+      return toast(r.error.message);
+    }
+    if (submit) {
+      const s = await sb.rpc('approval_submit', {
+        p_doc: id,
+        p_approvers: withMaster(line, S.approvers)
+      });
+      setBusy(false);
+      if (s.error) {
+        toast(s.error.message);
+        return onSaved(id);
+      }
+      toast(s.data && s.data.status === 'approved' ? '전결 승인 — 자동 반영 완료' : '상신 완료');
+      return onSaved(id);
+    }
+    setBusy(false);
+    toast('임시저장');
+    onSaved(id);
+  };
+  const addRange = () => {
+    if (!rng.from || !rng.code) return toast('시작일·근무 선택');
+    const to = rng.to && rng.to >= rng.from ? rng.to : rng.from;
+    const xs = [];
+    for (let x = rng.from; x <= to && xs.length < 31; x = addDay(x, 1)) xs.push({
+      date: x,
+      code: rng.code
+    });
+    setData({
+      items: [...items.filter(i => i.date), ...xs]
+    });
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "amod",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "asheet edit",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ahead",
+    style: {
+      '--fc': F.color
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "af"
+  }, F.name), /*#__PURE__*/React.createElement("em", null, F.hint)), /*#__PURE__*/React.createElement("h2", null, d.id ? '기안 수정' : '새 기안'), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon x",
+    onClick: onClose
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    className: "egrid"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "g2"
+  }, "제목", /*#__PURE__*/React.createElement("input", {
+    value: d.title,
+    placeholder: d.form === 'leave' ? '12/20 연차 신청' : d.form === 'expense' ? '세제·종량제봉투 구매 지출' : d.form === 'purchase' ? '12월 2주차 조식 식자재' : '보고 제목',
+    onChange: e => setD({
+      ...d,
+      title: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("label", null, "업장", /*#__PURE__*/React.createElement("select", {
+    value: d.branch_id || '',
+    onChange: e => setD({
+      ...d,
+      branch_id: e.target.value || null
+    })
+  }, d.form === 'general' && /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "전사 (업장 무관)"), myBranches.map(b => /*#__PURE__*/React.createElement("option", {
+    key: b.id,
+    value: b.id
+  }, b.name)))), (d.form === 'expense' || d.form === 'purchase') && /*#__PURE__*/React.createElement("label", null, d.form === 'expense' ? '지출일' : '구매일', /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: data.date || '',
+    onChange: e => setData({
+      date: e.target.value
+    })
+  })), d.form === 'purchase' && /*#__PURE__*/React.createElement("label", null, "구분", /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, [['food', '식자재'], ['supply', '비품']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: (data.kind || 'food') === k ? 'on' : '',
+    onClick: () => setData({
+      kind: k
+    })
+  }, l))))), d.form === 'expense' && /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt eitems"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "항목"), /*#__PURE__*/React.createElement("th", null, "결제"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "금액"), /*#__PURE__*/React.createElement("th", null, "내용"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, items.map((x, i) => /*#__PURE__*/React.createElement("tr", {
+    key: i
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("select", {
+    value: x.category || '기타',
+    onChange: e => setItem(i, {
+      category: e.target.value
+    })
+  }, EXP_CATS.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c
+  }, c)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("select", {
+    value: x.pay || 'card',
+    onChange: e => setItem(i, {
+      pay: e.target.value
+    })
+  }, PAYK.map(([k, l]) => /*#__PURE__*/React.createElement("option", {
+    key: k,
+    value: k
+  }, l)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    className: "r",
+    inputMode: "numeric",
+    value: x.amount ? won(num(x.amount)) : '',
+    placeholder: "0",
+    onChange: e => setItem(i, {
+      amount: num(e.target.value)
+    })
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    value: x.memo || '',
+    placeholder: "세제 4통",
+    onChange: e => setItem(i, {
+      memo: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => delItem(i)
+  }, "✕"))))), /*#__PURE__*/React.createElement("tfoot", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => addItem({
+      category: '일반소모품',
+      pay: 'card'
+    })
+  }, "+ 줄 추가")), /*#__PURE__*/React.createElement("td", null, "합계"), /*#__PURE__*/React.createElement("td", {
+    className: "r b"
+  }, won(total)), /*#__PURE__*/React.createElement("td", {
+    colSpan: 2
+  }))))), d.form === 'purchase' && /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt eitems"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "품목"), data.kind === 'supply' && /*#__PURE__*/React.createElement("th", null, "단위"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "수량"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "단가"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "금액"), /*#__PURE__*/React.createElement("th", null, "거래처"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, items.map((x, i) => /*#__PURE__*/React.createElement("tr", {
+    key: i
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    value: x.name || '',
+    placeholder: data.kind === 'supply' ? '에코힐링 샴푸' : '식빵 (1.5kg)',
+    onChange: e => setItem(i, {
+      name: e.target.value
+    })
+  })), data.kind === 'supply' && /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    className: "w60",
+    value: x.unit || '',
+    placeholder: "봉",
+    onChange: e => setItem(i, {
+      unit: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    className: "r w60",
+    inputMode: "decimal",
+    value: x.qty ?? '',
+    placeholder: "1",
+    onChange: e => setItem(i, {
+      qty: e.target.value.replace(/[^0-9.]/g, '')
+    })
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    className: "r",
+    inputMode: "numeric",
+    value: x.price ? won(num(x.price)) : '',
+    placeholder: "0",
+    onChange: e => setItem(i, {
+      price: num(e.target.value)
+    })
+  })), /*#__PURE__*/React.createElement("td", {
+    className: "r"
+  }, won(Math.round((+x.qty || 0) * num(x.price)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    value: x.vendor || '',
+    onChange: e => setItem(i, {
+      vendor: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => delItem(i)
+  }, "✕"))))), /*#__PURE__*/React.createElement("tfoot", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => addItem({
+      qty: '1'
+    })
+  }, "+ 품목 추가")), data.kind === 'supply' && /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", null), /*#__PURE__*/React.createElement("td", null, "합계"), /*#__PURE__*/React.createElement("td", {
+    className: "r b"
+  }, won(total)), /*#__PURE__*/React.createElement("td", {
+    colSpan: 2
+  })))), data.kind === 'supply' && /*#__PURE__*/React.createElement("div", {
+    className: "muted small pad8"
+  }, "기존 비품과 품명이 같으면 그 품목 재고에 입고, 없으면 새 품목으로 등록")), d.form === 'leave' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "addrow rng"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "기간으로 추가"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: rng.from,
+    onChange: e => setRng({
+      ...rng,
+      from: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, "~"), /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: rng.to,
+    onChange: e => setRng({
+      ...rng,
+      to: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement("select", {
+    value: rng.code,
+    onChange: e => setRng({
+      ...rng,
+      code: e.target.value
+    })
+  }, S.shifts.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s.id,
+    value: s.code
+  }, s.code, " ", s.name))), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: addRange
+  }, "추가")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt eitems"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "날짜"), /*#__PURE__*/React.createElement("th", null, "근무자"), /*#__PURE__*/React.createElement("th", null, "변경 근무"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, !items.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: 4,
+    className: "muted small c"
+  }, "위 '기간으로 추가' 또는 아래 '+ 줄 추가'")), items.map((x, i) => /*#__PURE__*/React.createElement("tr", {
+    key: i
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: x.date || '',
+    onChange: e => setItem(i, {
+      date: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("select", {
+    value: x.user || me.id,
+    onChange: e => setItem(i, {
+      user: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: me.id
+  }, "본인 (", me.name, ")"), staff.filter(s => s.id !== me.id).map(s => /*#__PURE__*/React.createElement("option", {
+    key: s.id,
+    value: s.id
+  }, s.name, " — 교대")))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("select", {
+    value: x.code || '',
+    onChange: e => setItem(i, {
+      code: e.target.value
+    })
+  }, S.shifts.map(s => /*#__PURE__*/React.createElement("option", {
+    key: s.id,
+    value: s.code
+  }, s.code, " ", s.name)))), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => delItem(i)
+  }, "✕"))))), /*#__PURE__*/React.createElement("tfoot", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: 4
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => addItem({
+      date: '',
+      code: rng.code
+    })
+  }, "+ 줄 추가"), " ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "교대는 상대 근무자 줄을 함께 넣기 (예: 본인 연차 + 매니저B 주간)"))))))), /*#__PURE__*/React.createElement("label", {
+    className: "g2"
+  }, d.form === 'general' ? '본문' : '사유·메모', /*#__PURE__*/React.createElement("textarea", {
+    value: d.body || '',
+    rows: d.form === 'general' ? 8 : 3,
+    placeholder: d.form === 'leave' ? '개인 사정 — 교대 협의 완료' : d.form === 'general' ? '배경 · 내용 · 요청 사항' : '구매 사유',
+    onChange: e => setD({
+      ...d,
+      body: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "slabel"
+  }, "결재선"), /*#__PURE__*/React.createElement(LineEdit, {
+    line: line,
+    setLine: setLine,
+    approvers: S.approvers,
+    me: me
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, total ? `합계 ${won(total)}원` : ''), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    disabled: busy,
+    onClick: () => save(false)
+  }, "임시저장"), /*#__PURE__*/React.createElement("button", {
+    disabled: busy,
+    onClick: () => save(true)
+  }, "상신"))));
+}
+
+/* 마스터: 양식별 기본 결재선 */
+function RouteSet({
+  sb,
+  me,
+  S,
+  load,
+  toast
+}) {
+  const save = async (form, approvers) => {
+    const ex = S.routes.find(r => r.form === form);
+    const r = ex ? await sb.from('approval_route').update({
+      approvers,
+      updated_at: new Date().toISOString()
+    }).eq('form', form).eq('operator_id', me.operator_id) : await sb.from('approval_route').insert({
+      operator_id: me.operator_id,
+      form,
+      approvers
+    });
+    if (r.error) return toast(r.error.message);
+    toast(`${FORMS[form].name} 기본 결재선 저장`);
+    load();
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "card csec routes"
+  }, /*#__PURE__*/React.createElement("b", null, "양식별 기본 결재선 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "기안자가 문서마다 바꿀 수 있음 · 맨 뒤는 항상 대표")), Object.entries(FORMS).map(([k, F]) => {
+    const cur = (S.routes.find(r => r.form === k) || {}).approvers || [];
+    return /*#__PURE__*/React.createElement("div", {
+      key: k,
+      className: "rrow",
+      style: {
+        '--fc': F.color
+      }
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "af"
+    }, F.name), /*#__PURE__*/React.createElement(LineEdit, {
+      line: cur.filter(id => S.approvers.some(a => a.id === id)),
+      setLine: l => save(k, withMaster(l, S.approvers)),
+      approvers: S.approvers,
+      me: {
+        name: '기안자'
+      }
+    }));
+  }));
+}
+
 /* ═════════ SVLH OS 홈 (파티션 런처) · 사용자 권한 ═════════ */
 const PART_DEF = {
   master: ['ros', 'field', 'work'],
@@ -6933,7 +7998,7 @@ const PART_INFO = {
   work: {
     name: '업무지원',
     en: 'SVLH 업무지원',
-    desc: '출퇴근 · 근무표 · 근태 현황',
+    desc: '출퇴근 · 근무표 · 근태 · 전자결재',
     ic: 'wclock',
     color: '#6B4EE6'
   }
@@ -6974,13 +8039,17 @@ function usePartSummary(sb, me, branch, allowed) {
         data: []
       }) : sb.from('attendance').select('clock_in,clock_out,source,status,user_id').eq('user_id', me.id).gte('work_date', addDay(day, -1)), ['master', 'remote'].includes(me.role) ? sb.from('attendance').select('id,status').eq('branch_id', branch.id).eq('status', 'pending') : Promise.resolve({
         data: null
-      })]).then(([a, p]) => {
+      }), me.role === 'owner' ? Promise.resolve({
+        data: []
+      }) : sb.from('approval_doc').select('id,cur_step,status').eq('status', 'pending'), me.role === 'owner' ? Promise.resolve({
+        data: []
+      }) : sb.from('approval_line').select('doc_id,step,approver,state').eq('approver', me.id).eq('state', 'wait')]).then(([a, p, ad, al]) => {
         const open = (a.data || []).find(x => x.source === 'app' && !x.clock_out && ['auto', 'pending', 'approved'].includes(x.status));
         out.work = [me.role === 'owner' ? '근태 현황 열람' : open ? `근무 중 · ${fmtT(open.clock_in)} 출근` : '미출근'];
-        if (p.data) {
-          out.work.push(`승인 대기 ${p.data.length}`);
-          out.workWarn = p.data.length > 0;
-        }
+        if (p.data) out.work.push(`근태 승인 ${p.data.length}`);
+        const ap = (ad.data || []).filter(d => (al.data || []).some(l => l.doc_id === d.id && l.step === d.cur_step)).length;
+        if (me.role !== 'owner') out.work.push(`결재 대기 ${ap}`);
+        out.workWarn = p.data && p.data.length > 0 || ap > 0;
         out.workOn = !!open;
       }));
       await Promise.all(jobs.map(j => j.catch(() => null)));
@@ -7064,7 +8133,7 @@ function Home({
       className: "ps"
     }, !branch ? /*#__PURE__*/React.createElement("i", null, "업장을 먼저 선택") : s ? s.map((x, i) => /*#__PURE__*/React.createElement("i", {
       key: i,
-      className: i === s.length - 1 && sum[k + 'Warn'] || k === 'work' && i === 0 && sum.workOn ? k === 'work' && i === 0 ? 'on' : 'warn' : ''
+      className: k === 'work' ? i === 0 ? sum.workOn ? 'on' : '' : / [1-9]\d*$/.test(x) ? 'warn' : '' : i === s.length - 1 && sum[k + 'Warn'] ? 'warn' : ''
     }, x)) : /*#__PURE__*/React.createElement("i", null, "불러오는 중…")), /*#__PURE__*/React.createElement("span", {
       className: "pgo"
     }, "들어가기 →"));
@@ -7234,6 +8303,7 @@ const ICON = {
   watt: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11l2 2 4-4',
   wset: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11l2 2 4-4',
+  wappr: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 15l2 2 4-4',
   home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6'
 };
 const Ico = ({
@@ -7253,7 +8323,7 @@ const Ico = ({
 const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
 const pagesFor = role => ALL_PAGES.filter(([k]) => k !== 'month' || role !== 'field');
 const FIELD_PAGES = [['ftoday', '오늘'], ['ffac', '시설 관리'], ['finsp', '인스펙션'], ['fmaid', '메이드'], ['fled', '대장']];
-const WORK_PAGES = [['wclock', '출퇴근'], ['wsched', '근무표'], ['watt', '근태 현황']];
+const WORK_PAGES = [['wclock', '출퇴근'], ['wsched', '근무표'], ['watt', '근태 현황'], ['wappr', '전자결재']];
 const PARTS = {
   ros: ['SVLH ROS', '원격 프론트'],
   field: ['SVLH 현장', '현장 운영'],
@@ -7661,6 +8731,12 @@ function App() {
     sb: sb,
     me: me,
     branch: branch
+  }), tab === 'wappr' && branch && /*#__PURE__*/React.createElement(Approval, {
+    key: 'ap' + bid,
+    sb: sb,
+    me: me,
+    branch: branch,
+    branches: branches
   }), tab === 'ftoday' && branch && /*#__PURE__*/React.createElement(FieldToday, {
     key: 'ft' + bid,
     sb: sb,
@@ -7712,7 +8788,8 @@ function App() {
     tet: '테트리스',
     board: '객실',
     ffac: '시설',
-    watt: '근태'
+    watt: '근태',
+    wappr: '결재'
   }[k] || l)))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));</script>
