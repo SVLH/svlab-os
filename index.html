@@ -712,6 +712,8 @@ b.st{padding:2px 8px;margin-left:4px}
   .mrow{grid-template-columns:1fr auto;grid-template-areas:'mb mst' 'mt mch'}.mrow .mb{grid-area:mb}.mrow .mst{grid-area:mst}.mrow .mt{grid-area:mt}.mrow .mch{grid-area:mch;text-align:right}.mrow .st{display:none}
   .mfix{grid-template-columns:1fr 1fr}.msets{grid-template-columns:1fr}
 }
+.utbl .rsel{width:auto;padding:5px 8px;font-size:12.5px}
+.actbtn{background:#E6F6F0;color:var(--green);padding:4px 10px}.actbtn:hover{background:#d4efe5}.actbtn.off{background:#FDECEC;color:var(--red)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -10214,6 +10216,16 @@ function Users({
     setToast(`${u.name} · ${PART_INFO[k].name} ${on ? '허용' : '해제'}`);
     load();
   };
+  const admin = async (u, patch, msg) => {
+    const r = await sb.rpc('user_admin', {
+      p_user: u.id,
+      p_role: patch.role || null,
+      p_active: 'active' in patch ? patch.active : null
+    });
+    if (r.error) return setToast(r.error.message);
+    setToast(msg);
+    load();
+  };
   const resetParts = async u => {
     const r = await sb.from('app_user').update({
       parts: null
@@ -10238,15 +10250,17 @@ function Users({
     className: "card csec"
   }, /*#__PURE__*/React.createElement("b", null, "사용자별 권한 ", /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, "파티션 = 홈에서 보이는 업무 · 업장 = 들어갈 수 있는 업장. 계정 생성·이름·역할 변경은 Supabase에서")), /*#__PURE__*/React.createElement("div", {
+  }, "파티션 = 홈에서 보이는 업무 · 업장 = 들어갈 수 있는 업장. 계정 생성·이름 변경은 Supabase에서")), /*#__PURE__*/React.createElement("div", {
     className: "muted small"
-  }, "역할 기본값 — 원격: 원격 프론트·업무지원·업무툴 / 현장: 현장 운영·업무지원·업무툴 / 사업주: 원격 프론트·현장 운영(열람) / 마스터: 전체")), /*#__PURE__*/React.createElement("div", {
+  }, "역할 변경·비활성은 즉시 적용 (본인 제외, 활성 마스터 최소 1명). 비활성 계정은 로그인해도 아무 데이터도 볼 수 없음. 역할 기본값 — 원격: 원격 프론트·업무지원·업무툴 / 현장: 현장 운영·업무지원·업무툴 / 사업주: 원격 프론트·현장 운영(열람) / 마스터: 전체")), /*#__PURE__*/React.createElement("div", {
     className: "card lcard"
   }, /*#__PURE__*/React.createElement("div", {
     className: "tw"
   }, /*#__PURE__*/React.createElement("table", {
     className: "lt utbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "이름"), /*#__PURE__*/React.createElement("th", null, "역할"), ['ros', 'field', 'work', 'tool'].map(k => /*#__PURE__*/React.createElement("th", {
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "이름"), /*#__PURE__*/React.createElement("th", null, "역할"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "활성"), ['ros', 'field', 'work', 'tool'].map(k => /*#__PURE__*/React.createElement("th", {
     key: k,
     className: "c"
   }, PART_INFO[k].name)), /*#__PURE__*/React.createElement("th", null), branches.map(b => /*#__PURE__*/React.createElement("th", {
@@ -10264,7 +10278,25 @@ function Users({
       className: "tag red"
     }, "비활성")), /*#__PURE__*/React.createElement("td", {
       className: "small"
-    }, ROLE[u.role]), ['ros', 'field', 'work', 'tool'].map(k => /*#__PURE__*/React.createElement("td", {
+    }, u.id === me.id ? ROLE[u.role] : /*#__PURE__*/React.createElement("select", {
+      className: "rsel",
+      value: u.role,
+      onChange: e => admin(u, {
+        role: e.target.value
+      }, `${u.name} · ${ROLE[e.target.value]}(으)로 변경`)
+    }, Object.entries(ROLE).map(([k, l]) => /*#__PURE__*/React.createElement("option", {
+      key: k,
+      value: k
+    }, l)))), /*#__PURE__*/React.createElement("td", {
+      className: "c"
+    }, u.id === me.id ? /*#__PURE__*/React.createElement("span", {
+      className: "muted small"
+    }, "본인") : /*#__PURE__*/React.createElement("button", {
+      className: 'sm actbtn' + (u.active ? '' : ' off'),
+      onClick: () => admin(u, {
+        active: !u.active
+      }, u.active ? `${u.name} · 비활성 — 즉시 접근 차단` : `${u.name} · 다시 활성`)
+    }, u.active ? '활성' : '비활성')), ['ros', 'field', 'work', 'tool'].map(k => /*#__PURE__*/React.createElement("td", {
       key: k,
       className: "c"
     }, /*#__PURE__*/React.createElement("input", {
