@@ -714,6 +714,72 @@ b.st{padding:2px 8px;margin-left:4px}
 }
 .utbl .rsel{width:auto;padding:5px 8px;font-size:12.5px}
 .actbtn{background:#E6F6F0;color:var(--green);padding:4px 10px}.actbtn:hover{background:#d4efe5}.actbtn.off{background:#FDECEC;color:var(--red)}
+/* ───── 객실 상세현황 ───── */
+.rooms2{display:flex;flex-direction:column;gap:14px}
+.rdfilter{gap:10px;align-items:center;flex-wrap:wrap}.rdfilter input{min-width:220px}
+.rgrid{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.rcells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;flex:1;min-width:0}
+.rcell{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-left:4px solid var(--tier);border-radius:12px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;min-height:92px;transition:box-shadow .15s}
+.rcell:hover{box-shadow:0 4px 14px rgba(15,27,45,.1)}
+.rcell.iss{background:#FFF8EC;border-color:#F3D9A4;border-left-color:var(--tier)}
+.rcell.blk{background:#FDECEC;border-color:#F4C5C5;border-left-color:var(--tier)}
+.rc1{display:flex;align-items:baseline;gap:6px}.rc1 b{font-size:16px;letter-spacing:-.02em}.rc1 span{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc2{font-size:12.5px;font-weight:600}.rc2 i{font-style:normal;color:#9AA7BA;font-weight:500}
+.rc3{font-size:11.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc4{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto}
+.bd{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--bg);color:var(--sub)}
+.bd.red{background:#FDECEC;color:var(--red)}.bd.amber{background:#FFF1D6;color:#B7791F}.bd.ph{background:var(--blue-s);color:var(--blue)}
+.rdsheet{width:min(820px,100%)}
+.rdtype{font-size:15px;font-weight:600;margin-left:6px}
+.ahead h2 .tag{font-size:12px;vertical-align:middle;margin-left:8px}
+.tag.amber{background:#FFF1D6;color:#B7791F}
+.rdsec{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+.rdsec:last-of-type{border-bottom:0}
+.rdh{display:flex;align-items:center;gap:10px}.rdh b{font-size:14.5px}.rdh .link{margin-left:auto;font-size:13px;font-weight:600;cursor:pointer}.rdh .muted{margin-left:auto}
+.rdh label.dis{opacity:.5;pointer-events:none}
+.rdfacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rdfacts>div{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.rdfacts span{font-size:11.5px;color:var(--sub);font-weight:600}.rdfacts b{font-size:15px}.rdfacts i{font-style:normal;color:#9AA7BA;font-weight:500}
+.rdopts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ochip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:16px;background:var(--blue-s);color:var(--blue)}
+button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}button.ochip.pick.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.oadd{width:130px;padding:5px 10px;font-size:12.5px;border-radius:16px}
+.rdguide{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.rdguide>div{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-radius:10px;background:#F5FAF7;border:1px solid #DCEFE5}
+.rdguide span{font-size:12.5px;color:var(--green);font-weight:700;white-space:nowrap}.rdguide b{font-size:13.5px}
+.rdguide.sm{grid-template-columns:1fr}.rdguide.sm>div{padding:6px 10px}
+.rdgedit{display:flex;flex-direction:column;gap:6px}.rdgedit .addrow input:first-child{width:150px;flex:none}
+.rdgedit .del{color:#B4BFCE;cursor:pointer;padding:0 6px}.rdgedit .del:hover{color:var(--red)}
+.rdedit .egrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:600}
+.rdphotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.rdph{all:unset;cursor:pointer;position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--bg);display:grid;place-items:center}
+.rdph img{width:100%;height:100%;object-fit:cover;display:block}
+.rdph em{position:absolute;left:0;right:0;bottom:0;font-style:normal;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));padding:10px 8px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rdbig{position:fixed;inset:0;z-index:60;background:rgba(10,16,28,.82);display:grid;place-items:center;padding:20px}
+.rdbig>div{background:#fff;border-radius:14px;overflow:hidden;max-width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column}
+.rdbig img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;display:block;background:#111}
+.rdbigbar{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}.rdbigbar input{flex:1 1 200px}
+.warnt{color:var(--red)}
+.rdadd{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:12px;padding:10px}
+.rdadd .seg{max-width:420px}
+.rdadd input.cost,.rde2 input.cost{width:100px;flex:none}
+.rdhist{display:flex;flex-direction:column;gap:8px}
+.rdev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.rdev.done{opacity:.62}
+.rde1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.rde1 b{font-size:14px}.rdd{margin-left:auto}
+.rde2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rde2 .seg{width:auto}.rde2 input:not(.cost){flex:1 1 180px}
+.evk{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.evk.k-voc{background:#FFF1D6;color:#B7791F}.evk.k-lost{background:var(--blue-s);color:var(--blue)}.evk.k-damage{background:#FDECEC;color:var(--red)}.evk.k-fac{background:#EEEAFD;color:var(--purple)}
+.pinfo{display:flex;flex-direction:column;gap:8px;padding:10px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.pi1{font-weight:700;font-size:13.5px}.pdet{align-self:flex-start}
+@media (max-width:900px){
+  .rcells{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rdguide{grid-template-columns:1fr}
+  .rdfilter .seg{width:100%!important}
+  .rdgedit .addrow input:first-child{width:110px}
+  .rdd{margin-left:0;width:100%}
+}
+.rde2 .seg button,.rdadd .seg button{white-space:nowrap;padding-left:10px;padding-right:10px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -960,13 +1026,14 @@ function Board({
   const [prods, setProds] = useState({});
   const [pick, setPick] = useState(null); // 배정하려고 고른 미배정 예약 id
   const [flash, setFlash] = useState('');
+  const [detail, setDetail] = useState(null);
   const load = useCallback(async () => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
     const end = new Date(start);
     end.setDate(end.getDate() + 1);
     end.setHours(12, 0, 0, 0);
-    const [r1, r2, r3] = await Promise.all([sb.from('room').select('id,room_no,floor,blocked,block_reason,memo,tags,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,sale_product_id,sale_product(name)').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', end.toISOString()).gt('check_out', start.toISOString()), sb.from('sale_product').select('id,name,room_type(tier)').eq('branch_id', branch.id)]);
+    const [r1, r2, r3] = await Promise.all([sb.from('room').select('id,room_no,floor,blocked,block_reason,memo,tags,bed,bed_count,view_type,options,guide,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,sale_product_id,sale_product(name)').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', end.toISOString()).gt('check_out', start.toISOString()), sb.from('sale_product').select('id,name,room_type(tier)').eq('branch_id', branch.id)]);
     if (r1.error || r2.error) {
       setErr((r1.error || r2.error).message);
       return;
@@ -1226,7 +1293,17 @@ function Board({
     resv: resv.filter(x => x.room_id === selRoom.id),
     canEdit: canEdit,
     onSave: save,
-    onClose: () => setSel(null)
+    onClose: () => setSel(null),
+    onDetail: () => setDetail(selRoom.id)
+  }), detail && /*#__PURE__*/React.createElement(RoomDetail, {
+    sb: sb,
+    me: me,
+    branch: branch,
+    roomId: detail,
+    onClose: () => {
+      setDetail(null);
+      load();
+    }
   })));
 }
 
@@ -1237,7 +1314,8 @@ function Panel({
   resv,
   canEdit,
   onSave,
-  onClose
+  onClose,
+  onDetail
 }) {
   const [memo, setMemo] = useState(room.memo || '');
   const [reason, setReason] = useState(room.block_reason || '');
@@ -1261,6 +1339,24 @@ function Panel({
   }, st.label), room.tags.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "muted small"
   }, room.tags.join(' · ')), /*#__PURE__*/React.createElement("div", {
+    className: "pinfo"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "pi1"
+  }, roomSummary(room) || /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, "침대·뷰 미입력")), (room.options || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "rdopts"
+  }, room.options.map(o => /*#__PURE__*/React.createElement("span", {
+    key: o,
+    className: "ochip"
+  }, o))), (room.guide || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "rdguide sm"
+  }, room.guide.map((g, i) => /*#__PURE__*/React.createElement("div", {
+    key: i
+  }, /*#__PURE__*/React.createElement("span", null, g.item), /*#__PURE__*/React.createElement("b", null, g.where)))), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm pdet",
+    onClick: onDetail
+  }, "객실 상세 · 사진 · 이력 →")), /*#__PURE__*/React.createElement("div", {
     className: "sec"
   }, "오늘 예약"), resv.length ? resv.sort((a, b) => new Date(a.check_in) - new Date(b.check_in)).map(r => /*#__PURE__*/React.createElement("div", {
     key: r.id,
@@ -4143,6 +4239,782 @@ function Facility({
     className: "card pad muted"
   }, show === 'open' ? '미완료 시설 이슈 없음' : '등록된 시설 이슈 없음')), /*#__PURE__*/React.createElement(Toast, {
     msg: toast
+  }));
+}
+
+/* ───── 객실 상세현황 (현장·원격 공용) ───── */
+const BEDS = ['싱글', '더블', '퀸', '킹', '트윈', '더블+싱글', '패밀리', '온돌'];
+const VIEWS = ['시티뷰', '리버·오션뷰', '마운틴뷰', '내창', '창문 없음', '기타'];
+const OPT_SUGG = ['욕조', '스파', '월풀', '샤워부스', 'PC', '스타일러', 'OTT TV', '커피머신', '안마의자', '전자레인지', '냉장고', '취사', '테라스', '금연'];
+const GUIDE_SUGG = ['드라이기', 'TV 리모컨', '에어컨 리모컨', '금고', '여분 수건', '슬리퍼', '가운', '다리미', '커피포트', '와이파이', '멀티탭', '비상구'];
+const EVK = {
+  voc: {
+    l: '클레임·VOC',
+    c: ['소음', '냄새', '청결', '벌레', '시설', '서비스', '기타'],
+    s: ['접수', '처리중', '완료']
+  },
+  lost: {
+    l: '분실물',
+    c: ['전자기기', '의류', '귀중품', '서류·카드', '기타'],
+    s: ['보관', '반환', '폐기']
+  },
+  damage: {
+    l: '파손',
+    c: ['가구', '침구·린넨', '가전', '욕실', '벽·바닥', '기타'],
+    s: ['접수', '처리중', '완료']
+  },
+  fac: {
+    l: '시설',
+    c: FAC_CATS,
+    s: FAC_ST
+  }
+};
+const EV_DONE = ['완료', '반환', '폐기'];
+const PHOTO_BUCKET = 'room-photo';
+const shrinkImg = (file, max) => new Promise((ok, no) => {
+  const img = new Image();
+  const u = URL.createObjectURL(file);
+  img.onload = () => {
+    const s = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * s));
+    c.height = Math.max(1, Math.round(img.height * s));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u);
+    c.toBlob(b => b ? ok(b) : no(new Error('이미지 변환 실패')), 'image/jpeg', 0.8);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(u);
+    no(new Error('이미지를 읽을 수 없음'));
+  };
+  img.src = u;
+});
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+const roomSummary = r => [r.bed && r.bed + (r.bed_count > 1 ? ' ×' + r.bed_count : ''), r.view_type].filter(Boolean).join(' · ');
+function RoomDetail({
+  sb,
+  me,
+  branch,
+  roomId,
+  onClose
+}) {
+  const [room, setRoom] = useState(null);
+  const [err, setErr] = useState('');
+  const [hist, setHist] = useState([]);
+  const [photos, setPhotos] = useState([]);
+  const [urls, setUrls] = useState({});
+  const [edit, setEdit] = useState(null);
+  const [big, setBig] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [nf, setNf] = useState({
+    kind: 'voc',
+    category: '소음',
+    detail: '',
+    place: '',
+    cost: '',
+    blocks: false
+  });
+  const [toast, setToast] = useToast();
+  const canEdit = me.role !== 'owner';
+  const load = useCallback(async () => {
+    const [r, e, f, p] = await Promise.all([sb.from('room').select('id,room_no,floor,blocked,block_reason,memo,bed,bed_count,view_type,options,guide,info_by,info_at,room_type(code,name,tier)').eq('id', roomId).maybeSingle(), sb.from('room_event').select('*').eq('room_id', roomId).order('occurred_on', {
+      ascending: false
+    }), sb.from('facility_issue').select('id,opened_on,category,urgency,issue,action,status,done_on,cost,blocks_room').eq('room_id', roomId).order('opened_on', {
+      ascending: false
+    }), sb.from('room_photo').select('*').eq('room_id', roomId).order('created_at')]);
+    const bad = [r, e, f, p].find(x => x.error);
+    if (bad) {
+      setErr(bad.error.message);
+      return;
+    }
+    if (!r.data) {
+      setErr('객실 없음');
+      return;
+    }
+    setRoom(r.data);
+    setErr('');
+    setHist([...e.data.map(x => ({
+      ...x,
+      src: 'ev'
+    })), ...f.data.map(x => ({
+      ...x,
+      src: 'fac',
+      kind: 'fac',
+      occurred_on: x.opened_on,
+      detail: x.issue
+    }))].sort((a, b) => (b.occurred_on || '').localeCompare(a.occurred_on || '') || EV_DONE.includes(a.status) - EV_DONE.includes(b.status)));
+    setPhotos(p.data);
+    if (p.data.length && sb.storage) {
+      const s = await sb.storage.from(PHOTO_BUCKET).createSignedUrls(p.data.flatMap(x => [x.thumb, x.path]), 3600);
+      if (!s.error) setUrls(Object.fromEntries(s.data.filter(x => x.signedUrl).map(x => [x.path, x.signedUrl])));
+    }
+  }, [sb, roomId]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    const k = e => {
+      if (e.key === 'Escape') big ? setBig(null) : onClose();
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, [big, onClose]);
+  const saveInfo = async () => {
+    const guide = edit.guide.map(g => ({
+      item: g.item.trim(),
+      where: g.where.trim()
+    })).filter(g => g.item && g.where);
+    setBusy(true);
+    const r = await sb.from('room').update({
+      bed: edit.bed || null,
+      bed_count: edit.bed ? +edit.bed_count || 1 : null,
+      view_type: edit.view_type || null,
+      options: edit.options,
+      guide
+    }).eq('id', room.id);
+    setBusy(false);
+    if (r.error) return setToast(r.error.message);
+    setEdit(null);
+    setToast('객실 정보 저장');
+    load();
+  };
+  const addHist = async () => {
+    if (!nf.detail.trim()) return setToast('내용 입력');
+    setBusy(true);
+    const r = nf.kind === 'fac' ? await sb.from('facility_issue').insert({
+      branch_id: branch.id,
+      room_id: room.id,
+      opened_on: bizOf(Date.now()),
+      category: nf.category,
+      urgency: '中',
+      issue: nf.detail.trim(),
+      blocks_room: nf.blocks
+    }) : await sb.from('room_event').insert({
+      branch_id: branch.id,
+      room_id: room.id,
+      kind: nf.kind,
+      category: nf.category,
+      detail: nf.detail.trim(),
+      place: nf.kind === 'lost' ? nf.place.trim() || null : null,
+      cost: nf.kind === 'damage' ? num(nf.cost) : 0,
+      status: nf.kind === 'lost' ? '보관' : '접수'
+    });
+    setBusy(false);
+    if (r.error) return setToast(r.error.message);
+    setNf({
+      ...nf,
+      detail: '',
+      place: '',
+      cost: '',
+      blocks: false
+    });
+    setToast(EVK[nf.kind].l + ' 기록');
+    load();
+  };
+  const updHist = async (x, patch) => {
+    const r = await sb.from(x.src === 'fac' ? 'facility_issue' : 'room_event').update(patch).eq('id', x.id);
+    if (r.error) return setToast(r.error.message);
+    load();
+  };
+  const upload = async files => {
+    if (!files || !files.length) return;
+    setBusy(true);
+    try {
+      for (const file of Array.from(files).slice(0, 6)) {
+        const [full, th] = await Promise.all([shrinkImg(file, 1280), shrinkImg(file, 360)]);
+        const id = uid();
+        const base = `${branch.id}/${room.id}/${id}`;
+        const a = await sb.storage.from(PHOTO_BUCKET).upload(base + '.jpg', full, {
+          contentType: 'image/jpeg'
+        });
+        if (a.error) throw a.error;
+        const b = await sb.storage.from(PHOTO_BUCKET).upload(base + '_t.jpg', th, {
+          contentType: 'image/jpeg'
+        });
+        if (b.error) throw b.error;
+        const c = await sb.from('room_photo').insert({
+          branch_id: branch.id,
+          room_id: room.id,
+          path: base + '.jpg',
+          thumb: base + '_t.jpg'
+        });
+        if (c.error) throw c.error;
+      }
+      setToast('사진 등록');
+    } catch (e) {
+      setToast('사진 등록 실패 — ' + (e.message || e));
+    }
+    setBusy(false);
+    load();
+  };
+  const delPhoto = async p => {
+    const r = await sb.from('room_photo').delete().eq('id', p.id);
+    if (r.error) return setToast(r.error.message);
+    await sb.storage.from(PHOTO_BUCKET).remove([p.path, p.thumb]);
+    setBig(null);
+    setToast('사진 삭제');
+    load();
+  };
+  const capPhoto = async (p, caption) => {
+    const r = await sb.from('room_photo').update({
+      caption: caption || null
+    }).eq('id', p.id);
+    if (r.error) setToast(r.error.message);else load();
+  };
+  const open = hist.filter(x => !EV_DONE.includes(x.status));
+  const guide = room ? room.guide || [] : [];
+  const opts = room ? room.options || [] : [];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "amod",
+    onClick: onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "asheet rdsheet",
+    onClick: e => e.stopPropagation()
+  }, !room ? /*#__PURE__*/React.createElement("div", {
+    className: "pad muted"
+  }, err || '불러오는 중…') : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "ahead",
+    style: {
+      '--fc': TIER[(room.room_type || {
+        tier: 1
+      }).tier - 1]
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "af"
+  }, branch.name, " · ", room.floor, "F"), room.info_at && /*#__PURE__*/React.createElement("em", null, "정보 수정 ", room.info_by || '', " · ", fmtDT(room.info_at))), /*#__PURE__*/React.createElement("h2", null, room.room_no, "호 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted rdtype"
+  }, room.room_type.name), room.blocked && /*#__PURE__*/React.createElement("span", {
+    className: "tag red"
+  }, "사용불가 · ", room.block_reason), open.length > 0 && /*#__PURE__*/React.createElement("span", {
+    className: "tag amber"
+  }, "미처리 ", open.length)), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon x",
+    onClick: onClose
+  }, "✕")), !edit ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "rdsec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rdh"
+  }, /*#__PURE__*/React.createElement("b", null, "객실 구성"), canEdit && /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => setEdit({
+      bed: room.bed || '',
+      bed_count: room.bed_count || 1,
+      view_type: room.view_type || '',
+      options: opts.slice(),
+      guide: guide.length ? guide.map(g => ({
+        ...g
+      })) : [{
+        item: '',
+        where: ''
+      }],
+      add: ''
+    })
+  }, "수정")), /*#__PURE__*/React.createElement("div", {
+    className: "rdfacts"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "침대"), /*#__PURE__*/React.createElement("b", null, room.bed ? room.bed + (room.bed_count > 1 ? ` × ${room.bed_count}` : '') : /*#__PURE__*/React.createElement("i", null, "미입력"))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "뷰·창문"), /*#__PURE__*/React.createElement("b", null, room.view_type || /*#__PURE__*/React.createElement("i", null, "미입력")))), opts.length > 0 ? /*#__PURE__*/React.createElement("div", {
+    className: "rdopts"
+  }, opts.map(o => /*#__PURE__*/React.createElement("span", {
+    key: o,
+    className: "ochip"
+  }, o))) : /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "옵션 미입력")), /*#__PURE__*/React.createElement("div", {
+    className: "rdsec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rdh"
+  }, /*#__PURE__*/React.createElement("b", null, "비치·위치 안내"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "고객 문의 시 바로 안내")), guide.length ? /*#__PURE__*/React.createElement("div", {
+    className: "rdguide"
+  }, guide.map((g, i) => /*#__PURE__*/React.createElement("div", {
+    key: i
+  }, /*#__PURE__*/React.createElement("span", null, g.item), /*#__PURE__*/React.createElement("b", null, g.where)))) : /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "등록된 안내 없음", canEdit ? ' — 수정에서 추가 (드라이기 → 세면대 서랍 등)' : ''))) : /*#__PURE__*/React.createElement("div", {
+    className: "rdsec rdedit"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rdh"
+  }, /*#__PURE__*/React.createElement("b", null, "객실 구성 수정")), /*#__PURE__*/React.createElement("div", {
+    className: "egrid"
+  }, /*#__PURE__*/React.createElement("label", null, "침대", /*#__PURE__*/React.createElement("select", {
+    value: edit.bed,
+    onChange: e => setEdit({
+      ...edit,
+      bed: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "선택"), BEDS.map(b => /*#__PURE__*/React.createElement("option", {
+    key: b
+  }, b)))), /*#__PURE__*/React.createElement("label", null, "침대 수", /*#__PURE__*/React.createElement("input", {
+    type: "number",
+    min: "1",
+    max: "9",
+    value: edit.bed_count,
+    disabled: !edit.bed,
+    onChange: e => setEdit({
+      ...edit,
+      bed_count: e.target.value
+    })
+  })), /*#__PURE__*/React.createElement("label", {
+    className: "g2"
+  }, "뷰·창문", /*#__PURE__*/React.createElement("select", {
+    value: edit.view_type,
+    onChange: e => setEdit({
+      ...edit,
+      view_type: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "선택"), VIEWS.map(b => /*#__PURE__*/React.createElement("option", {
+    key: b
+  }, b))))), /*#__PURE__*/React.createElement("div", {
+    className: "small muted"
+  }, "옵션 (눌러서 선택 · 없는 항목은 직접 추가)"), /*#__PURE__*/React.createElement("div", {
+    className: "rdopts"
+  }, [...new Set([...OPT_SUGG, ...edit.options])].map(o => /*#__PURE__*/React.createElement("button", {
+    key: o,
+    className: 'ochip pick' + (edit.options.includes(o) ? ' on' : ''),
+    onClick: () => setEdit({
+      ...edit,
+      options: edit.options.includes(o) ? edit.options.filter(x => x !== o) : [...edit.options, o]
+    })
+  }, o)), /*#__PURE__*/React.createElement("input", {
+    className: "oadd",
+    value: edit.add,
+    placeholder: "+ 직접 입력",
+    onChange: e => setEdit({
+      ...edit,
+      add: e.target.value
+    }),
+    onKeyDown: e => {
+      const v = edit.add.trim();
+      if (e.key === 'Enter' && v) setEdit({
+        ...edit,
+        add: '',
+        options: edit.options.includes(v) ? edit.options : [...edit.options, v]
+      });
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "small muted"
+  }, "비치·위치 안내"), /*#__PURE__*/React.createElement("datalist", {
+    id: "gsugg"
+  }, GUIDE_SUGG.map(g => /*#__PURE__*/React.createElement("option", {
+    key: g,
+    value: g
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "rdgedit"
+  }, edit.guide.map((g, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: "addrow"
+  }, /*#__PURE__*/React.createElement("input", {
+    list: "gsugg",
+    value: g.item,
+    placeholder: "물품 (드라이기)",
+    onChange: e => setEdit({
+      ...edit,
+      guide: edit.guide.map((x, j) => j === i ? {
+        ...x,
+        item: e.target.value
+      } : x)
+    })
+  }), /*#__PURE__*/React.createElement("input", {
+    className: "grow",
+    value: g.where,
+    placeholder: "위치 (세면대 왼쪽 서랍)",
+    onChange: e => setEdit({
+      ...edit,
+      guide: edit.guide.map((x, j) => j === i ? {
+        ...x,
+        where: e.target.value
+      } : x)
+    })
+  }), /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => setEdit({
+      ...edit,
+      guide: edit.guide.filter((_, j) => j !== i)
+    })
+  }, "✕"))), /*#__PURE__*/React.createElement("a", {
+    className: "link small",
+    onClick: () => setEdit({
+      ...edit,
+      guide: [...edit.guide, {
+        item: '',
+        where: ''
+      }]
+    })
+  }, "+ 안내 추가")), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "호수·타입 변경은 마스터 (Supabase)"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: () => setEdit(null)
+  }, "취소"), /*#__PURE__*/React.createElement("button", {
+    disabled: busy,
+    onClick: saveInfo
+  }, "저장"))), /*#__PURE__*/React.createElement("div", {
+    className: "rdsec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rdh"
+  }, /*#__PURE__*/React.createElement("b", null, "사진 ", photos.length), canEdit && /*#__PURE__*/React.createElement("label", {
+    className: 'link' + (busy ? ' dis' : '')
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "file",
+    accept: "image/*",
+    multiple: true,
+    hidden: true,
+    disabled: busy,
+    onChange: e => {
+      upload(e.target.files);
+      e.target.value = '';
+    }
+  }), busy ? '올리는 중…' : '+ 사진 추가')), photos.length ? /*#__PURE__*/React.createElement("div", {
+    className: "rdphotos"
+  }, photos.map(p => /*#__PURE__*/React.createElement("button", {
+    key: p.id,
+    className: "rdph",
+    onClick: () => setBig(p)
+  }, urls[p.thumb] ? /*#__PURE__*/React.createElement("img", {
+    src: urls[p.thumb],
+    alt: p.caption || room.room_no + '호 사진',
+    loading: "lazy"
+  }) : /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "…"), p.caption && /*#__PURE__*/React.createElement("em", null, p.caption)))) : /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "사진 없음", canEdit ? ' — 객실 전경·욕실·비품 위치를 찍어두면 원격 안내가 쉬워짐' : '')), /*#__PURE__*/React.createElement("div", {
+    className: "rdsec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rdh"
+  }, /*#__PURE__*/React.createElement("b", null, "이력 ", hist.length), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "시설 · 클레임 · 분실물 · 파손")), canEdit && /*#__PURE__*/React.createElement("div", {
+    className: "rdadd"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, Object.entries(EVK).map(([k, v]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: nf.kind === k ? 'on' : '',
+    onClick: () => setNf({
+      ...nf,
+      kind: k,
+      category: v.c[0]
+    })
+  }, v.l))), /*#__PURE__*/React.createElement("div", {
+    className: "addrow"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: nf.category,
+    onChange: e => setNf({
+      ...nf,
+      category: e.target.value
+    })
+  }, EVK[nf.kind].c.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c
+  }, c))), /*#__PURE__*/React.createElement("input", {
+    className: "grow",
+    value: nf.detail,
+    placeholder: {
+      voc: '고객 불만 내용',
+      lost: '분실물 (검정 충전기)',
+      damage: '파손 내용',
+      fac: '고장·점검 내용'
+    }[nf.kind],
+    onChange: e => setNf({
+      ...nf,
+      detail: e.target.value
+    }),
+    onKeyDown: e => e.key === 'Enter' && addHist()
+  }), nf.kind === 'lost' && /*#__PURE__*/React.createElement("input", {
+    value: nf.place,
+    placeholder: "보관 위치",
+    onChange: e => setNf({
+      ...nf,
+      place: e.target.value
+    })
+  }), nf.kind === 'damage' && /*#__PURE__*/React.createElement("input", {
+    className: "cost",
+    inputMode: "numeric",
+    value: nf.cost,
+    placeholder: "비용",
+    onChange: e => setNf({
+      ...nf,
+      cost: e.target.value
+    })
+  }), nf.kind === 'fac' && /*#__PURE__*/React.createElement("label", {
+    className: "chk"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: nf.blocks,
+    onChange: e => setNf({
+      ...nf,
+      blocks: e.target.checked
+    })
+  }), "판매중지"), /*#__PURE__*/React.createElement("button", {
+    disabled: busy,
+    onClick: addHist
+  }, "기록"))), /*#__PURE__*/React.createElement("div", {
+    className: "rdhist"
+  }, hist.map(x => /*#__PURE__*/React.createElement("div", {
+    key: x.src + x.id,
+    className: 'rdev k-' + x.kind + (EV_DONE.includes(x.status) ? ' done' : '')
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rde1"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: 'evk k-' + x.kind
+  }, EVK[x.kind].l), /*#__PURE__*/React.createElement("b", null, x.detail), x.category && /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, x.category), x.kind === 'lost' && x.place && /*#__PURE__*/React.createElement("span", {
+    className: "tag"
+  }, "보관: ", x.place), x.kind === 'fac' && x.blocks_room && x.status !== '완료' && /*#__PURE__*/React.createElement("span", {
+    className: "tag red"
+  }, "판매중지"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small rdd"
+  }, md(x.occurred_on), x.created_name ? ' · ' + x.created_name : '', x.done_on ? ` · ${md(x.done_on)} ${x.status}` : '')), /*#__PURE__*/React.createElement("div", {
+    className: "rde2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, EVK[x.kind].s.map(s => /*#__PURE__*/React.createElement("button", {
+    key: s,
+    disabled: !canEdit,
+    className: x.status === s ? 'on' : '',
+    onClick: () => x.status !== s && updHist(x, {
+      status: s
+    })
+  }, s))), /*#__PURE__*/React.createElement("input", {
+    key: x.id + (x.action || ''),
+    defaultValue: x.action || '',
+    disabled: !canEdit,
+    placeholder: "조치 내용",
+    onBlur: e => e.target.value !== (x.action || '') && updHist(x, {
+      action: e.target.value || null
+    })
+  }), (x.kind === 'damage' || x.kind === 'fac') && /*#__PURE__*/React.createElement("input", {
+    className: "cost",
+    inputMode: "numeric",
+    key: x.id + 'c' + x.cost,
+    defaultValue: x.cost ? won(x.cost) : '',
+    disabled: !canEdit,
+    placeholder: "비용",
+    onBlur: e => num(e.target.value) !== (x.cost || 0) && updHist(x, {
+      cost: num(e.target.value)
+    })
+  }), x.kind === 'damage' && /*#__PURE__*/React.createElement("label", {
+    className: "chk"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: x.charged,
+    disabled: !canEdit,
+    onChange: e => updHist(x, {
+      charged: e.target.checked
+    })
+  }), "고객 청구")))), !hist.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "기록 없음")))), big && /*#__PURE__*/React.createElement("div", {
+    className: "rdbig",
+    onClick: () => setBig(null)
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: e => e.stopPropagation()
+  }, urls[big.path] ? /*#__PURE__*/React.createElement("img", {
+    src: urls[big.path],
+    alt: big.caption || '객실 사진'
+  }) : /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, "불러오는 중…"), /*#__PURE__*/React.createElement("div", {
+    className: "rdbigbar"
+  }, /*#__PURE__*/React.createElement("input", {
+    key: big.id,
+    defaultValue: big.caption || '',
+    disabled: !canEdit,
+    placeholder: "설명 (욕실 · 드라이기 위치 등)",
+    onBlur: e => e.target.value !== (big.caption || '') && capPhoto(big, e.target.value.trim())
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, big.created_name, " · ", fmtDT(big.created_at)), canEdit && /*#__PURE__*/React.createElement("button", {
+    className: "ghost warnt",
+    onClick: () => delPhoto(big)
+  }, "삭제"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: () => setBig(null)
+  }, "닫기")))), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  })));
+}
+function RoomsPage({
+  sb,
+  me,
+  branch
+}) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [sel, setSel] = useState(null);
+  const [q, setQ] = useState('');
+  const [only, setOnly] = useState('all');
+  const load = useCallback(async () => {
+    const [r, e, f, p] = await Promise.all([sb.from('room').select('id,room_no,floor,blocked,block_reason,bed,bed_count,view_type,options,guide,room_type(code,name,tier)').eq('branch_id', branch.id).order('room_no'), sb.from('room_event').select('id,room_id,kind,status').eq('branch_id', branch.id), sb.from('facility_issue').select('id,room_id,status').eq('branch_id', branch.id).neq('status', '완료'), sb.from('room_photo').select('id,room_id').eq('branch_id', branch.id)]);
+    const bad = [r, e, f, p].find(x => x.error);
+    if (bad) {
+      setErr(bad.error.message);
+      return;
+    }
+    setErr('');
+    setD({
+      rooms: r.data,
+      ev: e.data,
+      fac: f.data.filter(x => x.room_id),
+      ph: p.data
+    });
+  }, [sb, branch.id]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('rooms-' + branch.id).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'room',
+      filter: 'branch_id=eq.' + branch.id
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'room_event',
+      filter: 'branch_id=eq.' + branch.id
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'facility_issue',
+      filter: 'branch_id=eq.' + branch.id
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, branch.id, load]);
+  if (!d) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const stat = {};
+  d.rooms.forEach(r => {
+    stat[r.id] = {
+      open: 0,
+      fac: 0,
+      lost: 0,
+      ph: 0
+    };
+  });
+  d.ev.forEach(x => {
+    const s = stat[x.room_id];
+    if (!s) return;
+    if (x.kind === 'lost' && x.status === '보관') s.lost++;else if (!EV_DONE.includes(x.status) && x.kind !== 'lost') s.open++;
+  });
+  d.fac.forEach(x => {
+    if (stat[x.room_id]) stat[x.room_id].fac++;
+  });
+  d.ph.forEach(x => {
+    if (stat[x.room_id]) stat[x.room_id].ph++;
+  });
+  const filled = r => !!(r.bed && r.view_type && (r.guide || []).length);
+  const ql = q.trim().toLowerCase();
+  const hit = r => {
+    if (only === 'issue' && !(stat[r.id].open + stat[r.id].fac || r.blocked)) return false;
+    if (only === 'empty' && filled(r)) return false;
+    if (!ql) return true;
+    return [r.room_no, r.room_type.name, r.bed, r.view_type, ...(r.options || []), ...(r.guide || []).map(g => g.item)].some(v => v && String(v).toLowerCase().includes(ql));
+  };
+  const floors = {};
+  d.rooms.forEach(r => {
+    (floors[r.floor] = floors[r.floor] || []).push(r);
+  });
+  const fl = Object.keys(floors).sort((a, b) => b - a);
+  const nIssue = d.rooms.filter(r => stat[r.id].open + stat[r.id].fac || r.blocked).length;
+  const nLost = Object.values(stat).reduce((a, s) => a + s.lost, 0);
+  const nFill = d.rooms.filter(filled).length;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "rooms2"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpis k4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "객실"), /*#__PURE__*/React.createElement("b", null, d.rooms.length), /*#__PURE__*/React.createElement("em", null, fl.length, "개 층")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "정보 입력"), /*#__PURE__*/React.createElement("b", {
+    className: nFill < d.rooms.length ? 'warn' : ''
+  }, nFill, /*#__PURE__*/React.createElement("small", null, "/", d.rooms.length)), /*#__PURE__*/React.createElement("em", null, "침대·뷰·위치 안내")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "이슈 객실"), /*#__PURE__*/React.createElement("b", {
+    className: nIssue ? 'warn' : ''
+  }, nIssue), /*#__PURE__*/React.createElement("em", null, "미처리 이력·사용불가")), /*#__PURE__*/React.createElement("div", {
+    className: "kpi"
+  }, /*#__PURE__*/React.createElement("span", null, "보관 중 분실물"), /*#__PURE__*/React.createElement("b", null, nLost), /*#__PURE__*/React.createElement("em", null, "반환·폐기 전"))), /*#__PURE__*/React.createElement("div", {
+    className: "row rdfilter"
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "grow",
+    value: q,
+    placeholder: "검색 — 호수, 타입, 트윈, 욕조, 드라이기…",
+    onChange: e => setQ(e.target.value)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "seg sm",
+    style: {
+      width: 300
+    }
+  }, [['all', '전체'], ['issue', '이슈 ' + nIssue], ['empty', '미입력 ' + (d.rooms.length - nFill)]].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: only === k ? 'on' : '',
+    onClick: () => setOnly(k)
+  }, l)))), err && /*#__PURE__*/React.createElement("div", {
+    className: "err bar"
+  }, err), /*#__PURE__*/React.createElement("div", {
+    className: "card rgrid"
+  }, fl.map(f => {
+    const list = floors[f].filter(hit);
+    if (!list.length) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      className: "floor",
+      key: f
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "fl"
+    }, f, "F"), /*#__PURE__*/React.createElement("div", {
+      className: "rcells"
+    }, list.map(r => {
+      const s = stat[r.id];
+      const iss = s.open + s.fac;
+      return /*#__PURE__*/React.createElement("button", {
+        key: r.id,
+        className: 'rcell' + (r.blocked ? ' blk' : iss ? ' iss' : '') + (filled(r) ? '' : ' unf'),
+        style: {
+          '--tier': TIER[r.room_type.tier - 1]
+        },
+        onClick: () => setSel(r.id)
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "rc1"
+      }, /*#__PURE__*/React.createElement("b", null, r.room_no), /*#__PURE__*/React.createElement("span", null, r.room_type.name)), /*#__PURE__*/React.createElement("div", {
+        className: "rc2"
+      }, roomSummary(r) || /*#__PURE__*/React.createElement("i", null, "정보 미입력")), (r.options || []).length > 0 && /*#__PURE__*/React.createElement("div", {
+        className: "rc3"
+      }, r.options.slice(0, 3).join(' · '), r.options.length > 3 ? ` +${r.options.length - 3}` : ''), /*#__PURE__*/React.createElement("div", {
+        className: "rc4"
+      }, r.blocked && /*#__PURE__*/React.createElement("span", {
+        className: "bd red"
+      }, "사용불가"), iss > 0 && /*#__PURE__*/React.createElement("span", {
+        className: "bd amber"
+      }, "이슈 ", iss), s.lost > 0 && /*#__PURE__*/React.createElement("span", {
+        className: "bd"
+      }, "분실물 ", s.lost), s.ph > 0 && /*#__PURE__*/React.createElement("span", {
+        className: "bd ph"
+      }, "사진 ", s.ph)));
+    })));
+  }), !d.rooms.filter(hit).length && /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, "조건에 맞는 객실 없음")), sel && /*#__PURE__*/React.createElement(RoomDetail, {
+    sb: sb,
+    me: me,
+    branch: branch,
+    roomId: sel,
+    onClose: () => {
+      setSel(null);
+      load();
+    }
   }));
 }
 
@@ -10352,6 +11224,7 @@ const ICON = {
   all: 'M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01',
   out: 'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10',
   ftoday: 'M9 11l3 3 8-8M4 6h4M4 12h3M4 18h10',
+  froom: 'M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M14 12h.01M9 3v18',
   ffac: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z',
   finsp: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5M8 11l2 2 4-4',
   fmaid: 'M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM5 17l.8 1.7L7.5 19.5l-1.7.8L5 22l-.8-1.7-1.7-.8 1.7-.8zM19 15l.6 1.4 1.4.6-1.4.6L19 19l-.6-1.4-1.4-.6 1.4-.6z',
@@ -10386,7 +11259,7 @@ const Ico = ({
 }));
 const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['mail', 'OTA 메일'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
 const pagesFor = role => ALL_PAGES.filter(([k]) => (k !== 'month' || role !== 'field') && (k !== 'mail' || role === 'master' || role === 'remote'));
-const FIELD_PAGES = [['ftoday', '오늘'], ['ffac', '시설 관리'], ['finsp', '인스펙션'], ['fmaid', '메이드'], ['fled', '대장']];
+const FIELD_PAGES = [['ftoday', '오늘'], ['froom', '객실 상세'], ['ffac', '시설 관리'], ['finsp', '인스펙션'], ['fmaid', '메이드'], ['fled', '대장']];
 const WORK_PAGES = [['wclock', '출퇴근'], ['wsched', '근무표'], ['watt', '근태 현황'], ['wappr', '전자결재']];
 const TOOL_PAGES = [['tboard', '업무 보드'], ['tlog', '업무일지'], ['tpost', '공지·게시판'], ['twiki', '위키']];
 const PARTS = {
@@ -10827,6 +11700,11 @@ function App() {
     sb: sb,
     me: me,
     branch: branch
+  }), tab === 'froom' && branch && /*#__PURE__*/React.createElement(RoomsPage, {
+    key: 'fr' + bid,
+    sb: sb,
+    me: me,
+    branch: branch
   }), tab === 'ffac' && branch && /*#__PURE__*/React.createElement(Facility, {
     key: 'ff' + bid,
     sb: sb,
@@ -10873,6 +11751,7 @@ function App() {
     mail: '메일',
     tet: '테트리스',
     board: '객실',
+    froom: '객실',
     ffac: '시설',
     watt: '근태',
     wappr: '결재',
