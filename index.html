@@ -780,6 +780,21 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
   .rdd{margin-left:0;width:100%}
 }
 .rde2 .seg button,.rdadd .seg button{white-space:nowrap;padding-left:10px;padding-right:10px}
+/* ───── 채널 수집 ───── */
+.pbeats{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.pbeat{border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.pbeat.late{border-left-color:var(--amber)}.pbeat.bad{border-left-color:var(--red);background:#FFF7F7}
+.pb1{display:flex;gap:8px;align-items:baseline}.pb1 b{font-size:14px}.pb1 span{font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb2{font-size:12.5px;font-weight:600}.pbeat.bad .pb2{color:var(--red)}.pbeat.late .pb2{color:var(--amber)}
+.pbeat select{padding:5px 8px;font-size:12.5px}
+.prow{cursor:default}.pfix{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.pfix select{width:auto;max-width:180px;padding:5px 8px;font-size:12.5px}
+.pull .lhead select{width:auto;padding:5px 8px;font-size:13px}.pull .lhead .seg{width:auto}
+.invt td,.invt th{padding:6px 8px;white-space:nowrap}.invt td small{color:var(--sub);font-size:11px}
+.invt td.zero{color:var(--red);font-weight:800}.invt td.closed{background:#F3F4F6;color:#9AA7BA}
+.tscroll{overflow-x:auto}
+.extcfg{display:flex;flex-direction:column;gap:6px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px}
+.extcfg>div:not(.muted){display:flex;gap:10px;align-items:center}.extcfg span{width:110px;font-size:12px;color:var(--sub);font-weight:600}
+.extcfg code{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -10383,6 +10398,296 @@ function setup() {   // 처음 한 번 실행: 1분 트리거 등록 + 즉시 1�
   collect();
 }
 `;
+
+/* ───── 채널 수집 (매장 PC 크롬 확장 → 파트너센터 예약·재고) ───── */
+const PULL_CH = ['야놀자', '여기어때', '꿀스테이'];
+const pAgo = t => {
+  if (!t) return '없음';
+  const m = Math.round((Date.now() - new Date(t)) / 60000);
+  return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : `${Math.floor(m / 1440)}일 전`;
+};
+const errKo = e => ({
+  login_required: '로그인 필요 — 매장 PC에서 파트너센터 다시 로그인',
+  warming_up: '탭 준비 중',
+  no_property: '숙소 없음'
+})[e] || e;
+function ExtCfg({
+  toast
+}) {
+  const [open, setOpen] = useState(false);
+  const c = loadCfg() || {};
+  const copy = async (v, l) => {
+    try {
+      await navigator.clipboard.writeText(v);
+      toast(l + ' 복사됨');
+    } catch (e) {
+      toast('복사 실패 — 직접 선택해서 복사');
+    }
+  };
+  if (!open) return /*#__PURE__*/React.createElement("a", {
+    className: "link small",
+    onClick: () => setOpen(true)
+  }, "확장 설정 값 보기");
+  return /*#__PURE__*/React.createElement("div", {
+    className: "extcfg"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "Supabase URL"), /*#__PURE__*/React.createElement("code", null, c.url || '-'), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => copy(c.url, 'URL')
+  }, "복사")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "anon key"), /*#__PURE__*/React.createElement("code", null, c.key ? c.key.slice(0, 18) + '…' : '-'), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => copy(c.key, 'anon key')
+  }, "복사")), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "공개용 키라 노출돼도 수신 키 없이는 데이터를 넣을 수 없음. 수신 키는 따로 입력"));
+}
+function OtaPull({
+  sb,
+  me,
+  branches
+}) {
+  const [D, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [flt, setFlt] = useState('review');
+  const [invBr, setInvBr] = useState('');
+  const [invCh, setInvCh] = useState('');
+  const [toast, setToast] = useToast();
+  const load = useCallback(async () => {
+    const [m, b, x, c, p, inv] = await Promise.all([sb.from('ota_pull_map').select('*'), sb.from('ota_pull_beat').select('*'), sb.from('ota_pull').select('id,channel_id,ext_id,res_no,data,branch_id,reservation_id,status,reason,first_seen,updated_at').order('updated_at', {
+      ascending: false
+    }).limit(300), sb.from('channel').select('id,name'), sb.from('sale_product').select('id,branch_id,code,name,active').order('code'), sb.from('ota_inventory').select('*').gte('day', todayK()).order('day')]);
+    const bad = [m, b, x, c, p, inv].find(r => r.error);
+    if (bad) {
+      setErr(bad.error.message);
+      return;
+    }
+    setErr('');
+    setD({
+      maps: m.data,
+      beats: b.data,
+      rows: x.data,
+      channels: c.data,
+      products: p.data,
+      inv: inv.data
+    });
+  }, [sb]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('ota-pull').on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'ota_pull_beat'
+    }, load).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'ota_pull'
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, load]);
+  if (!D) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const chName = id => (D.channels.find(c => c.id === id) || {}).name || '?';
+  const brName = id => (branches.find(b => b.id === id) || {}).name;
+  const beat = mp => D.beats.find(b => b.channel_id === mp.channel_id && b.ext_id === mp.ext_id) || {};
+  const setMap = async (mp, br) => {
+    const r = await sb.rpc('ota_pull_map_set', {
+      p_map: mp.id,
+      p_branch: br || null
+    });
+    if (r.error) return setToast(r.error.message);
+    setToast(br ? `${brName(br)} 연결 — ${r.data}건 다시 처리` : '연결 해제');
+    load();
+  };
+  const setRoom = async (x, prod) => {
+    if (!prod) return;
+    const r = await sb.rpc('ota_pull_room_set', {
+      p_id: x.id,
+      p_product: prod,
+      p_save_map: true
+    });
+    if (r.error) return setToast(r.error.message);
+    setToast(r.data && r.data.status === 'done' ? '예약 등록 — 같은 객실명은 다음부터 자동' : r.data && r.data.reason || '저장');
+    load();
+  };
+  const ignore = async (x, on) => {
+    const r = await sb.rpc('ota_pull_ignore', {
+      p_id: x.id,
+      p_on: on
+    });
+    if (r.error) return setToast(r.error.message);
+    load();
+  };
+  const review = D.rows.filter(x => x.status === 'review');
+  const today = todayK();
+  const todays = D.rows.filter(x => ymd(new Date(x.first_seen)) === today);
+  const stale = D.maps.filter(mp => {
+    const b = beat(mp);
+    return !b.last_ok || b.error || Date.now() - new Date(b.last_ok) > 10 * 60000;
+  });
+  const list = flt === 'all' ? D.rows : D.rows.filter(x => x.status === flt);
+  const ibr = invBr || (D.maps.find(m => m.branch_id) || {}).branch_id || '';
+  const invChs = [...new Set(D.inv.filter(i => i.branch_id === ibr).map(i => i.channel_id))];
+  const ich = invCh && invChs.includes(invCh) ? invCh : invChs[0];
+  const invRows = D.inv.filter(i => i.branch_id === ibr && i.channel_id === ich);
+  const days = [...new Set(invRows.map(i => i.day))].sort().slice(0, 7);
+  const keys = [...new Set(invRows.map(i => i.use_type + '|' + i.room_name))].sort();
+  const cell = (k, d) => invRows.find(i => i.use_type + '|' + i.room_name === k && i.day === d);
+  const UT = {
+    stay: '숙박',
+    dayuse: '대실',
+    all: '전체'
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "omail pull"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpis k4"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: 'kpi queue-k' + (review.length ? ' hot' : ''),
+    onClick: () => setFlt('review')
+  }, /*#__PURE__*/React.createElement("span", null, "확인 필요"), /*#__PURE__*/React.createElement("b", null, review.length), /*#__PURE__*/React.createElement("em", null, review.length ? '업장·객실 지정 후 자동 등록' : '모두 처리됨')), /*#__PURE__*/React.createElement(K, {
+    l: "오늘 들어온 예약",
+    v: todays.length,
+    e: `자동 등록 ${todays.filter(x => x.status === 'done').length} · 취소 ${todays.filter(x => x.data.status === 'cancelled').length}`
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "수집 계정",
+    v: D.maps.length,
+    e: D.maps.length ? `정상 ${D.maps.length - stale.length} · 점검 ${stale.length}` : '확장 설치 전',
+    cls: stale.length ? 'warn' : ''
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "마지막 수집",
+    v: D.beats.length ? pAgo(D.beats.map(b => b.last_ok).filter(Boolean).sort().pop()) : '-',
+    e: "2분 주기"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lhead"
+  }, /*#__PURE__*/React.createElement("b", null, "수집기 상태"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "매장 PC 크롬 확장 · 파트너센터 근무자 계정 · 읽기 전용")), D.maps.length === 0 && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "아직 들어온 데이터 없음 — 매장 PC에 확장 설치 후 아래 값과 수신 키 입력 (수신 키는 OTA 메일 → 수집 설정에서 발급, 메일과 같은 키)"), me.role === 'master' && /*#__PURE__*/React.createElement(ExtCfg, {
+    toast: setToast
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "pbeats"
+  }, D.maps.map(mp => {
+    const b = beat(mp);
+    const late = !b.last_ok || Date.now() - new Date(b.last_ok) > 10 * 60000;
+    return /*#__PURE__*/React.createElement("div", {
+      key: mp.id,
+      className: 'pbeat' + (b.error ? ' bad' : late ? ' late' : ' ok')
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "pb1"
+    }, /*#__PURE__*/React.createElement("b", null, chName(mp.channel_id)), /*#__PURE__*/React.createElement("span", null, mp.ext_name || mp.ext_id)), /*#__PURE__*/React.createElement("div", {
+      className: "pb2"
+    }, b.error ? errKo(b.error) : `정상 · ${pAgo(b.last_ok)}`, b.device ? ` · ${b.device}` : ''), /*#__PURE__*/React.createElement("select", {
+      value: mp.branch_id || '',
+      onChange: e => setMap(mp, e.target.value)
+    }, /*#__PURE__*/React.createElement("option", {
+      value: ""
+    }, "업장 연결 안 함"), branches.map(br => /*#__PURE__*/React.createElement("option", {
+      key: br.id,
+      value: br.id
+    }, br.name))));
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "lhead"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "seg sm avs"
+  }, [['review', `확인 필요 ${review.length}`], ['done', '자동 등록'], ['all', '전체'], ['ignored', '무시']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: flt === k ? 'on' : '',
+    onClick: () => setFlt(k)
+  }, l)))), /*#__PURE__*/React.createElement("div", {
+    className: "card alist"
+  }, list.slice(0, 150).map(x => {
+    const d = x.data || {};
+    const prods = D.products.filter(p => p.branch_id === x.branch_id && p.active !== false);
+    return /*#__PURE__*/React.createElement("div", {
+      key: x.id,
+      className: 'mrow prow st-' + x.status
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "mt"
+    }, fmtDT(x.updated_at)), /*#__PURE__*/React.createElement("span", {
+      className: "mch"
+    }, chName(x.channel_id)), /*#__PURE__*/React.createElement("span", {
+      className: 'st ' + (d.status === 'cancelled' ? 'bad' : d.kind === 'dayuse' ? 'wait' : 'ok')
+    }, d.status === 'cancelled' ? '취소' : d.kind === 'dayuse' ? '대실' : '숙박'), /*#__PURE__*/React.createElement("span", {
+      className: "mb"
+    }, /*#__PURE__*/React.createElement("b", null, x.res_no, d.check_in ? ` · ${fmtDT(d.check_in)}` : '', d.check_out ? ` ~ ${d.kind === 'dayuse' ? fmtT(d.check_out) : fmtDT(d.check_out)}` : ''), /*#__PURE__*/React.createElement("em", null, brName(x.branch_id) || '업장?', " · ", d.room || '객실명?', d.amount ? ` · ${won(d.amount)}원` : '', d.sub_channel && d.sub_channel !== chName(x.channel_id) ? ` · ${d.sub_channel}` : '')), x.status === 'review' ? /*#__PURE__*/React.createElement("span", {
+      className: "pfix"
+    }, /*#__PURE__*/React.createElement("em", {
+      className: "mst bad"
+    }, x.reason), x.branch_id && /객실 타입/.test(x.reason || '') && /*#__PURE__*/React.createElement("select", {
+      defaultValue: "",
+      onChange: e => setRoom(x, e.target.value)
+    }, /*#__PURE__*/React.createElement("option", {
+      value: ""
+    }, "판매상품 지정…"), prods.map(p => /*#__PURE__*/React.createElement("option", {
+      key: p.id,
+      value: p.id
+    }, p.name))), /*#__PURE__*/React.createElement("button", {
+      className: "ghost sm",
+      onClick: () => ignore(x, true)
+    }, "무시")) : x.status === 'ignored' ? /*#__PURE__*/React.createElement("span", {
+      className: "pfix"
+    }, /*#__PURE__*/React.createElement("em", {
+      className: "mst"
+    }, "무시"), /*#__PURE__*/React.createElement("button", {
+      className: "ghost sm",
+      onClick: () => ignore(x, false)
+    }, "되돌리기")) : /*#__PURE__*/React.createElement("span", {
+      className: "mst ok"
+    }, x.reservation_id ? '예약 반영' : d.status === 'cancelled' ? '취소 기록' : '처리됨'));
+  }), !list.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted pad c"
+  }, flt === 'review' ? '확인할 예약 없음' : '없음')), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lhead"
+  }, /*#__PURE__*/React.createElement("b", null, "채널 재고 (읽기 전용)"), /*#__PURE__*/React.createElement("select", {
+    value: ibr,
+    onChange: e => setInvBr(e.target.value)
+  }, branches.filter(b => D.inv.some(i => i.branch_id === b.id)).map(b => /*#__PURE__*/React.createElement("option", {
+    key: b.id,
+    value: b.id
+  }, b.name))), /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, invChs.map(c => /*#__PURE__*/React.createElement("button", {
+    key: c,
+    className: ich === c ? 'on' : '',
+    onClick: () => setInvCh(c)
+  }, chName(c)))), /*#__PURE__*/React.createElement("span", {
+    className: "muted small grow"
+  }, "남은 수 / 총 재고 · 마감은 사이트에서 직접")), keys.length ? /*#__PURE__*/React.createElement("div", {
+    className: "tscroll"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl invt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "객실"), days.map(d => /*#__PURE__*/React.createElement("th", {
+    key: d,
+    className: "c"
+  }, md(d))))), /*#__PURE__*/React.createElement("tbody", null, keys.map(k => {
+    const [u, n] = k.split('|');
+    return /*#__PURE__*/React.createElement("tr", {
+      key: k
+    }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
+      className: "muted small"
+    }, UT[u] || u), " ", n), days.map(d => {
+      const c = cell(k, d);
+      return /*#__PURE__*/React.createElement("td", {
+        key: d,
+        className: 'c' + (c && c.remain === 0 ? ' zero' : '') + (c && c.open === false ? ' closed' : '')
+      }, c ? /*#__PURE__*/React.createElement(React.Fragment, null, c.remain, c.total != null && /*#__PURE__*/React.createElement("small", null, "/", c.total)) : '-');
+    }));
+  })))) : /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "재고 데이터 없음 — 업장 연결 후 다음 수집부터 표시")), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
 function OtaMail({
   sb,
   me,
@@ -11241,6 +11546,7 @@ const ICON = {
   tpost: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5',
   twiki: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6M9 11h6',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  pull: 'M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0 0 12 3M19 9a7 7 0 0 0-12-3',
   home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6'
 };
 const Ico = ({
@@ -11257,8 +11563,8 @@ const Ico = ({
 }, /*#__PURE__*/React.createElement("path", {
   d: d
 }));
-const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['mail', 'OTA 메일'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
-const pagesFor = role => ALL_PAGES.filter(([k]) => (k !== 'month' || role !== 'field') && (k !== 'mail' || role === 'master' || role === 'remote'));
+const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['mail', 'OTA 메일'], ['pull', '채널 수집'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
+const pagesFor = role => ALL_PAGES.filter(([k]) => (k !== 'month' || role !== 'field') && (!['mail', 'pull'].includes(k) || role === 'master' || role === 'remote'));
 const FIELD_PAGES = [['ftoday', '오늘'], ['froom', '객실 상세'], ['ffac', '시설 관리'], ['finsp', '인스펙션'], ['fmaid', '메이드'], ['fled', '대장']];
 const WORK_PAGES = [['wclock', '출퇴근'], ['wsched', '근무표'], ['watt', '근태 현황'], ['wappr', '전자결재']];
 const TOOL_PAGES = [['tboard', '업무 보드'], ['tlog', '업무일지'], ['tpost', '공지·게시판'], ['twiki', '위키']];
@@ -11638,6 +11944,10 @@ function App() {
     sb: sb,
     me: me,
     branches: branches
+  }), tab === 'pull' && (me.role === 'master' || me.role === 'remote') && /*#__PURE__*/React.createElement(OtaPull, {
+    sb: sb,
+    me: me,
+    branches: branches
   }), tab === 'tet' && branch && /*#__PURE__*/React.createElement(Tetris, {
     key: 't' + bid,
     sb: sb,
@@ -11749,6 +12059,7 @@ function App() {
   }), /*#__PURE__*/React.createElement("span", null, {
     resv: '예약',
     mail: '메일',
+    pull: '수집',
     tet: '테트리스',
     board: '객실',
     froom: '객실',
