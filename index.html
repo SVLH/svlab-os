@@ -813,6 +813,7 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .pwsheet .egrid{grid-template-columns:1fr 1.6fr}.pwsheet .egrid input{width:100%;min-width:0}
 .rpw{margin-left:8px}
 .lhead .seg button{white-space:nowrap}
+.omap .row>select.rsel{flex:0 0 220px;width:220px}.omap td select.rsel{max-width:320px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -11748,7 +11749,7 @@ function MailSettings({
     className: "card csec"
   }, /*#__PURE__*/React.createElement("b", null, "4. 객실명 연결 ", /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, "확인 필요 메일에서 판매상품을 고르면 자동으로 쌓임")), D.maps.length ? /*#__PURE__*/React.createElement("div", {
+  }, "확인 필요 메일에서 판매상품을 고르면 자동으로 쌓임 · 추가·변경·삭제는 마스터 → 연동 매핑")), D.maps.length ? /*#__PURE__*/React.createElement("div", {
     className: "tw"
   }, /*#__PURE__*/React.createElement("table", {
     className: "lt"
@@ -11760,6 +11761,207 @@ function MailSettings({
   }, "✕"))))))) : /*#__PURE__*/React.createElement("div", {
     className: "muted small"
   }, "아직 연결 없음")));
+}
+
+/* ═════════ 연동 매핑 (마스터) — OTA 객실명 → 판매상품 ═════════ */
+function OtaMap({
+  sb,
+  me,
+  branches,
+  branch
+}) {
+  const [bid, setBid] = useState(branch ? branch.id : (branches[0] || {}).id);
+  const [D, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [pick, setPick] = useState({});
+  const [add, setAdd] = useState({
+    ch: '',
+    name: '',
+    prod: ''
+  });
+  const [busy, setBusy] = useState('');
+  const [toast, setToast] = useToast();
+  const load = useCallback(async () => {
+    const [c, p, m, om, op] = await Promise.all([sb.from('channel').select('id,name').order('name'), sb.from('sale_product').select('id,branch_id,code,name,active').eq('branch_id', bid).order('code'), sb.from('ota_product_map').select('*').eq('branch_id', bid), sb.from('ota_mail').select('id,channel_id,parsed,reason').eq('branch_id', bid).eq('status', 'review'), sb.from('ota_pull').select('id,channel_id,data,reason').eq('branch_id', bid).eq('status', 'review')]);
+    if (m.error) {
+      setErr(m.error.message);
+      return;
+    }
+    setD({
+      channels: c.data || [],
+      products: (p.data || []).filter(x => x.active !== false),
+      maps: m.data || [],
+      mails: om.data || [],
+      pulls: op.data || []
+    });
+  }, [sb, bid]);
+  useEffect(() => {
+    setD(null);
+    load();
+  }, [load]);
+  if (!D) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const chName = id => (D.channels.find(c => c.id === id) || {}).name || '-';
+  const pend = {};
+  const need = r => (r || '').startsWith('객실 타입 지정 필요');
+  D.mails.filter(x => need(x.reason)).forEach(x => {
+    const n = ((x.parsed || {}).room || '').trim();
+    if (!n) return;
+    const k = x.channel_id + '|' + n;
+    (pend[k] = pend[k] || {
+      ch: x.channel_id,
+      name: n,
+      n: 0
+    }).n++;
+  });
+  D.pulls.filter(x => need(x.reason)).forEach(x => {
+    const d = x.data || {};
+    const n = ((d.kind === 'dayuse' ? '[대실] ' : '') + (d.room || '')).trim();
+    if (!n) return;
+    const k = x.channel_id + '|' + n;
+    (pend[k] = pend[k] || {
+      ch: x.channel_id,
+      name: n,
+      n: 0
+    }).n++;
+  });
+  const pending = Object.values(pend).filter(x => !D.maps.some(m => m.channel_id === x.ch && m.ota_name === x.name)).sort((a, b) => chName(a.ch).localeCompare(chName(b.ch), 'ko') || b.n - a.n);
+  const set = async (ch, name, prod, msg) => {
+    setBusy(ch + '|' + name);
+    const r = await sb.rpc('ota_map_set', {
+      p_branch: bid,
+      p_channel: ch,
+      p_name: name,
+      p_product: prod || null
+    });
+    setBusy('');
+    if (r.error) return setToast(r.error.message);
+    setToast(prod ? `${msg || '연결'} · 대기 ${r.data || 0}건 예약 등록` : '연결 삭제');
+    load();
+  };
+  const maps = D.maps.slice().sort((a, b) => chName(a.channel_id).localeCompare(chName(b.channel_id), 'ko') || a.ota_name.localeCompare(b.ota_name));
+  const PSel = ({
+    value,
+    onChange
+  }) => /*#__PURE__*/React.createElement("select", {
+    className: "rsel",
+    value: value || '',
+    onChange: e => onChange(e.target.value)
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "판매상품 선택"), D.products.map(p => /*#__PURE__*/React.createElement("option", {
+    key: p.id,
+    value: p.id
+  }, p.name)));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "omap"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "row"
+  }, /*#__PURE__*/React.createElement("b", {
+    className: "grow"
+  }, "연동 매핑 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "OTA 객실명 → 우리 판매상품. 메일 수집·채널 수집이 같은 연결을 씀")), /*#__PURE__*/React.createElement("select", {
+    className: "rsel",
+    value: bid,
+    onChange: e => setBid(e.target.value)
+  }, branches.map(b => /*#__PURE__*/React.createElement("option", {
+    key: b.id,
+    value: b.id
+  }, b.name)))), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "연결을 바꾸면 '확인 필요'로 기다리는 예약부터 바로 다시 처리됨 · 이미 등록된 예약의 객실 타입은 그대로 (필요하면 예약에서 직접 수정)")), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("b", null, "연결 대기 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, pending.length ? `처음 보는 객실명 ${pending.length}개 — 판매상품을 고르면 대기 예약이 바로 등록됨` : '대기 없음')), pending.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "채널"), /*#__PURE__*/React.createElement("th", null, "OTA 객실명"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "대기"), /*#__PURE__*/React.createElement("th", null, "판매상품"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, pending.map(x => {
+    const k = x.ch + '|' + x.name;
+    return /*#__PURE__*/React.createElement("tr", {
+      key: k
+    }, /*#__PURE__*/React.createElement("td", null, chName(x.ch)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, x.name)), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, x.n, "건"), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(PSel, {
+      value: pick[k],
+      onChange: v => setPick({
+        ...pick,
+        [k]: v
+      })
+    })), /*#__PURE__*/React.createElement("td", {
+      className: "r"
+    }, /*#__PURE__*/React.createElement("button", {
+      className: "sm",
+      disabled: !pick[k] || busy === k,
+      onClick: () => set(x.ch, x.name, pick[k])
+    }, busy === k ? '처리 중…' : '연결')));
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("b", null, "연결 목록 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, maps.length, "개 · 바꾸면 즉시 저장")), maps.length ? /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "채널"), /*#__PURE__*/React.createElement("th", null, "OTA 객실명"), /*#__PURE__*/React.createElement("th", null, "판매상품"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, maps.map(m => /*#__PURE__*/React.createElement("tr", {
+    key: m.id
+  }, /*#__PURE__*/React.createElement("td", null, chName(m.channel_id)), /*#__PURE__*/React.createElement("td", null, m.ota_name), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement(PSel, {
+    value: m.sale_product_id,
+    onChange: v => v && set(m.channel_id, m.ota_name, v, '변경')
+  })), /*#__PURE__*/React.createElement("td", {
+    className: "r"
+  }, /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => set(m.channel_id, m.ota_name, null)
+  }, "삭제"))))))) : /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "아직 연결 없음"), /*#__PURE__*/React.createElement("div", {
+    className: "addrow"
+  }, /*#__PURE__*/React.createElement("select", {
+    value: add.ch,
+    onChange: e => setAdd({
+      ...add,
+      ch: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "채널"), D.channels.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c.id,
+    value: c.id
+  }, c.name))), /*#__PURE__*/React.createElement("input", {
+    className: "grow",
+    value: add.name,
+    placeholder: "OTA 객실명 그대로 (예: Deluxe King Bed - Non-Smoking)",
+    onChange: e => setAdd({
+      ...add,
+      name: e.target.value
+    })
+  }), /*#__PURE__*/React.createElement(PSel, {
+    value: add.prod,
+    onChange: v => setAdd({
+      ...add,
+      prod: v
+    })
+  }), /*#__PURE__*/React.createElement("button", {
+    disabled: !add.ch || !add.name.trim() || !add.prod,
+    onClick: async () => {
+      await set(add.ch, add.name.trim(), add.prod, '추가');
+      setAdd({
+        ch: add.ch,
+        name: '',
+        prod: ''
+      });
+    }
+  }, "추가"))), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
 }
 
 /* ═════════ SVLH OS 홈 (파티션 런처) · 사용자 권한 ═════════ */
@@ -11800,7 +12002,7 @@ const PART_INFO = {
     color: '#E8742B'
   }
 };
-const MASTER_LINKS = [['all', '전 업장 현황'], ['rates', '수수료율'], ['tpl', '체크리스트'], ['wset', '근무 설정'], ['users', '사용자 권한']];
+const MASTER_LINKS = [['all', '전 업장 현황'], ['rates', '수수료율'], ['omap', '연동 매핑'], ['tpl', '체크리스트'], ['wset', '근무 설정'], ['users', '사용자 권한']];
 function usePartSummary(sb, me, branch, allowed) {
   const [s, setS] = useState({});
   useEffect(() => {
@@ -12172,6 +12374,7 @@ const ICON = {
   watt: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 11l2 2 4-4',
   wset: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11l2 2 4-4',
+  omap: 'M4 6h6M4 12h6M4 18h6M14 6h6M14 12h6M14 18h6M10 6l4 6M10 12l4 0M10 18l4-12',
   wappr: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 15l2 2 4-4',
   tboard: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v6h-4z',
   tlog: 'M6 3h9l4 4v14H6zM9 9h6M9 13h6M9 17h4',
@@ -12629,7 +12832,7 @@ function App() {
     onClick: out
   }, "로그아웃")));
   const branch = branches.find(b => b.id === bid);
-  const MASTER_TABS = ['all', 'rates', 'tpl', 'wset', 'users'];
+  const MASTER_TABS = ['all', 'rates', 'omap', 'tpl', 'wset', 'users'];
   const allowed = partsOf(me);
   const setHash = h => {
     try {
@@ -12675,6 +12878,7 @@ function App() {
   const MT = {
     rates: '채널 수수료율',
     all: '전 업장 현황',
+    omap: '연동 매핑',
     tpl: '체크리스트 관리',
     wset: '근무 설정',
     users: '사용자 권한'
@@ -12735,6 +12939,11 @@ function App() {
   }, /*#__PURE__*/React.createElement(Ico, {
     d: ICON.rates
   }), "수수료율"), /*#__PURE__*/React.createElement("button", {
+    className: tab === 'omap' ? 'on' : '',
+    onClick: () => setTab('omap')
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.omap
+  }), "연동 매핑"), /*#__PURE__*/React.createElement("button", {
     className: tab === 'tpl' ? 'on' : '',
     onClick: () => setTab('tpl')
   }, /*#__PURE__*/React.createElement(Ico, {
@@ -12855,6 +13064,11 @@ function App() {
     sb: sb,
     me: me,
     branches: branches
+  }), tab === 'omap' && isMaster && /*#__PURE__*/React.createElement(OtaMap, {
+    sb: sb,
+    me: me,
+    branches: branches,
+    branch: branch
   }), tab === 'wclock' && branch && /*#__PURE__*/React.createElement(WorkClock, {
     key: 'wc' + bid,
     sb: sb,
