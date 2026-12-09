@@ -798,6 +798,14 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .extpair{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
 .ep1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ep1 b{font-size:13px}.ep1 input{width:180px;padding:6px 9px;font-size:13px}.ep1 .ok{color:var(--green);font-weight:700}
 .eplist{display:flex;flex-direction:column;gap:4px}.eplist>div{display:flex;gap:10px;align-items:center}.eplist>div.rv{opacity:.55}.eplist b{font-size:13px;min-width:90px}
+/* ───── 판매 잔여 ───── */
+.cbanner{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap;width:100%;margin:0 0 14px;padding:11px 16px;border-radius:12px;background:#FDECEC;border:1px solid #F4C5C5;color:var(--red)}
+.cbanner b{font-size:14px;font-weight:800}.cbanner span{font-size:13px;color:#8A2A2A;flex:1;min-width:0}.cbanner em{font-style:normal;font-size:12.5px;font-weight:700}
+.avt td,.avt th{padding:7px 8px;white-space:nowrap}.avt td:first-child{min-width:120px}
+.avc{font-weight:700;position:relative}.avc.lo{background:#FFF6E0;color:#B7791F}.avc.z{background:#FDECEC;color:var(--red)}.avc.btn{cursor:pointer}.avc.btn:hover{outline:2px solid var(--red);outline-offset:-2px}
+.avc.cl{background:#F1F3F6;color:#8A97AB}.avc i{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--green)}
+.obbulk{gap:8px;align-items:center;flex-wrap:wrap}.obbulk input{width:60px;padding:5px 8px}.obin{width:64px;text-align:center;padding:5px}
+.obp{display:flex;flex-direction:column;gap:6px;padding:6px 0;border-bottom:1px solid var(--line2)}.obp b{font-size:13px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -10402,6 +10410,488 @@ function setup() {   // 처음 한 번 실행: 1분 트리거 등록 + 즉시 1�
 }
 `;
 
+/* ───── 판매 잔여 · 오버부킹 풀 (숙박) ───── */
+const AV_DAYS = 14;
+const nightKeys = (ci, co) => {
+  const out = [];
+  const d = new Date(ci);
+  d.setHours(0, 0, 0, 0);
+  const end = new Date(co);
+  end.setHours(0, 0, 0, 0);
+  for (let i = 0; d < end && i < 60; i++) {
+    out.push(ymd(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return out;
+};
+const eligibleOf = (p, types, ptypes) => {
+  const own = ptypes.filter(x => x.sale_product_id === p.id).map(x => x.room_type_id);
+  if (own.length) return own;
+  const base = types.find(t => t.id === p.base_room_type_id);
+  if (!base) return [];
+  return types.filter(t => t.id === base.id || t.tier > base.tier && t.auto_upgrade).map(t => t.id);
+};
+// 작은 그래프 최대유량 (상품 → 타입 → 객실 수)
+const flowRemain = (prods, types, elig, demand, cap) => {
+  const P = prods.length,
+    T = types.length,
+    N = P + T + 2,
+    S = 0,
+    K = N - 1,
+    BIG = 1e6;
+  const g = Array.from({
+    length: N
+  }, () => new Array(N).fill(0));
+  prods.forEach((p, i) => {
+    g[S][1 + i] = demand[p.id] || 0;
+    (elig[p.id] || []).forEach(tid => {
+      const j = types.findIndex(t => t.id === tid);
+      if (j >= 0) g[1 + i][1 + P + j] = BIG;
+    });
+  });
+  types.forEach((t, j) => {
+    g[1 + P + j][K] = Math.max(0, cap[t.id] || 0);
+  });
+  const aug = (gr, s) => {
+    let f = 0;
+    for (;;) {
+      const prev = new Array(N).fill(-1);
+      prev[s] = s;
+      const q = [s];
+      while (q.length && prev[K] < 0) {
+        const u = q.shift();
+        for (let v = 0; v < N; v++) if (prev[v] < 0 && gr[u][v] > 0) {
+          prev[v] = u;
+          q.push(v);
+        }
+      }
+      if (prev[K] < 0) return f;
+      let b = BIG;
+      for (let v = K; v !== s; v = prev[v]) b = Math.min(b, gr[prev[v]][v]);
+      for (let v = K; v !== s; v = prev[v]) {
+        gr[prev[v]][v] -= b;
+        gr[v][prev[v]] += b;
+      }
+      f += b;
+    }
+  };
+  const base = aug(g, S);
+  const total = prods.reduce((a, p) => a + (demand[p.id] || 0), 0);
+  const rem = {};
+  prods.forEach((p, i) => {
+    const unmet = g[S][1 + i];
+    const gr = g.map(r => r.slice());
+    rem[p.id] = aug(gr, 1 + i) - unmet;
+  });
+  return {
+    rem,
+    short: total - base
+  };
+};
+const availCalc = d => {
+  const prods = d.products.filter(p => p.active !== false);
+  const types = d.types;
+  const elig = Object.fromEntries(prods.map(p => [p.id, eligibleOf(p, types, d.ptypes)]));
+  const roomType = Object.fromEntries(d.rooms.map(r => [r.id, r.room_type_id]));
+  const nights = {};
+  d.resv.forEach(r => nightKeys(r.check_in, r.check_out).forEach(k => {
+    (nights[k] = nights[k] || []).push(r);
+  }));
+  const out = {};
+  d.days.forEach(day => {
+    const cap = {};
+    types.forEach(t => {
+      cap[t.id] = d.rooms.filter(r => r.room_type_id === t.id && !r.blocked).length + (t.overbook || 0);
+    });
+    const demand = {},
+      sold = {};
+    (nights[day] || []).forEach(r => {
+      if (r.sale_product_id) sold[r.sale_product_id] = (sold[r.sale_product_id] || 0) + 1;
+      if (r.room_id && roomType[r.room_id]) cap[roomType[r.room_id]] -= 1;else if (r.sale_product_id) demand[r.sale_product_id] = (demand[r.sale_product_id] || 0) + 1;
+    });
+    const {
+      rem,
+      short
+    } = flowRemain(prods, types, elig, demand, cap);
+    out[day] = {
+      short
+    };
+    prods.forEach(p => {
+      const lim = (d.limits.find(l => l.sale_product_id === p.id && l.stay_date === day) || {}).limit_count;
+      const limit = lim != null ? lim : p.default_limit;
+      let r = rem[p.id];
+      if (limit != null) r = Math.min(r, limit - (sold[p.id] || 0));
+      out[day][p.id] = {
+        rem: r,
+        sold: sold[p.id] || 0,
+        limit
+      };
+    });
+  });
+  return {
+    calc: out,
+    prods,
+    elig
+  };
+};
+const availLoad = async (sb, branch, n) => {
+  const t0 = new Date();
+  t0.setHours(0, 0, 0, 0);
+  const days = Array.from({
+    length: n
+  }, (_, i) => {
+    const x = new Date(t0);
+    x.setDate(x.getDate() + i);
+    return ymd(x);
+  });
+  const end = new Date(t0);
+  end.setDate(end.getDate() + n + 1);
+  const [ty, rm, pr, pt, li, rv, cl] = await Promise.all([sb.from('room_type').select('id,code,name,tier,auto_upgrade,overbook').eq('branch_id', branch.id).order('tier'), sb.from('room').select('id,room_type_id,blocked,bed_count').eq('branch_id', branch.id), sb.from('sale_product').select('id,code,name,base_room_type_id,default_limit,active').eq('branch_id', branch.id).order('code'), sb.from('sale_product_type').select('sale_product_id,room_type_id'), sb.from('sale_limit').select('sale_product_id,stay_date,limit_count').gte('stay_date', days[0]).lte('stay_date', days[n - 1]), sb.from('reservation').select('id,check_in,check_out,room_id,sale_product_id').eq('branch_id', branch.id).eq('kind', 'stay').eq('status', 'active').lt('check_in', end.toISOString()).gt('check_out', t0.toISOString()), sb.from('sale_close').select('sale_product_id,stay_date,closed_name,closed_at').eq('branch_id', branch.id).gte('stay_date', days[0])]);
+  const bad = [ty, rm, pr, pt, li, rv, cl].find(x => x.error);
+  if (bad) throw new Error(bad.error.message);
+  const pids = new Set(pr.data.map(p => p.id));
+  return {
+    days,
+    types: ty.data,
+    rooms: rm.data,
+    products: pr.data,
+    ptypes: pt.data.filter(x => pids.has(x.sale_product_id)),
+    limits: li.data.filter(x => pids.has(x.sale_product_id)),
+    resv: rv.data,
+    closes: cl.data
+  };
+};
+function CloseBanner({
+  sb,
+  branch,
+  onOpen
+}) {
+  const [hits, setHits] = useState([]);
+  const run = useCallback(async () => {
+    try {
+      const d = await availLoad(sb, branch, 7);
+      const {
+        calc,
+        prods
+      } = availCalc(d);
+      const h = [];
+      d.days.forEach(day => prods.forEach(p => {
+        const c = calc[day][p.id];
+        if (c.rem <= 0 && !d.closes.some(x => x.sale_product_id === p.id && x.stay_date === day)) h.push({
+          p,
+          day,
+          rem: c.rem
+        });
+      }));
+      setHits(h);
+    } catch (e) {
+      setHits([]);
+    }
+  }, [sb, branch]);
+  useEffect(() => {
+    run();
+    const t = setInterval(run, 60000);
+    return () => clearInterval(t);
+  }, [run]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('cb-' + branch.id).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'reservation',
+      filter: 'branch_id=eq.' + branch.id
+    }, run).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'sale_close'
+    }, run).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, branch.id, run]);
+  if (!hits.length) return null;
+  return /*#__PURE__*/React.createElement("button", {
+    className: "cbanner",
+    onClick: onOpen
+  }, /*#__PURE__*/React.createElement("b", null, "마감 필요 ", hits.length, "건"), /*#__PURE__*/React.createElement("span", null, hits.slice(0, 4).map(h => `${h.p.name} ${md(h.day)}${h.rem < 0 ? ` (초과 ${-h.rem})` : ''}`).join(' · '), hits.length > 4 ? ` 외 ${hits.length - 4}건` : ''), /*#__PURE__*/React.createElement("em", null, "사이트 마감 후 \"마감함\" 처리 →"));
+}
+function Avail({
+  sb,
+  me,
+  branch
+}) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [cfg, setCfg] = useState(false);
+  const [ob, setOb] = useState({});
+  const [sel, setSel] = useState({});
+  const [bulk, setBulk] = useState({
+    two: '',
+    one: ''
+  });
+  const [toast, setToast] = useToast();
+  const load = useCallback(async () => {
+    try {
+      const x = await availLoad(sb, branch, AV_DAYS);
+      setD(x);
+      setErr('');
+    } catch (e) {
+      setErr(e.message);
+    }
+  }, [sb, branch]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('av-' + branch.id).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'reservation',
+      filter: 'branch_id=eq.' + branch.id
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, branch.id, load]);
+  const res = useMemo(() => d ? availCalc(d) : null, [d]);
+  if (!d || !res) return /*#__PURE__*/React.createElement("div", {
+    className: "muted pad"
+  }, err || '불러오는 중…');
+  const {
+    calc,
+    prods,
+    elig
+  } = res;
+  const isMaster = me.role === 'master';
+  const canClose = me.role === 'master' || me.role === 'remote';
+  const closed = (p, day) => d.closes.find(x => x.sale_product_id === p.id && x.stay_date === day);
+  const toggleClose = async (p, day) => {
+    if (!canClose) return;
+    const c = closed(p, day);
+    const r = c ? await sb.from('sale_close').delete().eq('sale_product_id', p.id).eq('stay_date', day) : await sb.from('sale_close').insert({
+      sale_product_id: p.id,
+      stay_date: day,
+      branch_id: branch.id
+    });
+    if (r.error) return setToast(r.error.message);
+    setToast(c ? `${p.name} ${md(day)} 마감 표시 해제` : `${p.name} ${md(day)} 마감함으로 기록`);
+    load();
+  };
+  const beds = t => {
+    const b = d.rooms.filter(r => r.room_type_id === t.id && r.bed_count).map(r => r.bed_count);
+    if (!b.length) return null;
+    b.sort();
+    return b[Math.floor(b.length / 2)];
+  };
+  const nRooms = t => d.rooms.filter(r => r.room_type_id === t.id && !r.blocked).length;
+  const openCfg = () => {
+    setOb(Object.fromEntries(d.types.map(t => [t.id, t.overbook || 0])));
+    setSel(Object.fromEntries(prods.map(p => [p.id, elig[p.id].slice()])));
+    setCfg(true);
+  };
+  const applyBulk = () => {
+    const n = {
+      ...ob
+    };
+    d.types.forEach(t => {
+      const b = beds(t);
+      if (b == null) return;
+      if (b >= 2 && bulk.two !== '') n[t.id] = +bulk.two;
+      if (b <= 1 && bulk.one !== '') n[t.id] = +bulk.one;
+    });
+    setOb(n);
+  };
+  const saveCfg = async () => {
+    const r1 = await sb.rpc('room_type_overbook_set', {
+      p_items: d.types.map(t => ({
+        id: t.id,
+        overbook: +ob[t.id] || 0
+      }))
+    });
+    if (r1.error) return setToast(r1.error.message);
+    for (const p of prods) {
+      const want = sel[p.id] || [];
+      const def = eligibleOf(p, d.types, []);
+      const same = want.length === def.length && want.every(x => def.includes(x));
+      const del = await sb.from('sale_product_type').delete().eq('sale_product_id', p.id);
+      if (del.error) return setToast(del.error.message);
+      if (!same && want.length) {
+        const ins = await sb.from('sale_product_type').insert(want.map(t => ({
+          sale_product_id: p.id,
+          room_type_id: t
+        })));
+        if (ins.error) return setToast(ins.error.message);
+      }
+    }
+    setCfg(false);
+    setToast('오버부킹 설정 저장');
+    load();
+  };
+  const tname = id => (d.types.find(t => t.id === id) || {}).name;
+  const zero = d.days.reduce((a, day) => a + prods.filter(p => calc[day][p.id].rem <= 0).length, 0);
+  const todo = d.days.slice(0, 7).reduce((a, day) => a + prods.filter(p => calc[day][p.id].rem <= 0 && !closed(p, day)).length, 0);
+  const shortDays = d.days.filter(day => calc[day].short > 0);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "avail"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "kpis k4"
+  }, /*#__PURE__*/React.createElement(K, {
+    l: "마감 필요 (7일)",
+    v: todo,
+    e: todo ? '사이트 마감 후 칸을 눌러 "마감함"' : '없음',
+    cls: todo ? 'warn' : ''
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "잔여 0 이하 (14일)",
+    v: zero,
+    e: "상품·날짜 칸 수"
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "배정 불가 날짜",
+    v: shortDays.length,
+    e: shortDays.length ? shortDays.slice(0, 3).map(md).join(' · ') : '객실 부족 없음',
+    cls: shortDays.length ? 'warn' : ''
+  }), /*#__PURE__*/React.createElement(K, {
+    l: "오버부킹 허용",
+    v: '+' + d.types.reduce((a, t) => a + (t.overbook || 0), 0),
+    e: "타입별 합계 (숙박)"
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "card csec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "lhead"
+  }, /*#__PURE__*/React.createElement("b", null, "상품별 남은 수 (숙박)"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small grow"
+  }, "객실 수 + 타입별 허용치에서, 같은 타입을 쓰는 상품끼리 나눠 계산 · 배정된 예약은 그 객실 타입에서 차감"), isMaster && /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: openCfg
+  }, "오버부킹 설정")), /*#__PURE__*/React.createElement("div", {
+    className: "tscroll"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl avt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "상품"), /*#__PURE__*/React.createElement("th", {
+    className: "muted small"
+  }, "배정 타입"), d.days.map(day => /*#__PURE__*/React.createElement("th", {
+    key: day,
+    className: "c"
+  }, md(day))))), /*#__PURE__*/React.createElement("tbody", null, prods.map(p => /*#__PURE__*/React.createElement("tr", {
+    key: p.id
+  }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, p.name)), /*#__PURE__*/React.createElement("td", {
+    className: "small muted"
+  }, elig[p.id].map(tname).join('·')), d.days.map(day => {
+    const c = calc[day][p.id];
+    const cl = closed(p, day);
+    return /*#__PURE__*/React.createElement("td", {
+      key: day,
+      className: 'c avc' + (c.rem <= 0 ? ' z' : c.rem <= 2 ? ' lo' : '') + (cl ? ' cl' : '') + (canClose && c.rem <= 0 ? ' btn' : ''),
+      title: `판매 ${c.sold}${c.limit != null ? ` · 한도 ${c.limit}` : ''}${cl ? ` · 마감함 ${cl.closed_name || ''}` : ''}`,
+      onClick: () => c.rem <= 0 && toggleClose(p, day)
+    }, c.rem < 0 ? `초과${-c.rem}` : c.rem, cl && /*#__PURE__*/React.createElement("i", null, "마감"));
+  })))))), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "빨강 = 남은 수 0 이하 (사이트 마감 필요) · 노랑 = 2개 이하 · 빨간 칸을 누르면 \"마감함\" 기록")), cfg && /*#__PURE__*/React.createElement("div", {
+    className: "amod",
+    onClick: () => setCfg(false)
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "asheet",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ahead"
+  }, /*#__PURE__*/React.createElement("h2", null, "오버부킹 설정"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon x",
+    onClick: () => setCfg(false)
+  }, "✕")), /*#__PURE__*/React.createElement("div", {
+    className: "rdsec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rdh"
+  }, /*#__PURE__*/React.createElement("b", null, "객실타입별 허용치"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "실객실보다 더 팔 수 있는 수")), /*#__PURE__*/React.createElement("div", {
+    className: "row obbulk"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "small"
+  }, "침대 2개 이상 타입"), /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    value: bulk.two,
+    onChange: e => setBulk({
+      ...bulk,
+      two: e.target.value.replace(/\D/g, '')
+    }),
+    placeholder: "+N"
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "small"
+  }, "1개 타입"), /*#__PURE__*/React.createElement("input", {
+    inputMode: "numeric",
+    value: bulk.one,
+    onChange: e => setBulk({
+      ...bulk,
+      one: e.target.value.replace(/\D/g, '')
+    }),
+    placeholder: "+N"
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: applyBulk
+  }, "침대 수로 일괄 적용")), /*#__PURE__*/React.createElement("table", {
+    className: "tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "타입"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "객실"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "침대"), /*#__PURE__*/React.createElement("th", {
+    className: "c"
+  }, "허용 +"))), /*#__PURE__*/React.createElement("tbody", null, d.types.map(t => /*#__PURE__*/React.createElement("tr", {
+    key: t.id
+  }, /*#__PURE__*/React.createElement("td", null, t.name), /*#__PURE__*/React.createElement("td", {
+    className: "c"
+  }, nRooms(t)), /*#__PURE__*/React.createElement("td", {
+    className: "c"
+  }, beds(t) == null ? /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "미입력") : beds(t)), /*#__PURE__*/React.createElement("td", {
+    className: "c"
+  }, /*#__PURE__*/React.createElement("input", {
+    className: "obin",
+    inputMode: "numeric",
+    value: ob[t.id],
+    onChange: e => setOb({
+      ...ob,
+      [t.id]: e.target.value.replace(/\D/g, '')
+    })
+  })))))), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "침대 수는 현장 → 객실 상세에 입력한 값의 중간값. 미입력 타입은 일괄 적용에서 빠짐")), /*#__PURE__*/React.createElement("div", {
+    className: "rdsec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rdh"
+  }, /*#__PURE__*/React.createElement("b", null, "상품별 배정 가능 타입"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "체크한 타입의 남은 객실을 같이 씀")), prods.map(p => /*#__PURE__*/React.createElement("div", {
+    key: p.id,
+    className: "obp"
+  }, /*#__PURE__*/React.createElement("b", null, p.name), /*#__PURE__*/React.createElement("div", {
+    className: "rdopts"
+  }, d.types.map(t => {
+    const on = (sel[p.id] || []).includes(t.id);
+    return /*#__PURE__*/React.createElement("button", {
+      key: t.id,
+      className: 'ochip pick' + (on ? ' on' : ''),
+      onClick: () => setSel({
+        ...sel,
+        [p.id]: on ? sel[p.id].filter(x => x !== t.id) : [...(sel[p.id] || []), t.id]
+      })
+    }, t.name);
+  }))))), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "기본값 = 기본 타입 + 자동 업글 가능한 상위 타입"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: () => setCfg(false)
+  }, "취소"), /*#__PURE__*/React.createElement("button", {
+    onClick: saveCfg
+  }, "저장")))), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
+
 /* ───── 채널 수집 (매장 PC 크롬 확장 → 파트너센터 예약·재고) ───── */
 const PULL_CH = ['야놀자', '여기어때', '꿀스테이'];
 const pAgo = t => {
@@ -11615,6 +12105,7 @@ const ICON = {
   tpost: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5',
   twiki: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6M9 11h6',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  avail: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   pull: 'M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0 0 12 3M19 9a7 7 0 0 0-12-3',
   home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6'
 };
@@ -11632,8 +12123,8 @@ const Ico = ({
 }, /*#__PURE__*/React.createElement("path", {
   d: d
 }));
-const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['mail', 'OTA 메일'], ['pull', '채널 수집'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
-const pagesFor = role => ALL_PAGES.filter(([k]) => (k !== 'month' || role !== 'field') && (!['mail', 'pull'].includes(k) || role === 'master' || role === 'remote'));
+const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['mail', 'OTA 메일'], ['pull', '채널 수집'], ['avail', '판매 잔여'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
+const pagesFor = role => ALL_PAGES.filter(([k]) => (k !== 'month' || role !== 'field') && (!['mail', 'pull', 'avail'].includes(k) || role === 'master' || role === 'remote'));
 const FIELD_PAGES = [['ftoday', '오늘'], ['froom', '객실 상세'], ['ffac', '시설 관리'], ['finsp', '인스펙션'], ['fmaid', '메이드'], ['fled', '대장']];
 const WORK_PAGES = [['wclock', '출퇴근'], ['wsched', '근무표'], ['watt', '근태 현황'], ['wappr', '전자결재']];
 const TOOL_PAGES = [['tboard', '업무 보드'], ['tlog', '업무일지'], ['tpost', '공지·게시판'], ['twiki', '위키']];
@@ -11991,7 +12482,12 @@ function App() {
     className: "topr"
   }, /*#__PURE__*/React.createElement("span", {
     className: "live"
-  }, /*#__PURE__*/React.createElement("i", null), "실시간"), /*#__PURE__*/React.createElement(Clock, null))), tab === 'rates' && isMaster && /*#__PURE__*/React.createElement(Rates, {
+  }, /*#__PURE__*/React.createElement("i", null), "실시간"), /*#__PURE__*/React.createElement(Clock, null))), part === 'ros' && branch && !MT[tab] && tab !== 'avail' && (me.role === 'master' || me.role === 'remote') && /*#__PURE__*/React.createElement(CloseBanner, {
+    key: 'cb' + bid,
+    sb: sb,
+    branch: branch,
+    onOpen: () => setTab('avail')
+  }), tab === 'rates' && isMaster && /*#__PURE__*/React.createElement(Rates, {
     sb: sb,
     branches: branches
   }), tab === 'all' && isMaster && /*#__PURE__*/React.createElement(Overview, {
@@ -12017,6 +12513,11 @@ function App() {
     sb: sb,
     me: me,
     branches: branches
+  }), tab === 'avail' && branch && (me.role === 'master' || me.role === 'remote') && /*#__PURE__*/React.createElement(Avail, {
+    key: 'av' + bid,
+    sb: sb,
+    me: me,
+    branch: branch
   }), tab === 'tet' && branch && /*#__PURE__*/React.createElement(Tetris, {
     key: 't' + bid,
     sb: sb,
@@ -12129,6 +12630,7 @@ function App() {
     resv: '예약',
     mail: '메일',
     pull: '수집',
+    avail: '잔여',
     tet: '테트리스',
     board: '객실',
     froom: '객실',
