@@ -809,6 +809,9 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .pwsheet{width:min(460px,100%)}.pwl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:600}
 .pwres{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:12px;padding:12px 14px}.pwres>div{display:flex;gap:12px;align-items:center}
 .pwres span{width:100px;font-size:12px;color:var(--sub);font-weight:600}.pwres code{font-size:18px;font-weight:800;letter-spacing:.06em;color:var(--blue)}
+
+.pwsheet .egrid{grid-template-columns:1fr 1.6fr}.pwsheet .egrid input{width:100%;min-width:0}
+.rpw{margin-left:8px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -11934,6 +11937,7 @@ function Users({
   const [links, setLinks] = useState([]);
   const [err, setErr] = useState('');
   const [add, setAdd] = useState(false);
+  const [rst, setRst] = useState(null);
   const [toast, setToast] = useToast();
   const load = useCallback(async () => {
     const [u, l] = await Promise.all([sb.from('app_user').select('id,name,role,active,parts,operator_id,pw_temp').order('name'), sb.from('user_branch').select('user_id,branch_id')]);
@@ -11995,6 +11999,12 @@ function Users({
     branches: branches,
     onClose: () => setAdd(false),
     onDone: load
+  }), rst && /*#__PURE__*/React.createElement(StaffNew, {
+    sb: sb,
+    branches: branches,
+    target: rst,
+    onClose: () => setRst(null),
+    onDone: load
   }), /*#__PURE__*/React.createElement("div", {
     className: "card csec"
   }, /*#__PURE__*/React.createElement("div", {
@@ -12005,7 +12015,7 @@ function Users({
     onClick: () => setAdd(true)
   }, "+ 직원 추가")), /*#__PURE__*/React.createElement("b", null, "사용자별 권한 ", /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, "파티션 = 홈에서 보이는 업무 · 업장 = 들어갈 수 있는 업장. 이름 변경은 Supabase에서 · 비밀번호를 잊으면 비활성 후 새로 만들기")), /*#__PURE__*/React.createElement("div", {
+  }, "파티션 = 홈에서 보이는 업무 · 업장 = 들어갈 수 있는 업장. 이름 변경은 Supabase에서 · 비밀번호를 잊으면 '비밀번호 재발급'")), /*#__PURE__*/React.createElement("div", {
     className: "muted small"
   }, "역할 변경·비활성은 즉시 적용 (본인 제외, 활성 마스터 최소 1명). 비활성 계정은 로그인해도 아무 데이터도 볼 수 없음. 역할 기본값 — 원격: 원격 프론트·업무지원·업무툴 / 현장: 현장 운영·업무지원·업무툴 / 사업주: 원격 프론트·현장 운영(열람) / 마스터: 전체")), /*#__PURE__*/React.createElement("div", {
     className: "card lcard"
@@ -12033,7 +12043,10 @@ function Users({
       className: "tag red"
     }, "비활성"), u.pw_temp && u.active && /*#__PURE__*/React.createElement("span", {
       className: "tag amber"
-    }, "첫 로그인 전")), /*#__PURE__*/React.createElement("td", {
+    }, "첫 로그인 전"), u.id !== me.id && u.active && /*#__PURE__*/React.createElement("a", {
+      className: "link small rpw",
+      onClick: () => setRst(u)
+    }, "비밀번호 재발급")), /*#__PURE__*/React.createElement("td", {
       className: "small"
     }, u.id === me.id ? ROLE[u.role] : /*#__PURE__*/React.createElement("select", {
       className: "rsel",
@@ -12328,7 +12341,8 @@ function StaffNew({
   sb,
   branches,
   onClose,
-  onDone
+  onDone,
+  target
 }) {
   const [f, setF] = useState({
     name: '',
@@ -12345,7 +12359,10 @@ function StaffNew({
     setBusy(true);
     setErr('');
     const r = await sb.functions.invoke('staff-invite', {
-      body: {
+      body: target ? {
+        action: 'reset',
+        user_id: target.id
+      } : {
         ...f,
         name: f.name.trim(),
         email: f.email.trim()
@@ -12372,17 +12389,30 @@ function StaffNew({
     }
   };
   return /*#__PURE__*/React.createElement("div", {
-    className: "amod",
-    onClick: res ? onClose : undefined
+    className: "amod"
   }, /*#__PURE__*/React.createElement("div", {
     className: "asheet pwsheet",
     onClick: e => e.stopPropagation()
   }, /*#__PURE__*/React.createElement("div", {
     className: "ahead"
-  }, /*#__PURE__*/React.createElement("h2", null, "직원 추가"), /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("h2", null, target ? '임시 비밀번호 재발급' : '직원 추가'), !res && /*#__PURE__*/React.createElement("button", {
     className: "ghost icon x",
     onClick: onClose
-  }, "✕")), !res ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, "✕")), !res && target ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "small"
+  }, /*#__PURE__*/React.createElement("b", null, target.name), " 계정의 비밀번호를 새 임시 비밀번호로 바꿈. 기존 비밀번호는 바로 못 씀 · 다음 로그인 때 본인이 다시 바꿈"), err && /*#__PURE__*/React.createElement("div", {
+    className: "err small"
+  }, err), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "grow"
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: onClose
+  }, "취소"), /*#__PURE__*/React.createElement("button", {
+    disabled: busy,
+    onClick: go
+  }, busy ? '발급 중…' : '재발급'))) : !res ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "egrid"
   }, /*#__PURE__*/React.createElement("label", {
     className: "pwl"
@@ -12443,7 +12473,7 @@ function StaffNew({
     className: "pwres"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "아이디"), /*#__PURE__*/React.createElement("b", null, res.email)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "임시 비밀번호"), /*#__PURE__*/React.createElement("code", null, res.temp_password))), /*#__PURE__*/React.createElement("div", {
     className: "muted small"
-  }, "이 창을 닫으면 임시 비밀번호는 다시 볼 수 없음. 직원에게 전달 후 닫기 — 잊으면 계정을 비활성으로 돌리고 새로 만들면 됨"), /*#__PURE__*/React.createElement("div", {
+  }, "이 창을 닫으면 임시 비밀번호는 다시 볼 수 없음. 직원에게 전달 후 닫기 — 놓치면 목록의 '비밀번호 재발급'으로 다시 발급"), /*#__PURE__*/React.createElement("div", {
     className: "aact"
   }, /*#__PURE__*/React.createElement("button", {
     className: "ghost",
@@ -12506,7 +12536,8 @@ function App() {
         if (b.data.length === 1) setBid(b.data[0].id); // 업장 하나뿐이면 바로 입장
       }
     })();
-  }, [session, sb]);
+  }, [session && session.user.id, sb]); // 토큰 갱신·탭 복귀 때 화면 초기화 방지
+
   const enter = id => {
     setBid(id);
     setB(id);
