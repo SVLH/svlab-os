@@ -795,6 +795,9 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .extcfg{display:flex;flex-direction:column;gap:6px;background:var(--bg);border-radius:10px;padding:10px 12px;margin-top:8px}
 .extcfg>div:not(.muted){display:flex;gap:10px;align-items:center}.extcfg span{width:110px;font-size:12px;color:var(--sub);font-weight:600}
 .extcfg code{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.extpair{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.ep1{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ep1 b{font-size:13px}.ep1 input{width:180px;padding:6px 9px;font-size:13px}.ep1 .ok{color:var(--green);font-weight:700}
+.eplist{display:flex;flex-direction:column;gap:4px}.eplist>div{display:flex;gap:10px;align-items:center}.eplist>div.rv{opacity:.55}.eplist b{font-size:13px;min-width:90px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -10411,34 +10414,99 @@ const errKo = e => ({
   warming_up: '탭 준비 중',
   no_property: '숙소 없음'
 })[e] || e;
-function ExtCfg({
+function ExtPair({
+  sb,
   toast
 }) {
+  const [ext, setExt] = useState(null);
+  const [devs, setDevs] = useState([]);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
-  const c = loadCfg() || {};
-  const copy = async (v, l) => {
-    try {
-      await navigator.clipboard.writeText(v);
-      toast(l + ' 복사됨');
-    } catch (e) {
-      toast('복사 실패 — 직접 선택해서 복사');
+  const loadDevs = useCallback(async () => {
+    const r = await sb.from('pull_device').select('id,name,created_at,last_seen,revoked').order('created_at', {
+      ascending: false
+    });
+    if (!r.error) setDevs(r.data || []);
+  }, [sb]);
+  useEffect(() => {
+    const on = e => {
+      if (e.source !== window || !e.data) return;
+      if (e.data.type === 'svlh-ext') setExt(e.data);
+      if (e.data.type === 'svlh-paired') {
+        setBusy(false);
+        toast(`${e.data.device} · 수집기 연결 완료 — 첫 수집 시작`);
+        loadDevs();
+      }
+    };
+    window.addEventListener('message', on);
+    window.postMessage({
+      type: 'svlh-ext-ping'
+    }, location.origin);
+    loadDevs();
+    return () => window.removeEventListener('message', on);
+  }, [loadDevs, toast]);
+  const pair = async () => {
+    if (!name.trim()) return toast('PC 이름 입력 (예: 사무실, 하운드 카운터)');
+    setBusy(true);
+    const r = await sb.rpc('pull_device_new', {
+      p_name: name.trim()
+    });
+    if (r.error) {
+      setBusy(false);
+      return toast(r.error.message);
     }
+    window.postMessage({
+      type: 'svlh-pair',
+      key: r.data,
+      name: name.trim()
+    }, location.origin);
+    setTimeout(() => setBusy(false), 4000);
   };
-  if (!open) return /*#__PURE__*/React.createElement("a", {
-    className: "link small",
-    onClick: () => setOpen(true)
-  }, "확장 설정 값 보기");
+  const revoke = async (d, on) => {
+    const r = await sb.rpc('pull_device_revoke', {
+      p_id: d.id,
+      p_on: on
+    });
+    if (r.error) return toast(r.error.message);
+    toast(on ? `${d.name} 연결 끊음 — 그 PC는 더 이상 보낼 수 없음` : `${d.name} 다시 허용`);
+    loadDevs();
+  };
   return /*#__PURE__*/React.createElement("div", {
-    className: "extcfg"
-  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "Supabase URL"), /*#__PURE__*/React.createElement("code", null, c.url || '-'), /*#__PURE__*/React.createElement("button", {
-    className: "ghost sm",
-    onClick: () => copy(c.url, 'URL')
-  }, "복사")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "anon key"), /*#__PURE__*/React.createElement("code", null, c.key ? c.key.slice(0, 18) + '…' : '-'), /*#__PURE__*/React.createElement("button", {
-    className: "ghost sm",
-    onClick: () => copy(c.key, 'anon key')
-  }, "복사")), /*#__PURE__*/React.createElement("div", {
+    className: "extpair"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ep1"
+  }, /*#__PURE__*/React.createElement("b", null, "이 PC"), !ext ? /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, "공개용 키라 노출돼도 수신 키 없이는 데이터를 넣을 수 없음. 수신 키는 따로 입력"));
+  }, "수집 확장 없음 — 이 PC 크롬에 확장을 먼저 설치 (chrome://extensions → 개발자 모드 → 압축해제된 확장 로드)") : ext.paired ? /*#__PURE__*/React.createElement("span", {
+    className: "small ok"
+  }, "수집기 연결됨 · ", ext.device || '이름 없음', ext.last && ext.last.at ? ` · 마지막 실행 ${fmtDT(ext.last.at)}` : '') : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("input", {
+    value: name,
+    onChange: e => setName(e.target.value),
+    placeholder: "PC 이름 (예: 사무실)"
+  }), /*#__PURE__*/React.createElement("button", {
+    disabled: busy,
+    onClick: pair
+  }, busy ? '연결 중…' : '이 PC를 수집기로 연결')), ext && ext.paired && /*#__PURE__*/React.createElement("a", {
+    className: "link small",
+    onClick: () => setExt({
+      ...ext,
+      paired: false
+    })
+  }, "다시 연결")), devs.length > 0 && /*#__PURE__*/React.createElement("a", {
+    className: "link small",
+    onClick: () => setOpen(!open)
+  }, "연결된 PC ", devs.filter(d => !d.revoked).length, "대 ", open ? '접기' : '보기'), open && /*#__PURE__*/React.createElement("div", {
+    className: "eplist"
+  }, devs.map(d => /*#__PURE__*/React.createElement("div", {
+    key: d.id,
+    className: d.revoked ? 'rv' : ''
+  }, /*#__PURE__*/React.createElement("b", null, d.name), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, d.last_seen ? `마지막 수신 ${fmtDT(d.last_seen)}` : '수신 전', d.revoked ? ' · 끊김' : ''), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => revoke(d, !d.revoked)
+  }, d.revoked ? '다시 허용' : '연결 끊기')))));
 }
 function OtaPull({
   sb,
@@ -10568,11 +10636,12 @@ function OtaPull({
     className: "lhead"
   }, /*#__PURE__*/React.createElement("b", null, "수집기 상태"), /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, "매장 PC 크롬 확장 · 파트너센터 근무자 계정 · 읽기 전용")), D.maps.length === 0 && /*#__PURE__*/React.createElement("div", {
-    className: "muted small"
-  }, "아직 들어온 데이터 없음 — 매장 PC에 확장 설치 후 아래 값과 수신 키 입력 (수신 키는 OTA 메일 → 수집 설정에서 발급, 메일과 같은 키)"), me.role === 'master' && /*#__PURE__*/React.createElement(ExtCfg, {
+  }, "매장 PC 크롬 확장 · 파트너센터 근무자 계정 · 읽기 전용")), me.role === 'master' && /*#__PURE__*/React.createElement(ExtPair, {
+    sb: sb,
     toast: setToast
-  }), /*#__PURE__*/React.createElement("div", {
+  }), D.maps.length === 0 && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "아직 들어온 데이터 없음 — 파트너센터에 로그인된 PC에서 확장 설치 후 위 버튼으로 연결"), /*#__PURE__*/React.createElement("div", {
     className: "pbeats"
   }, D.maps.map(mp => {
     const b = beat(mp);
