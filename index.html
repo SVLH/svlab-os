@@ -806,6 +806,9 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .avc.cl{background:#F1F3F6;color:#8A97AB}.avc i{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--green)}
 .obbulk{gap:8px;align-items:center;flex-wrap:wrap}.obbulk input{width:60px;padding:5px 8px}.obin{width:64px;text-align:center;padding:5px}
 .obp{display:flex;flex-direction:column;gap:6px;padding:6px 0;border-bottom:1px solid var(--line2)}.obp b{font-size:13px}
+.pwsheet{width:min(460px,100%)}.pwl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub);font-weight:600}
+.pwres{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:12px;padding:12px 14px}.pwres>div{display:flex;gap:12px;align-items:center}
+.pwres span{width:100px;font-size:12px;color:var(--sub);font-weight:600}.pwres code{font-size:18px;font-weight:800;letter-spacing:.06em;color:var(--blue)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -11835,7 +11838,8 @@ function Home({
   allowed,
   onOpen,
   onMaster,
-  onOut
+  onOut,
+  onPw
 }) {
   const branch = branches.find(b => b.id === bid);
   const sum = usePartSummary(sb, me, branch, allowed);
@@ -11854,6 +11858,9 @@ function Home({
   }, /*#__PURE__*/React.createElement("span", {
     className: "av"
   }, (me.name || '?').slice(0, 1)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, me.name), /*#__PURE__*/React.createElement("em", null, ROLE[me.role])), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: onPw
+  }, "비밀번호"), /*#__PURE__*/React.createElement("button", {
     className: "ghost sm",
     onClick: onOut
   }, "로그아웃"))), /*#__PURE__*/React.createElement("section", {
@@ -11926,9 +11933,10 @@ function Users({
   const [users, setUsers] = useState(null);
   const [links, setLinks] = useState([]);
   const [err, setErr] = useState('');
+  const [add, setAdd] = useState(false);
   const [toast, setToast] = useToast();
   const load = useCallback(async () => {
-    const [u, l] = await Promise.all([sb.from('app_user').select('id,name,role,active,parts,operator_id').order('name'), sb.from('user_branch').select('user_id,branch_id')]);
+    const [u, l] = await Promise.all([sb.from('app_user').select('id,name,role,active,parts,operator_id,pw_temp').order('name'), sb.from('user_branch').select('user_id,branch_id')]);
     if (u.error) {
       setErr(u.error.message);
       return;
@@ -11982,11 +11990,22 @@ function Users({
   const linked = (u, b) => links.some(x => x.user_id === u.id && x.branch_id === b.id);
   return /*#__PURE__*/React.createElement("div", {
     className: "users"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, add && /*#__PURE__*/React.createElement(StaffNew, {
+    sb: sb,
+    branches: branches,
+    onClose: () => setAdd(false),
+    onDone: load
+  }), /*#__PURE__*/React.createElement("div", {
     className: "card csec"
-  }, /*#__PURE__*/React.createElement("b", null, "사용자별 권한 ", /*#__PURE__*/React.createElement("span", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "row"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "grow"
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: () => setAdd(true)
+  }, "+ 직원 추가")), /*#__PURE__*/React.createElement("b", null, "사용자별 권한 ", /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, "파티션 = 홈에서 보이는 업무 · 업장 = 들어갈 수 있는 업장. 계정 생성·이름 변경은 Supabase에서")), /*#__PURE__*/React.createElement("div", {
+  }, "파티션 = 홈에서 보이는 업무 · 업장 = 들어갈 수 있는 업장. 이름 변경은 Supabase에서 · 비밀번호를 잊으면 비활성 후 새로 만들기")), /*#__PURE__*/React.createElement("div", {
     className: "muted small"
   }, "역할 변경·비활성은 즉시 적용 (본인 제외, 활성 마스터 최소 1명). 비활성 계정은 로그인해도 아무 데이터도 볼 수 없음. 역할 기본값 — 원격: 원격 프론트·업무지원·업무툴 / 현장: 현장 운영·업무지원·업무툴 / 사업주: 원격 프론트·현장 운영(열람) / 마스터: 전체")), /*#__PURE__*/React.createElement("div", {
     className: "card lcard"
@@ -12012,7 +12031,9 @@ function Users({
       className: "tag"
     }, "나"), !u.active && /*#__PURE__*/React.createElement("span", {
       className: "tag red"
-    }, "비활성")), /*#__PURE__*/React.createElement("td", {
+    }, "비활성"), u.pw_temp && u.active && /*#__PURE__*/React.createElement("span", {
+      className: "tag amber"
+    }, "첫 로그인 전")), /*#__PURE__*/React.createElement("td", {
       className: "small"
     }, u.id === me.id ? ROLE[u.role] : /*#__PURE__*/React.createElement("select", {
       className: "rsel",
@@ -12105,6 +12126,7 @@ const ICON = {
   tpost: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5',
   twiki: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6M9 11h6',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  key: 'M15 7a4 4 0 1 1-3.5 6L5 19.5V22h3v-2h2v-2h2l1.5-1.5A4 4 0 0 1 15 7zM16 9h.01',
   avail: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   pull: 'M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0 0 12 3M19 9a7 7 0 0 0-12-3',
   home: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6'
@@ -12232,6 +12254,204 @@ function Clock() {
     weekday: 'short'
   }), " ", /*#__PURE__*/React.createElement("b", null, fmtT(n)));
 }
+
+/* ───── 비밀번호 변경 · 직원 추가 ───── */
+function PwChange({
+  sb,
+  force,
+  onDone,
+  onClose
+}) {
+  const [a, setA] = useState('');
+  const [b, setB] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ok = a.length >= 8 && a === b;
+  const save = async () => {
+    if (a.length < 8) return setErr('8자 이상');
+    if (a !== b) return setErr('두 번 입력한 값이 다름');
+    setBusy(true);
+    setErr('');
+    const r = await sb.auth.updateUser({
+      password: a
+    });
+    if (r.error) {
+      setBusy(false);
+      return setErr(/same|different/i.test(r.error.message) ? '지금 비밀번호와 다른 값으로' : r.error.message);
+    }
+    await sb.rpc('pw_changed');
+    setBusy(false);
+    onDone();
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "amod",
+    onClick: force ? undefined : onClose
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "asheet pwsheet",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ahead"
+  }, /*#__PURE__*/React.createElement("h2", null, force ? '첫 로그인 — 비밀번호 바꾸기' : '비밀번호 변경'), !force && /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon x",
+    onClick: onClose
+  }, "✕")), force && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "마스터가 만든 임시 비밀번호로 로그인함. 본인만 아는 비밀번호로 바꿔야 계속 사용 가능"), /*#__PURE__*/React.createElement("label", {
+    className: "pwl"
+  }, "새 비밀번호", /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    autoComplete: "new-password",
+    value: a,
+    onChange: e => setA(e.target.value),
+    placeholder: "8자 이상"
+  })), /*#__PURE__*/React.createElement("label", {
+    className: "pwl"
+  }, "한 번 더", /*#__PURE__*/React.createElement("input", {
+    type: "password",
+    autoComplete: "new-password",
+    value: b,
+    onChange: e => setB(e.target.value),
+    onKeyDown: e => e.key === 'Enter' && ok && save()
+  })), err && /*#__PURE__*/React.createElement("div", {
+    className: "err small"
+  }, err), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, !force && /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: onClose
+  }, "취소"), /*#__PURE__*/React.createElement("button", {
+    disabled: !ok || busy,
+    onClick: save
+  }, busy ? '저장 중…' : '변경'))));
+}
+function StaffNew({
+  sb,
+  branches,
+  onClose,
+  onDone
+}) {
+  const [f, setF] = useState({
+    name: '',
+    email: '',
+    role: 'field',
+    branches: []
+  });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [res, setRes] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const ok = f.name.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim()) && (f.role === 'master' || f.branches.length);
+  const go = async () => {
+    setBusy(true);
+    setErr('');
+    const r = await sb.functions.invoke('staff-invite', {
+      body: {
+        ...f,
+        name: f.name.trim(),
+        email: f.email.trim()
+      }
+    });
+    setBusy(false);
+    let msg = r.error ? r.error.message : null;
+    if (r.error && r.error.context && r.error.context.json) {
+      try {
+        const j = await r.error.context.json();
+        msg = j.error || msg;
+      } catch (e) {}
+    }
+    if (msg || !r.data || r.data.error) return setErr(r.data && r.data.error || msg || '실패');
+    setRes(r.data);
+    onDone();
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`SVLH OS 계정\n주소: ${location.origin + location.pathname}\n아이디: ${res.email}\n임시 비밀번호: ${res.temp_password}\n첫 로그인 때 비밀번호를 바꿔야 함`);
+      setCopied(true);
+    } catch (e) {
+      setCopied(false);
+    }
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "amod",
+    onClick: res ? onClose : undefined
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "asheet pwsheet",
+    onClick: e => e.stopPropagation()
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ahead"
+  }, /*#__PURE__*/React.createElement("h2", null, "직원 추가"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon x",
+    onClick: onClose
+  }, "✕")), !res ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "egrid"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "pwl"
+  }, "이름", /*#__PURE__*/React.createElement("input", {
+    value: f.name,
+    onChange: e => setF({
+      ...f,
+      name: e.target.value
+    }),
+    placeholder: "홍길동"
+  })), /*#__PURE__*/React.createElement("label", {
+    className: "pwl"
+  }, "로그인 이메일", /*#__PURE__*/React.createElement("input", {
+    value: f.email,
+    onChange: e => setF({
+      ...f,
+      email: e.target.value
+    }),
+    placeholder: "name@example.com"
+  }))), /*#__PURE__*/React.createElement("div", {
+    className: "small muted"
+  }, "역할"), /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, Object.entries(ROLE).map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: f.role === k ? 'on' : '',
+    onClick: () => setF({
+      ...f,
+      role: k
+    })
+  }, l))), f.role !== 'master' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "small muted"
+  }, "들어갈 업장"), /*#__PURE__*/React.createElement("div", {
+    className: "rdopts"
+  }, branches.map(b => {
+    const on = f.branches.includes(b.id);
+    return /*#__PURE__*/React.createElement("button", {
+      key: b.id,
+      className: 'ochip pick' + (on ? ' on' : ''),
+      onClick: () => setF({
+        ...f,
+        branches: on ? f.branches.filter(x => x !== b.id) : [...f.branches, b.id]
+      })
+    }, b.name);
+  }))), err && /*#__PURE__*/React.createElement("div", {
+    className: "err small"
+  }, err), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "임시 비밀번호가 발급되고, 첫 로그인 때 본인이 바꿈"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: onClose
+  }, "취소"), /*#__PURE__*/React.createElement("button", {
+    disabled: !ok || busy,
+    onClick: go
+  }, busy ? '만드는 중…' : '계정 만들기'))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "pwres"
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "아이디"), /*#__PURE__*/React.createElement("b", null, res.email)), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "임시 비밀번호"), /*#__PURE__*/React.createElement("code", null, res.temp_password))), /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "이 창을 닫으면 임시 비밀번호는 다시 볼 수 없음. 직원에게 전달 후 닫기 — 잊으면 계정을 비활성으로 돌리고 새로 만들면 됨"), /*#__PURE__*/React.createElement("div", {
+    className: "aact"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: copy
+  }, copied ? '복사됨' : '안내 문구 복사'), /*#__PURE__*/React.createElement("button", {
+    onClick: onClose
+  }, "닫기")))));
+}
 function App() {
   const [cfg, setCfg] = useState(loadCfg);
   const sb = useMemo(() => cfg ? makeClient(cfg) : null, [cfg]);
@@ -12248,6 +12468,7 @@ function App() {
   };
   const [home, setHome] = useState(() => !hashPart());
   const isMaster = me && me.role === 'master';
+  const [pwOpen, setPwOpen] = useState(false);
   useEffect(() => {
     if (!sb) return;
     sb.auth.getSession().then(({
@@ -12265,7 +12486,7 @@ function App() {
       return;
     }
     (async () => {
-      const u = await sb.from('app_user').select('id,name,role,operator_id,parts').eq('id', session.user.id).maybeSingle();
+      const u = await sb.from('app_user').select('id,name,role,operator_id,parts,pw_temp').eq('id', session.user.id).maybeSingle();
       if (u.error || !u.data) {
         setMeErr(u.error ? u.error.message : '서랩 OS 사용자로 등록되지 않은 계정 (app_user 등록 필요)');
         return;
@@ -12319,6 +12540,14 @@ function App() {
   if (!me || !branches) return /*#__PURE__*/React.createElement("div", {
     className: "center muted"
   }, "불러오는 중…");
+  if (me.pw_temp) return /*#__PURE__*/React.createElement(PwChange, {
+    sb: sb,
+    force: true,
+    onDone: () => setMe({
+      ...me,
+      pw_temp: false
+    })
+  });
   if (!branches.length) return /*#__PURE__*/React.createElement("div", {
     className: "center"
   }, /*#__PURE__*/React.createElement("div", {
@@ -12356,7 +12585,11 @@ function App() {
     setHash('');
   };
   const masterView = isMaster && MASTER_TABS.includes(tab);
-  if (home || !branch && !masterView || !masterView && !allowed.includes(part)) return /*#__PURE__*/React.createElement(Home, {
+  if (home || !branch && !masterView || !masterView && !allowed.includes(part)) return /*#__PURE__*/React.createElement(React.Fragment, null, pwOpen && /*#__PURE__*/React.createElement(PwChange, {
+    sb: sb,
+    onClose: () => setPwOpen(false),
+    onDone: () => setPwOpen(false)
+  }), /*#__PURE__*/React.createElement(Home, {
     sb: sb,
     me: me,
     branches: branches,
@@ -12365,8 +12598,9 @@ function App() {
     allowed: allowed,
     onOpen: openPart,
     onMaster: openMaster,
-    onOut: out
-  });
+    onOut: out,
+    onPw: () => setPwOpen(true)
+  }));
   const PAGES = part === 'field' ? FIELD_PAGES : part === 'work' ? WORK_PAGES : part === 'tool' ? TOOL_PAGES : pagesFor(me.role);
   const MT = {
     rates: '채널 수수료율',
@@ -12453,11 +12687,21 @@ function App() {
     className: "who"
   }, /*#__PURE__*/React.createElement("b", null, me.name), /*#__PURE__*/React.createElement("span", null, ROLE[me.role])), /*#__PURE__*/React.createElement("button", {
     className: "ghost icon",
+    title: "비밀번호 변경",
+    onClick: () => setPwOpen(true)
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.key
+  })), /*#__PURE__*/React.createElement("button", {
+    className: "ghost icon",
     title: "로그아웃",
     onClick: out
   }, /*#__PURE__*/React.createElement(Ico, {
     d: ICON.out
-  })))), /*#__PURE__*/React.createElement("main", {
+  }))), pwOpen && /*#__PURE__*/React.createElement(PwChange, {
+    sb: sb,
+    onClose: () => setPwOpen(false),
+    onDone: () => setPwOpen(false)
+  })), /*#__PURE__*/React.createElement("main", {
     className: "main"
   }, /*#__PURE__*/React.createElement("div", {
     className: "top"
