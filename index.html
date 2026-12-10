@@ -826,6 +826,7 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .room.qbox.on{outline:3px solid var(--blue);outline-offset:-1px;background:var(--blue-s)}
 .qpick{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--blue);color:#fff;border-radius:12px;padding:9px 14px;margin:0 0 10px;box-shadow:0 6px 20px rgba(47,107,255,.25);font-size:13px}
 .qpick span{opacity:.85;font-size:12px}.qpick .ghost{color:#fff;border-color:rgba(255,255,255,.5);margin-left:auto}
+.collbar{margin-bottom:12px;line-height:1.5}.collbar b{margin-right:2px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1058,6 +1059,54 @@ function recommend(queue, all, rooms, products) {
 }
 
 /* ───────── 현황판 ───────── */
+// 채널 수집 상태 (마스터·원격만): 파트너센터 수집기 10분 이상 멈춤·오류, 업장 메일함 24시간 이상 무소식
+const PULL_STALE = 10 * 60000,
+  MAIL_STALE = 24 * 3600000;
+async function collectorIssues(sb, me, branchId) {
+  if (!branchId || !['master', 'remote'].includes(me.role)) return [];
+  const [m, b, c, mi] = await Promise.all([sb.from('ota_pull_map').select('channel_id,ext_id,ext_name,branch_id').eq('branch_id', branchId), sb.from('ota_pull_beat').select('channel_id,ext_id,last_ok,error'), sb.from('channel').select('id,name'), sb.rpc('mail_inbox_status')]);
+  if (m.error || b.error) return [];
+  const now = Date.now(),
+    out = [];
+  const nm = id => ((c.data || []).find(x => x.id === id) || {}).name || '채널';
+  for (const mp of m.data || []) {
+    const bt = (b.data || []).find(x => x.channel_id === mp.channel_id && x.ext_id === mp.ext_id) || {};
+    const age = bt.last_ok ? now - new Date(bt.last_ok) : Infinity;
+    if (bt.error || age > PULL_STALE) out.push({
+      kind: 'pull',
+      name: nm(mp.channel_id),
+      last: bt.last_ok,
+      why: bt.error ? '오류' : '멈춤'
+    });
+  }
+  const box = (mi.data || []).find(x => x.branch_id === branchId);
+  if (box && box.last_seen && now - new Date(box.last_seen) > MAIL_STALE) out.push({
+    kind: 'mail',
+    name: '예약 메일',
+    last: box.last_seen,
+    why: '24시간 무소식'
+  });
+  return out;
+}
+const agoK = t => {
+  if (!t) return '기록 없음';
+  const m = Math.round((Date.now() - new Date(t)) / 60000);
+  return m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
+};
+function useCollectorIssues(sb, me, branchId) {
+  const [v, setV] = useState([]);
+  useEffect(() => {
+    let live = true;
+    const run = () => collectorIssues(sb, me, branchId).then(x => live && setV(x)).catch(() => {});
+    run();
+    const t = setInterval(run, 60000);
+    return () => {
+      live = false;
+      clearInterval(t);
+    };
+  }, [sb, me.id, me.role, branchId]);
+  return v;
+}
 function Board({
   sb,
   me,
@@ -1073,6 +1122,7 @@ function Board({
   const [pick, setPick] = useState(null); // 배정하려고 고른 미배정 예약 id
   const [flash, setFlash] = useState('');
   const [detail, setDetail] = useState(null);
+  const issues = useCollectorIssues(sb, me, branch && branch.id);
   const load = useCallback(async () => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
@@ -1231,7 +1281,11 @@ function Board({
   }, [flash]);
   return /*#__PURE__*/React.createElement("div", {
     className: "board"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, issues.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "warnbar collbar"
+  }, /*#__PURE__*/React.createElement("b", null, "채널 수집 확인 필요"), " — ", issues.map(i => `${i.name} ${i.why} (마지막 ${agoK(i.last)})`).join(' · '), /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, " · ", issues.some(i => i.kind === 'pull') ? '사무실 PC 크롬·확장 프로그램이 켜져 있는지, 파트너센터 로그인이 풀리지 않았는지 확인' : '메일 수집 스크립트 확인')), /*#__PURE__*/React.createElement("div", {
     className: "kpis"
   }, /*#__PURE__*/React.createElement("div", {
     className: "kpi occ"
@@ -12061,6 +12115,9 @@ function usePartSummary(sb, me, branch, allowed) {
         out.ros.push(closed ? '전일 마감 완료' : '전일 마감 전');
         out.rosWarn = !closed;
       }));
+      if (allowed.includes('ros')) add(() => collectorIssues(sb, me, branch.id).then(x => {
+        if (x.length) out.rosColl = `수집 멈춤 ${x.length}`;
+      }));
       if (allowed.includes('field')) add(() => Promise.all([sb.from('task_template').select('id,branch_id,freq').eq('active', true), sb.from('task_log').select('template_id').eq('branch_id', branch.id).eq('biz_date', day), sb.from('facility_issue').select('id').eq('branch_id', branch.id).neq('status', '완료')]).then(([t, l, f]) => {
         const daily = (t.data || []).filter(x => x.freq === 'daily' && (!x.branch_id || x.branch_id === branch.id));
         const ids = new Set(daily.map(x => x.id));
@@ -12095,6 +12152,7 @@ function usePartSummary(sb, me, branch, allowed) {
         out.toolWarn = due > 0 || un > 0;
       }));
       await Promise.all(jobs.map(j => j.catch(() => null)));
+      if (out.rosColl && out.ros) out.ros.unshift(out.rosColl);
       if (live) setS(out);
     })();
     return () => {
@@ -12179,7 +12237,7 @@ function Home({
       className: "ps"
     }, !branch ? /*#__PURE__*/React.createElement("i", null, "업장을 먼저 선택") : s ? s.map((x, i) => /*#__PURE__*/React.createElement("i", {
       key: i,
-      className: k === 'work' ? i === 0 ? sum.workOn ? 'on' : '' : / [1-9]\d*$/.test(x) ? 'warn' : '' : k === 'tool' ? i > 0 && / [1-9]\d*$/.test(x) ? 'warn' : '' : i === s.length - 1 && sum[k + 'Warn'] ? 'warn' : ''
+      className: /^수집 멈춤/.test(x) ? 'warn' : k === 'work' ? i === 0 ? sum.workOn ? 'on' : '' : / [1-9]\d*$/.test(x) ? 'warn' : '' : k === 'tool' ? i > 0 && / [1-9]\d*$/.test(x) ? 'warn' : '' : i === s.length - 1 && sum[k + 'Warn'] ? 'warn' : ''
     }, x)) : /*#__PURE__*/React.createElement("i", null, "불러오는 중…")), /*#__PURE__*/React.createElement("span", {
       className: "pgo"
     }, "들어가기 →"));
