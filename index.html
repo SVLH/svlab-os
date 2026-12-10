@@ -827,6 +827,30 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .qpick{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--blue);color:#fff;border-radius:12px;padding:9px 14px;margin:0 0 10px;box-shadow:0 6px 20px rgba(47,107,255,.25);font-size:13px}
 .qpick span{opacity:.85;font-size:12px}.qpick .ghost{color:#fff;border-color:rgba(255,255,255,.5);margin-left:auto}
 .collbar{margin-bottom:12px;line-height:1.5}.collbar b{margin-right:2px}
+/* 예약리스트: 목록 전체 폭 + 예약 추가 서랍 */
+.resv .listwrap{flex:1}
+.rv-back{position:fixed;inset:0;background:rgba(15,23,42,.28);z-index:60}
+.rv-drawer{position:fixed;top:0;right:0;bottom:0;width:400px;max-width:100vw;z-index:61;border-radius:0;overflow-y:auto;box-shadow:-12px 0 32px rgba(15,23,42,.14);padding-top:max(18px,env(safe-area-inset-top))}
+.rv-dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.rv-dh b{font-size:16px}
+.rv-when{display:grid;grid-template-columns:minmax(0,1fr) 112px 84px;gap:6px}.rv-when input,.rv-when label{min-width:0}.rv-when .inl input{width:52px}
+.rv-out input.tiny{width:110px}
+.rv-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.rv-date{display:flex;align-items:center;gap:4px}.rv-date input{width:auto}.rv-date .ghost{min-width:30px;font-size:16px;line-height:1}
+.rv-sum{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}.rv-sum b{color:var(--ink);font-size:15px;margin-left:2px}.rv-sum .hot b{color:#E5484D}
+.rv-add{margin-left:auto;background:#2F6BFF;color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:600;font-size:13.5px;cursor:pointer}
+.rv-flt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.rv-flt .seg{margin:0}.rv-flt select,.rv-flt input{font:inherit;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;width:auto}
+.rv-q{width:150px!important}
+.tg{font:inherit;font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;width:auto}.tg.on{background:#FDECEC;border-color:#F5B5B7;color:#C2272D;font-weight:600}
+.rv-scroll{overflow-x:auto}
+.rv-tbl td{padding:8px 10px 8px 6px;vertical-align:middle}.rv-tbl td.t{width:1%}.rv-tbl td.t{font-variant-numeric:tabular-nums}.rv-tbl td.g{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.rv-tbl .kd{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px}.rv-tbl .kd.stay{background:#EAF1FF;color:#2F6BFF}.rv-tbl .kd.day{background:#FCEBF3;color:#C2307A}
+.rv-tbl .stp{margin-left:6px}
+.rv-tbl select{width:150px}.rv-tbl select.none{color:#C2272D;border-color:#F5B5B7;background:#FFF7F7}
+.rv-tbl td.num{font-variant-numeric:tabular-nums}.rv-tbl .pm{display:inline-block;margin-left:6px;font-size:11px;color:var(--sub);min-width:34px;text-align:left}
+.rv-tbl td.a{text-align:right;width:56px}
+.rv-tbl tr.unas td:first-child{box-shadow:inset 3px 0 0 #F5B5B7}
+@media (max-width:760px){.rv-add{margin-left:0;width:100%}.rv-q{width:100%!important;flex:1}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1554,6 +1578,13 @@ function Reservations({
   const [err, setErr] = useState('');
   const [msg, setMsg] = useState('');
   const [listErr, setListErr] = useState('');
+  const [open, setOpen] = useState(false); // 예약 추가 패널
+  const [lf, setLf] = useState({
+    kind: 'all',
+    unas: false,
+    ch: '',
+    q: ''
+  }); // 목록 필터
   const canEdit = me.role !== 'owner';
   const blank = () => {
     const n = new Date();
@@ -1749,12 +1780,40 @@ function Reservations({
   const chName = id => (master.channels.find(c => c.id === id) || {}).name || '-';
   const prod = id => master.products.find(p => p.id === id);
   const rm = id => master.rooms.find(r => r.id === id);
-  const shown = list.filter(r => ymd(new Date(r.check_in)) === day);
+  const dayAll = list.filter(r => ymd(new Date(r.check_in)) === day);
+  const q = lf.q.trim().toLowerCase();
+  const shown = dayAll.filter(r => (lf.kind === 'all' || r.kind === lf.kind) && (!lf.unas || !r.room_id && r.status === 'active') && (!lf.ch || r.channel_id === lf.ch) && (!q || (r.guest_name || '').toLowerCase().includes(q))).sort((a, b) => (a.status !== 'active') - (b.status !== 'active') || new Date(a.check_in) - new Date(b.check_in));
+  const act = dayAll.filter(r => r.status === 'active');
+  const cnt = {
+    stay: act.filter(r => r.kind === 'stay').length,
+    day: act.filter(r => r.kind === 'dayuse').length,
+    unas: act.filter(r => !r.room_id).length,
+    sum: act.reduce((t, r) => t + (r.paid_amount || 0), 0)
+  };
+  const dayChs = master.channels.filter(c => dayAll.some(r => r.channel_id === c.id));
+  const shift = n => {
+    const d = new Date(day + 'T00:00:00');
+    d.setDate(d.getDate() + n);
+    setDay(ymd(d));
+  };
+  const outTxt = r => {
+    const a = new Date(r.check_in),
+      b = new Date(r.check_out);
+    return hm(b) + (ymd(a) !== ymd(b) ? ` (${b.getMonth() + 1}/${b.getDate()})` : '');
+  };
   return /*#__PURE__*/React.createElement("div", {
-    className: "resv"
+    className: 'resv' + (open ? ' adding' : '')
+  }, open && /*#__PURE__*/React.createElement("div", {
+    className: "rv-back",
+    onClick: () => setOpen(false)
+  }), open && /*#__PURE__*/React.createElement("div", {
+    className: "form card rv-drawer"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "form card"
-  }, /*#__PURE__*/React.createElement("div", {
+    className: "rv-dh"
+  }, /*#__PURE__*/React.createElement("b", null, "예약 추가"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => setOpen(false)
+  }, "닫기")), /*#__PURE__*/React.createElement("div", {
     className: "seg"
   }, [['stay', '숙박'], ['dayuse', '대실']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
     key: k,
@@ -1801,7 +1860,7 @@ function Reservations({
   }, p.name))), /*#__PURE__*/React.createElement("div", {
     className: "fl2"
   }, "4. 입실"), /*#__PURE__*/React.createElement("div", {
-    className: "row"
+    className: "row rv-when"
   }, /*#__PURE__*/React.createElement("input", {
     type: "date",
     value: f.date,
@@ -1838,7 +1897,7 @@ function Reservations({
       room: null
     })
   }), "시간")), f.kind === 'stay' && /*#__PURE__*/React.createElement("div", {
-    className: "row small muted"
+    className: "row small muted rv-out"
   }, "퇴실 ", /*#__PURE__*/React.createElement("input", {
     type: "time",
     className: "tiny",
@@ -1909,26 +1968,97 @@ function Reservations({
   }, canEdit ? '예약 저장' : '사업주 계정은 입력 불가')), /*#__PURE__*/React.createElement("div", {
     className: "listwrap card"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "lh"
-  }, /*#__PURE__*/React.createElement("b", null, "입실 예약"), /*#__PURE__*/React.createElement("input", {
+    className: "rv-top"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "rv-date"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => shift(-1),
+    "aria-label": "전날"
+  }, "‹"), /*#__PURE__*/React.createElement("input", {
     type: "date",
     value: day,
     onChange: e => setDay(e.target.value)
-  }), /*#__PURE__*/React.createElement("span", {
-    className: "muted small"
-  }, shown.filter(r => r.status === 'active').length, "건"), listErr && /*#__PURE__*/React.createElement("span", {
+  }), /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => shift(1),
+    "aria-label": "다음날"
+  }, "›"), day !== ymd(new Date()) && /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => setDay(ymd(new Date()))
+  }, "오늘")), /*#__PURE__*/React.createElement("div", {
+    className: "rv-sum"
+  }, /*#__PURE__*/React.createElement("span", null, "숙박 ", /*#__PURE__*/React.createElement("b", null, cnt.stay)), /*#__PURE__*/React.createElement("span", null, "대실 ", /*#__PURE__*/React.createElement("b", null, cnt.day)), /*#__PURE__*/React.createElement("span", {
+    className: cnt.unas ? 'hot' : ''
+  }, "미배정 ", /*#__PURE__*/React.createElement("b", null, cnt.unas)), /*#__PURE__*/React.createElement("span", null, "결제 ", /*#__PURE__*/React.createElement("b", null, won(cnt.sum)), "원")), canEdit && /*#__PURE__*/React.createElement("button", {
+    className: "rv-add",
+    onClick: () => setOpen(true)
+  }, "+ 예약 추가")), /*#__PURE__*/React.createElement("div", {
+    className: "rv-flt"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, [['all', '전체'], ['stay', '숙박'], ['dayuse', '대실']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: lf.kind === k ? 'on' : '',
+    onClick: () => setLf({
+      ...lf,
+      kind: k
+    })
+  }, l))), /*#__PURE__*/React.createElement("button", {
+    className: 'tg' + (lf.unas ? ' on' : ''),
+    onClick: () => setLf({
+      ...lf,
+      unas: !lf.unas
+    })
+  }, "미배정만"), /*#__PURE__*/React.createElement("select", {
+    value: lf.ch,
+    onChange: e => setLf({
+      ...lf,
+      ch: e.target.value
+    })
+  }, /*#__PURE__*/React.createElement("option", {
+    value: ""
+  }, "전체 채널"), dayChs.map(c => /*#__PURE__*/React.createElement("option", {
+    key: c.id,
+    value: c.id
+  }, c.name))), /*#__PURE__*/React.createElement("input", {
+    className: "rv-q",
+    value: lf.q,
+    onChange: e => setLf({
+      ...lf,
+      q: e.target.value
+    }),
+    placeholder: "예약자 검색"
+  }), listErr && /*#__PURE__*/React.createElement("span", {
     className: "err small"
-  }, listErr)), /*#__PURE__*/React.createElement("table", {
-    className: "tbl"
-  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "입실"), /*#__PURE__*/React.createElement("th", null, "구분"), /*#__PURE__*/React.createElement("th", null, "채널"), /*#__PURE__*/React.createElement("th", null, "예약자"), /*#__PURE__*/React.createElement("th", null, "상품"), /*#__PURE__*/React.createElement("th", null, "객실"), /*#__PURE__*/React.createElement("th", null, "단계"), /*#__PURE__*/React.createElement("th", null, "금액"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, shown.map(r => {
+  }, listErr)), msg && !open && /*#__PURE__*/React.createElement("div", {
+    className: "ok small"
+  }, msg), /*#__PURE__*/React.createElement("div", {
+    className: "rv-scroll"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "tbl rv-tbl"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "입실"), /*#__PURE__*/React.createElement("th", null, "퇴실"), /*#__PURE__*/React.createElement("th", null, "구분"), /*#__PURE__*/React.createElement("th", null, "채널"), /*#__PURE__*/React.createElement("th", null, "예약자"), /*#__PURE__*/React.createElement("th", null, "상품"), /*#__PURE__*/React.createElement("th", null, "객실"), /*#__PURE__*/React.createElement("th", {
+    className: "num"
+  }, "금액"), /*#__PURE__*/React.createElement("th", null))), /*#__PURE__*/React.createElement("tbody", null, shown.map(r => {
     const p = prod(r.sale_product_id),
       ro = rm(r.room_id),
       st = p && ro ? ro.type.tier - p.base.tier : null;
     const off = r.status !== 'active';
     return /*#__PURE__*/React.createElement("tr", {
       key: r.id,
-      className: off ? 'off' : ''
-    }, /*#__PURE__*/React.createElement("td", null, hm(new Date(r.check_in))), /*#__PURE__*/React.createElement("td", null, r.kind === 'stay' ? '숙박' : '대실'), /*#__PURE__*/React.createElement("td", null, chName(r.channel_id)), /*#__PURE__*/React.createElement("td", null, r.guest_name || '-'), /*#__PURE__*/React.createElement("td", null, p ? p.name : '-'), /*#__PURE__*/React.createElement("td", null, off || !canEdit ? ro ? ro.room_no : '미배정' : /*#__PURE__*/React.createElement("select", {
+      className: (off ? 'off' : '') + (!off && !r.room_id ? ' unas' : '')
+    }, /*#__PURE__*/React.createElement("td", {
+      className: "t"
+    }, hm(new Date(r.check_in))), /*#__PURE__*/React.createElement("td", {
+      className: "t muted"
+    }, outTxt(r)), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
+      className: 'kd ' + (r.kind === 'stay' ? 'stay' : 'day')
+    }, r.kind === 'stay' ? '숙박' : '대실')), /*#__PURE__*/React.createElement("td", null, chName(r.channel_id)), /*#__PURE__*/React.createElement("td", {
+      className: "g"
+    }, r.guest_name || '-'), /*#__PURE__*/React.createElement("td", null, p ? p.name : '-', st > 0 && /*#__PURE__*/React.createElement("span", {
+      className: 'stp s' + Math.min(st, 3)
+    }, "+", st)), /*#__PURE__*/React.createElement("td", null, off || !canEdit ? ro ? ro.room_no : '미배정' : /*#__PURE__*/React.createElement("select", {
+      className: r.room_id ? '' : 'none',
       value: r.room_id || '',
       onChange: e => assign(r, e.target.value)
     }, /*#__PURE__*/React.createElement("option", {
@@ -1936,22 +2066,24 @@ function Reservations({
     }, "미배정"), master.rooms.filter(x => !x.blocked && p && x.type.tier >= p.base.tier).map(x => /*#__PURE__*/React.createElement("option", {
       key: x.id,
       value: x.id
-    }, x.room_no, " ", x.type.code)))), /*#__PURE__*/React.createElement("td", null, st == null ? '' : st === 0 ? '정상' : /*#__PURE__*/React.createElement("span", {
-      className: 'stp s' + Math.min(st, 3)
-    }, st < 0 ? '다운' : '+' + st)), /*#__PURE__*/React.createElement("td", {
+    }, x.room_no, " ", x.type.name)))), /*#__PURE__*/React.createElement("td", {
       className: "num"
-    }, won(r.paid_amount), " ", /*#__PURE__*/React.createElement("span", {
+    }, won(r.paid_amount), /*#__PURE__*/React.createElement("span", {
+      className: "pm"
+    }, PAYL[r.pay_method] || '')), /*#__PURE__*/React.createElement("td", {
+      className: "a"
+    }, off ? /*#__PURE__*/React.createElement("span", {
       className: "muted small"
-    }, PAYL[r.pay_method] || '')), /*#__PURE__*/React.createElement("td", null, off ? /*#__PURE__*/React.createElement("span", {
-      className: "muted small"
-    }, "취소") : canEdit && /*#__PURE__*/React.createElement("button", {
+    }, "취소됨") : canEdit && /*#__PURE__*/React.createElement("button", {
       className: "ghost xs",
-      onClick: () => cancel(r)
+      onClick: () => {
+        if (window.confirm(`${r.guest_name || '이 예약'} ${hm(new Date(r.check_in))} 예약을 취소할까요?`)) cancel(r);
+      }
     }, "취소")));
   }), !shown.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
     colSpan: "9",
     className: "muted pad"
-  }, "예약 없음"))))));
+  }, dayAll.length ? '조건에 맞는 예약 없음' : '예약 없음')))))));
 }
 
 /* ───────── 배정 테트리스 ───────── */
