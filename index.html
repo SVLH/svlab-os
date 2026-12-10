@@ -1170,7 +1170,9 @@ function Board({
   const selRoom = rooms.find(r => r.id === sel);
 
   // 오늘 미배정 → 객실 카드로 드래그(또는 탭 → 객실 탭)해서 배정
-  const queue = resv.filter(r => !r.room_id).sort((a, b) => tsOf(a)[0] - tsOf(b)[0]);
+  // 이미 퇴실 시각이 지난 미배정은 대기열에서 뺌 (배정할 일이 없음) — 개수만 따로 표시
+  const queue = resv.filter(r => !r.room_id && tsOf(r)[1] > now).sort((a, b) => tsOf(a)[0] - tsOf(b)[0]);
+  const pastQ = resv.filter(r => !r.room_id && tsOf(r)[1] <= now).length;
   const picked = queue.find(r => r.id === pick);
   const fitFor = rm => {
     if (!picked) return null;
@@ -1244,7 +1246,7 @@ function Board({
     onClick: () => setFilter(f => f === k ? 'all' : k)
   }, /*#__PURE__*/React.createElement("span", null, l), /*#__PURE__*/React.createElement("b", null, v), /*#__PURE__*/React.createElement("em", null, stats.total ? Math.round(v / stats.total * 100) : 0, "% · 전체 ", stats.total))), /*#__PURE__*/React.createElement("div", {
     className: 'kpi queue-k' + (queue.length ? ' hot' : '')
-  }, /*#__PURE__*/React.createElement("span", null, "미배정"), /*#__PURE__*/React.createElement("b", null, queue.length), /*#__PURE__*/React.createElement("em", null, queue.length ? '오늘 배정 필요' : '모두 배정됨'))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, "미배정"), /*#__PURE__*/React.createElement("b", null, queue.length), /*#__PURE__*/React.createElement("em", null, queue.length ? '배정 필요' : '모두 배정됨', pastQ ? ` · 지난 ${pastQ}` : ''))), /*#__PURE__*/React.createElement("div", {
     className: "card types"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ch"
@@ -10416,7 +10418,7 @@ const MST = {
 const gasCode = () => `// SVLH OS — OTA 예약 메일 수집 (Gmail → SVLH OS)  · 1분마다 실행
 const SVLH_URL = '${CONFIG.url}';
 const SVLH_ANON = '${CONFIG.key}';   // 공개용(publishable) 키 — 비밀 아님
-const QUERY = '(label:svlh-ota OR from:(booking.com OR agoda.com OR expedia.com OR expediapartnercentral.com OR trip.com OR ctrip.com OR yanolja.com OR goodchoice.kr))';
+const QUERY = '(label:svlh-ota OR from:(booking.com OR agoda.com OR expedia.com OR expediapartnercentral.com OR trip.com OR ctrip.com OR yanolja.com OR goodchoice.kr OR yeogi.com OR navercorp.com))';
 
 function collect() {
   const props = PropertiesService.getScriptProperties();
