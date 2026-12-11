@@ -853,6 +853,13 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 @media (max-width:760px){.rv-add{margin-left:0;width:100%}.rv-q{width:100%!important;flex:1}}
 .qsearch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}.qsearch input{width:220px;max-width:100%;font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.qsearch .seg{margin:0}
 .qcol{flex:1;min-width:0}
+/* 객실 타입 색: 왼쪽 줄 → 상단 줄 */
+.room::before{left:0;right:0;top:0;bottom:auto;width:auto;height:4px}
+.room.qbox{border-left-width:1px;border-left-color:var(--line);border-top:4px solid var(--blue)}
+.room.qbox.day{border-left-color:var(--line);border-top-color:#C2347E}
+.room.qbox::before{display:none}
+.rcell,.rcell.iss,.rcell.blk{border-left-width:1px;border-top:4px solid var(--tier)}
+.rcell{border-left-color:var(--line)}.rcell.iss{border-left-color:#F3D9A4}.rcell.blk{border-left-color:#F4C5C5}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
