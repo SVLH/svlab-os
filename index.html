@@ -851,6 +851,8 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .rv-tbl td.a{text-align:right;width:56px}
 .rv-tbl tr.unas td:first-child{box-shadow:inset 3px 0 0 #F5B5B7}
 @media (max-width:760px){.rv-add{margin-left:0;width:100%}.rv-q{width:100%!important;flex:1}}
+.qsearch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}.qsearch input{width:220px;max-width:100%;font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.qsearch .seg{margin:0}
+.qcol{flex:1;min-width:0}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1147,6 +1149,9 @@ function Board({
   const [flash, setFlash] = useState('');
   const [detail, setDetail] = useState(null);
   const issues = useCollectorIssues(sb, me, branch && branch.id);
+  const [qq, setQq] = useState(''),
+    [qk, setQk] = useState('all'); // 미배정 검색
+
   const load = useCallback(async () => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
@@ -1247,6 +1252,8 @@ function Board({
   // 이미 퇴실 시각이 지난 미배정은 대기열에서 뺌 (배정할 일이 없음) — 개수만 따로 표시
   const queue = resv.filter(r => !r.room_id && tsOf(r)[1] > now).sort((a, b) => tsOf(a)[0] - tsOf(b)[0]);
   const pastQ = resv.filter(r => !r.room_id && tsOf(r)[1] <= now).length;
+  const qTerm = qq.trim().toLowerCase();
+  const qShown = queue.filter(r => (qk === 'all' || r.kind === qk) && (!qTerm || [r.guest_name, r.channel && r.channel.name, (r.sale_product || {}).name, fmtT(r.check_in)].some(v => (v || '').toLowerCase().includes(qTerm))));
   const picked = queue.find(r => r.id === pick);
   const fitFor = rm => {
     if (!picked) return null;
@@ -1396,7 +1403,7 @@ function Board({
       className: "rt"
     }, r.room_type.name), /*#__PURE__*/React.createElement("div", {
       className: "rs"
-    }, st.label, st.r && ' ~' + fmtT(st.r.check_out), st.next && ' · ' + fmtT(st.next.check_in) + ' 입실'), r.blocked && /*#__PURE__*/React.createElement("div", {
+    }, st.label, st.r && ' ' + fmtT(st.r.check_in) + '~' + fmtT(st.r.check_out), st.next && ' · ' + fmtT(st.next.check_in) + ' 입실'), r.blocked && /*#__PURE__*/React.createElement("div", {
       className: "rb"
     }, r.block_reason));
   })))), !rooms.length && !err && /*#__PURE__*/React.createElement("div", {
@@ -1406,8 +1413,24 @@ function Board({
   }, /*#__PURE__*/React.createElement("div", {
     className: "fl qfl"
   }, "미배정", /*#__PURE__*/React.createElement("b", null, queue.length)), /*#__PURE__*/React.createElement("div", {
+    className: "qcol"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "qsearch"
+  }, /*#__PURE__*/React.createElement("input", {
+    value: qq,
+    onChange: e => setQq(e.target.value),
+    placeholder: "예약자·채널·상품·시간 검색"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, [['all', '전체'], ['stay', '숙박'], ['dayuse', '대실']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: qk === k ? 'on' : '',
+    onClick: () => setQk(k)
+  }, l))), (qq || qk !== 'all') && /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, qShown.length, "건", qShown.length ? '' : ' — 없음')), /*#__PURE__*/React.createElement("div", {
     className: "rooms"
-  }, queue.map(r => /*#__PURE__*/React.createElement("button", {
+  }, qShown.map(r => /*#__PURE__*/React.createElement("button", {
     key: r.id,
     draggable: true,
     className: 'room qbox ' + (r.kind === 'stay' ? 'stay' : 'day') + (pick === r.id ? ' on' : ''),
@@ -1428,7 +1451,7 @@ function Board({
     className: "rt"
   }, r.guest_name || '-'), /*#__PURE__*/React.createElement("div", {
     className: "rs"
-  }, "~", fmtT(r.check_out), r.channel && r.channel.name ? ' · ' + r.channel.name : '')))))), selRoom && /*#__PURE__*/React.createElement(Panel, {
+  }, "~", fmtT(r.check_out), r.channel && r.channel.name ? ' · ' + r.channel.name : ''))))))), selRoom && /*#__PURE__*/React.createElement(Panel, {
     key: selRoom.id,
     room: selRoom,
     st: states[selRoom.id],
