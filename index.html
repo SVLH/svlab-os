@@ -869,6 +869,18 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .pcard.pmaster .pi{background:#EEF1F7;color:#1F2A44}
 .msets{grid-template-columns:repeat(2,minmax(0,1fr))}.msets>.csec{min-width:0}.conn{min-width:0}
 @media (max-width:1100px){.msets{grid-template-columns:minmax(0,1fr)}}
+/* 객실 현황: 격자/타임라인 전환 · 추천 배치 */
+.bview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.bview .seg{margin:0}
+.room.recd{outline:2px dashed #7C5CFF;outline-offset:-3px}
+.rrec{font-size:11px;font-weight:600;color:#6B4EE6;background:#F3EFFF;border-radius:6px;padding:1px 6px;margin-top:3px;align-self:flex-start}
+.brecs{border:1px solid #DCD3FF;background:#FAF8FF;border-radius:12px;padding:10px 12px;margin:2px 0 10px}
+.brecs .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.brlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.brec{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px;position:relative}
+.brec button{position:absolute;right:8px;top:8px}.brec.none{opacity:.6}
+.qsearch .ai.sm{padding:7px 12px;font-size:12.5px}
+.qsearch .ai.sm{margin-left:0}
+.bview .seg button,.qsearch .seg button{white-space:nowrap}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1167,7 +1179,21 @@ function Board({
   const issues = useCollectorIssues(sb, me, branch && branch.id);
   const [qq, setQq] = useState(''),
     [qk, setQk] = useState('all'); // 미배정 검색
-
+  const [recs, setRecs] = useState(null),
+    [rbusy, setRbusy] = useState(false); // 추천 배치
+  const [view, setView] = useState(() => {
+    try {
+      return localStorage.getItem('svlab-board-view') || 'grid';
+    } catch (e) {
+      return 'grid';
+    }
+  });
+  const setV = v => {
+    setView(v);
+    try {
+      localStorage.setItem('svlab-board-view', v);
+    } catch (e) {}
+  };
   const load = useCallback(async () => {
     const start = new Date();
     start.setHours(0, 0, 0, 0);
@@ -1326,6 +1352,35 @@ function Board({
     const t = setTimeout(() => setFlash(''), 3500);
     return () => clearTimeout(t);
   }, [flash]);
+  const runRecs = () => {
+    const r = recommend(queue, resv, rooms, prods);
+    setRecs(r);
+    if (!r.some(x => x.roomId)) setFlash('넣을 수 있는 방 없음');
+  };
+  const applyRecs = async ids => {
+    setRbusy(true);
+    let ok = 0;
+    for (const rc of (recs || []).filter(r => r.roomId && ids.includes(r.id))) {
+      const {
+        error
+      } = await sb.from('reservation').update({
+        room_id: rc.roomId
+      }).eq('id', rc.id);
+      if (!error) ok++;
+    }
+    setRbusy(false);
+    setRecs(rs => {
+      const n = (rs || []).filter(r => !ids.includes(r.id));
+      return n.length ? n : null;
+    });
+    setFlash(`${ok}건 확정`);
+    load();
+  };
+  const recRoom = {};
+  (recs || []).forEach(rc => {
+    if (rc.roomId) (recRoom[rc.roomId] = recRoom[rc.roomId] || []).push(rc);
+  });
+  const resOf = id => resv.find(r => r.id === id);
   return /*#__PURE__*/React.createElement("div", {
     className: "board"
   }, issues.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -1374,14 +1429,28 @@ function Board({
     className: "tc"
   }, /*#__PURE__*/React.createElement("b", null, t.free), "/", t.n))))), err && /*#__PURE__*/React.createElement("div", {
     className: "err bar"
-  }, err), canEdit && picked && /*#__PURE__*/React.createElement("div", {
+  }, err), /*#__PURE__*/React.createElement("div", {
+    className: "bview"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, [['grid', '격자'], ['tl', '타임라인']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: view === k ? 'on' : '',
+    onClick: () => setV(k)
+  }, l))), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, view === 'grid' ? '미배정 박스를 객실로 끌어다 놓거나, 누른 뒤 객실을 눌러 배정' : '시간축 — 회전 겹침·다른 날짜 확인용 (막대를 끌어서 옮길 수 있음)')), view === 'tl' && /*#__PURE__*/React.createElement(Tetris, {
+    sb: sb,
+    me: me,
+    branch: branch
+  }), view === 'grid' && canEdit && picked && /*#__PURE__*/React.createElement("div", {
     className: "qpick"
   }, /*#__PURE__*/React.createElement("b", null, fmtT(picked.check_in), " ", picked.kind === 'stay' ? '숙박' : '대실', " · ", (picked.sale_product || {}).name, picked.guest_name ? ' · ' + picked.guest_name : ''), /*#__PURE__*/React.createElement("span", null, "초록 테두리 객실을 누르면 배정"), /*#__PURE__*/React.createElement("button", {
     className: "ghost xs",
     onClick: () => setPick(null)
   }, "취소")), flash && /*#__PURE__*/React.createElement("div", {
     className: "toast"
-  }, flash), /*#__PURE__*/React.createElement("div", {
+  }, flash), view === 'grid' && /*#__PURE__*/React.createElement("div", {
     className: "body"
   }, /*#__PURE__*/React.createElement("div", {
     className: "grid card"
@@ -1398,7 +1467,7 @@ function Board({
     const dim = filter !== 'all' && st.k !== filter || fit && !fit.ok;
     return /*#__PURE__*/React.createElement("button", {
       key: r.id,
-      className: 'room ' + st.k + (sel === r.id ? ' sel' : '') + (dim ? ' dim' : '') + (fit && fit.ok ? fit.warn ? ' fitwarn' : ' fit' : ''),
+      className: 'room ' + st.k + (sel === r.id ? ' sel' : '') + (dim ? ' dim' : '') + (fit && fit.ok ? fit.warn ? ' fitwarn' : ' fit' : '') + (recRoom[r.id] ? ' recd' : ''),
       style: {
         '--tier': TIER[r.room_type.tier - 1]
       },
@@ -1421,7 +1490,13 @@ function Board({
       className: "rs"
     }, st.label, st.r && ' ' + fmtT(st.r.check_in) + '~' + fmtT(st.r.check_out), st.next && ' · ' + fmtT(st.next.check_in) + ' 입실'), r.blocked && /*#__PURE__*/React.createElement("div", {
       className: "rb"
-    }, r.block_reason));
+    }, r.block_reason), (recRoom[r.id] || []).map(rc => {
+      const x = resOf(rc.id);
+      return x ? /*#__PURE__*/React.createElement("div", {
+        key: rc.id,
+        className: "rrec"
+      }, "추천 ", fmtT(x.check_in), " ", x.kind === 'stay' ? '숙박' : '대실') : null;
+    }));
   })))), !rooms.length && !err && /*#__PURE__*/React.createElement("div", {
     className: "muted pad"
   }, "불러오는 중…"), canEdit && queue.length > 0 && /*#__PURE__*/React.createElement("div", {
@@ -1430,9 +1505,43 @@ function Board({
     className: "fl qfl"
   }, "미배정", /*#__PURE__*/React.createElement("b", null, queue.length)), /*#__PURE__*/React.createElement("div", {
     className: "qcol"
+  }, recs && /*#__PURE__*/React.createElement("div", {
+    className: "brecs"
   }, /*#__PURE__*/React.createElement("div", {
+    className: "row"
+  }, /*#__PURE__*/React.createElement("b", {
+    className: "small"
+  }, "추천안 ", recs.filter(r => r.roomId).length, "건"), /*#__PURE__*/React.createElement("button", {
+    className: "xs",
+    disabled: rbusy || !recs.some(r => r.roomId),
+    onClick: () => applyRecs(recs.map(r => r.id))
+  }, "전체 확정"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    onClick: () => setRecs(null)
+  }, "닫기"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "점선 표시된 객실이 추천 자리")), /*#__PURE__*/React.createElement("div", {
+    className: "brlist"
+  }, recs.map(rc => {
+    const x = resOf(rc.id);
+    if (!x) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      key: rc.id,
+      className: 'brec' + (rc.roomId ? '' : ' none')
+    }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, fmtT(x.check_in), " ", (x.sale_product || {}).name || ''), x.guest_name ? ' · ' + x.guest_name : ''), /*#__PURE__*/React.createElement("span", {
+      className: "small"
+    }, rc.roomId ? /*#__PURE__*/React.createElement(React.Fragment, null, "→ ", /*#__PURE__*/React.createElement("b", null, rc.roomNo, "호"), " ", rc.why) : rc.why), rc.roomId && /*#__PURE__*/React.createElement("button", {
+      className: "xs",
+      disabled: rbusy,
+      onClick: () => applyRecs([rc.id])
+    }, "확정"));
+  }))), /*#__PURE__*/React.createElement("div", {
     className: "qsearch"
-  }, /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ai sm",
+    disabled: !queue.length,
+    onClick: runRecs
+  }, "추천 배치 (", queue.length, ")"), /*#__PURE__*/React.createElement("input", {
     value: qq,
     onChange: e => setQq(e.target.value),
     placeholder: "예약자·채널·상품·시간 검색"
@@ -12783,7 +12892,7 @@ const Ico = ({
 }, /*#__PURE__*/React.createElement("path", {
   d: d
 }));
-const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['mail', 'OTA 메일'], ['avail', '판매 잔여'], ['tet', '배정 테트리스'], ['close', '일 마감'], ['month', '월 결산']];
+const ALL_PAGES = [['board', '객실 현황'], ['resv', '예약리스트'], ['mail', 'OTA 메일'], ['avail', '판매 잔여'], ['close', '일 마감'], ['month', '월 결산']];
 const pagesFor = role => ALL_PAGES.filter(([k]) => (k !== 'month' || role !== 'field') && (!['mail', 'pull', 'avail'].includes(k) || role === 'master' || role === 'remote'));
 const FIELD_PAGES = [['ftoday', '오늘'], ['froom', '객실 상세'], ['ffac', '시설 관리'], ['finsp', '인스펙션'], ['fmaid', '메이드'], ['fled', '대장']];
 const WORK_PAGES = [['wclock', '출퇴근'], ['wsched', '근무표'], ['watt', '근태 현황'], ['wappr', '전자결재']];
