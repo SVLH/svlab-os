@@ -890,6 +890,14 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .respanel .rpf input,.respanel .rpf select{width:100%;min-width:0}
 .respanel .row{display:flex;gap:8px}
 .room .rg{font-size:12px;color:var(--text,#1F2937);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* 객실 신호 */
+.room .sigb{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.sg{font-size:10.5px;font-weight:700;line-height:1;padding:3px 5px;border-radius:5px;background:#EEF1F6;color:#4B5565;white-space:nowrap}
+.sg.ok{background:#E7F6EE;color:#1A7F4B}.sg.info{background:#EAF0FF;color:#2F5BD8}.sg.warn{background:#FFF3DC;color:#A15C00}.sg.bad{background:#FDE7E8;color:#C4262E}.sg.muted{background:#F1F2F4;color:#6B7280}
+.warnbar.sigbar{background:#FDE7E8;border-color:#F6C2C5;color:#9B1C22}
+.sigcur{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.sigcur .bad{color:#C4262E}
+.siglog{max-height:180px;overflow:auto;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:grid;gap:3px}
+.siglog span{display:inline-block;width:44px;color:#8A94A6}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1170,6 +1178,82 @@ function useCollectorIssues(sb, me, branchId) {
   }, [sb, me.id, me.role, branchId]);
   return v;
 }
+
+/* ───── 객실 신호 (야놀자 PMS 연동) ───── */
+const SIG_FIELD = {
+  key_state: '키',
+  key_user: '키 종류',
+  door: '문',
+  dnd: '방해금지',
+  mur: '청소요청',
+  emergency: '비상호출',
+  occ: '재실',
+  clean: '청소'
+};
+const SIG_VAL = {
+  KEY_IN: '꽂힘',
+  KEY_OUT: '빠짐',
+  CUSTOMER: '손님',
+  MAID: '청소',
+  INSPECTOR: '점검',
+  OPEN: '열림',
+  CLOSE: '닫힘',
+  true: '켜짐',
+  false: '꺼짐',
+  VACANCY: '공실',
+  OCCUPIED: '재실',
+  NC: '청소필요',
+  CR: '청소지시',
+  CP: '청소중',
+  CF: '청소완료',
+  IP: '점검중',
+  IF: '점검완료'
+};
+const sigV = v => v == null ? '-' : SIG_VAL[v] || v;
+function sigBadges(g, st) {
+  if (!g) return [];
+  const b = [],
+    busy = st.k === 'stay' || st.k === 'day';
+  if (g.emergency) b.push({
+    t: '비상호출',
+    c: 'bad'
+  });
+  if (g.key_state === 'KEY_IN') {
+    if (g.key_user === 'MAID') b.push({
+      t: '청소키',
+      c: 'info'
+    });else if (g.key_user === 'INSPECTOR') b.push({
+      t: '점검키',
+      c: 'info'
+    });else if (!busy && !st.blocked) b.push({
+      t: '손님키 · 예약 없음',
+      c: 'bad'
+    });else b.push({
+      t: '손님키',
+      c: 'ok'
+    });
+  } else if (g.key_state === 'KEY_OUT' && busy) b.push({
+    t: '키 빠짐',
+    c: 'warn'
+  });
+  if (g.door === 'OPEN') b.push({
+    t: '문 열림',
+    c: 'warn'
+  });
+  if (g.dnd) b.push({
+    t: 'DND',
+    c: 'info'
+  });
+  if (g.mur) b.push({
+    t: '청소요청',
+    c: 'warn'
+  });
+  if (!busy && ['NC', 'CR', 'CP', 'IP'].includes(g.clean)) b.push({
+    t: SIG_VAL[g.clean],
+    c: 'muted'
+  });
+  return b;
+}
 function Board({
   sb,
   me,
@@ -1186,6 +1270,8 @@ function Board({
   const [flash, setFlash] = useState('');
   const [detail, setDetail] = useState(null);
   const [edit, setEdit] = useState(null); // 예약 보기·수정 패널 (예약 id)
+  const [sig, setSig] = useState({}),
+    [pms, setPms] = useState(null); // 객실 신호 (PMS 연동 업장만)
   const issues = useCollectorIssues(sb, me, branch && branch.id);
   const [qq, setQq] = useState(''),
     [qk, setQk] = useState('all'); // 미배정 검색
@@ -1229,6 +1315,18 @@ function Board({
     setSel(null);
     load();
   }, [load]);
+  const loadSig = useCallback(async () => {
+    const [a, b] = await Promise.all([sb.from('room_signal').select('*').eq('branch_id', branch.id), sb.from('pms_map').select('ext_name,last_ok,last_try,error').eq('branch_id', branch.id)]);
+    if (!a.error) setSig(Object.fromEntries((a.data || []).map(x => [x.room_id, x])));
+    if (!b.error) setPms((b.data || [])[0] || null);
+  }, [sb, branch.id]);
+  useEffect(() => {
+    setSig({});
+    setPms(null);
+    loadSig();
+    const t = setInterval(loadSig, 30000);
+    return () => clearInterval(t);
+  }, [loadSig]);
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(t);
@@ -1397,7 +1495,22 @@ function Board({
     className: "warnbar collbar"
   }, /*#__PURE__*/React.createElement("b", null, "채널 수집 확인 필요"), " — ", issues.map(i => `${i.name} ${i.why} (마지막 ${agoK(i.last)})`).join(' · '), /*#__PURE__*/React.createElement("span", {
     className: "muted"
-  }, " · ", issues.some(i => i.kind === 'pull') ? '사무실 PC 크롬·확장 프로그램이 켜져 있는지, 파트너센터 로그인이 풀리지 않았는지 확인' : '메일 수집 스크립트 확인')), /*#__PURE__*/React.createElement("div", {
+  }, " · ", issues.some(i => i.kind === 'pull') ? '사무실 PC 크롬·확장 프로그램이 켜져 있는지, 파트너센터 로그인이 풀리지 않았는지 확인' : '메일 수집 스크립트 확인')), pms && (!pms.last_ok || now - new Date(pms.last_ok) > 5 * 60000) && /*#__PURE__*/React.createElement("div", {
+    className: "warnbar collbar"
+  }, /*#__PURE__*/React.createElement("b", null, "PMS 신호 멈춤"), " — 야놀자 PMS 마지막 수신 ", pms.last_ok ? agoK(pms.last_ok) : '없음', /*#__PURE__*/React.createElement("span", {
+    className: "muted"
+  }, " · PMS 탭이 열린 PC의 크롬·수집기·PMS 로그인 확인")), (() => {
+    const bad = rooms.filter(r => sigBadges(sig[r.id], {
+      ...states[r.id],
+      blocked: r.blocked
+    }).some(x => x.c === 'bad'));
+    return bad.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "warnbar sigbar"
+    }, /*#__PURE__*/React.createElement("b", null, "객실 신호 확인"), " — ", bad.map(r => `${r.room_no}호 ${sigBadges(sig[r.id], {
+      ...states[r.id],
+      blocked: r.blocked
+    }).filter(x => x.c === 'bad').map(x => x.t).join('·')}`).join(' / '));
+  })(), /*#__PURE__*/React.createElement("div", {
     className: "kpis"
   }, /*#__PURE__*/React.createElement("div", {
     className: "kpi occ"
@@ -1504,7 +1617,18 @@ function Board({
       className: "rt"
     }, r.room_type.name), /*#__PURE__*/React.createElement("div", {
       className: "rs"
-    }, st.label, st.r && ' ' + fmtT(st.r.check_in) + '~' + fmtT(st.r.check_out), st.next && ' · ' + fmtT(st.next.check_in) + ' 입실'), st.r && (st.r.guest_name || st.r.channel) && /*#__PURE__*/React.createElement("div", {
+    }, st.label, st.r && ' ' + fmtT(st.r.check_in) + '~' + fmtT(st.r.check_out), st.next && ' · ' + fmtT(st.next.check_in) + ' 입실'), sigBadges(sig[r.id], {
+      ...st,
+      blocked: r.blocked
+    }).length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "sigb"
+    }, sigBadges(sig[r.id], {
+      ...st,
+      blocked: r.blocked
+    }).map(x => /*#__PURE__*/React.createElement("span", {
+      key: x.t,
+      className: 'sg ' + x.c
+    }, x.t))), st.r && (st.r.guest_name || st.r.channel) && /*#__PURE__*/React.createElement("div", {
       className: "rg"
     }, st.r.guest_name || '이름 없음', st.r.channel && st.r.channel.name ? ' · ' + st.r.channel.name : ''), r.blocked && /*#__PURE__*/React.createElement("div", {
       className: "rb"
@@ -1618,7 +1742,9 @@ function Board({
     onSave: save,
     onClose: () => setSel(null),
     onDetail: () => setDetail(selRoom.id),
-    onRes: id => setEdit(id)
+    onRes: id => setEdit(id),
+    sb: sb,
+    sig: sig[selRoom.id]
   }), detail && /*#__PURE__*/React.createElement(RoomDetail, {
     sb: sb,
     me: me,
@@ -1811,8 +1937,22 @@ function Panel({
   onSave,
   onClose,
   onDetail,
-  onRes
+  onRes,
+  sb,
+  sig
 }) {
+  const [log, setLog] = useState(null);
+  useEffect(() => {
+    if (!sb || !sig) {
+      setLog(null);
+      return;
+    }
+    const from = new Date();
+    from.setHours(from.getHours() - 24);
+    sb.from('room_signal_log').select('at,field,from_v,to_v').eq('room_id', room.id).gte('at', from.toISOString()).order('at', {
+      ascending: false
+    }).limit(40).then(r => setLog(r.error ? [] : r.data || []));
+  }, [sb, room.id, sig && sig.updated_at]);
   const [memo, setMemo] = useState(room.memo || '');
   const [reason, setReason] = useState(room.block_reason || '');
   const [busy, setBusy] = useState(false);
@@ -1852,7 +1992,21 @@ function Panel({
   }, /*#__PURE__*/React.createElement("span", null, g.item), /*#__PURE__*/React.createElement("b", null, g.where)))), /*#__PURE__*/React.createElement("button", {
     className: "ghost sm pdet",
     onClick: onDetail
-  }, "객실 상세 · 사진 · 이력 →")), /*#__PURE__*/React.createElement("div", {
+  }, "객실 상세 · 사진 · 이력 →")), sig && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "sec"
+  }, "객실 신호 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "· 야놀자 PMS ", agoK(sig.updated_at))), /*#__PURE__*/React.createElement("div", {
+    className: "sigcur"
+  }, /*#__PURE__*/React.createElement("span", null, "키 ", /*#__PURE__*/React.createElement("b", null, sig.key_state === 'KEY_IN' ? '꽂힘 (' + sigV(sig.key_user) + ')' : sigV(sig.key_state))), /*#__PURE__*/React.createElement("span", null, "문 ", /*#__PURE__*/React.createElement("b", null, sigV(sig.door))), /*#__PURE__*/React.createElement("span", null, "청소 ", /*#__PURE__*/React.createElement("b", null, sigV(sig.clean))), sig.dnd && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "DND")), sig.mur && /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("b", null, "청소요청")), sig.emergency && /*#__PURE__*/React.createElement("span", {
+    className: "bad"
+  }, /*#__PURE__*/React.createElement("b", null, "비상호출"))), log && log.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "siglog"
+  }, log.filter(x => x.field !== 'occ').map((x, i) => /*#__PURE__*/React.createElement("div", {
+    key: i
+  }, /*#__PURE__*/React.createElement("span", null, fmtT(x.at)), SIG_FIELD[x.field] || x.field, " ", sigV(x.from_v), " → ", /*#__PURE__*/React.createElement("b", null, sigV(x.to_v))))), log && log.length === 0 && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "최근 24시간 변경 없음")), /*#__PURE__*/React.createElement("div", {
     className: "sec"
   }, "오늘 예약"), resv.length ? resv.sort((a, b) => new Date(a.check_in) - new Date(b.check_in)).map(r => /*#__PURE__*/React.createElement("button", {
     key: r.id,
