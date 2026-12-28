@@ -974,6 +974,31 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .ttlb.done{opacity:.35}.ttlb.over{box-shadow:0 0 0 2px var(--red)}
 .ttle{text-align:left}
 @media (max-width:900px){.tfields{grid-template-columns:1fr 1fr}.tcd{min-height:64px}.tcc{font-size:10.5px}.sphead{flex-wrap:wrap}.sphead .tview{margin-left:0}.nbpop{position:fixed;right:12px;left:12px;top:60px;width:auto}}
+/* ───── 업무툴 2차-2: 노션식 문서 ───── */
+.wq{margin:2px 4px 6px;font-size:13px;padding:7px 10px}
+.wst{font-size:11px;font-weight:700;color:#9AA7BA;padding:12px 10px 4px}
+.wic{flex:none;width:20px;text-align:center;font-size:14px}.wic.lg{width:auto;font-size:30px;margin-right:10px;vertical-align:-3px}
+.wnt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;flex-direction:column}.wnt em{font-style:normal;font-size:11px;color:var(--sub);font-weight:500}
+.wnode.sm{font-size:12.5px;padding:5px 10px}
+.wtb{display:flex;flex-wrap:wrap;gap:4px}.wtb button{padding:4px 9px;font-size:12px;font-weight:600}
+.wtrow{display:flex;gap:6px}.wtrow input{flex:1}.wicsel{width:62px;flex:none;font-size:16px;padding:6px}
+.wtpl{display:flex;flex-direction:column;gap:12px}.wtpl h3{margin:0;font-size:17px}
+.wtplg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wtpli{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink)}
+.wtpli:hover{border-color:var(--blue);background:#F7FAFF}.wtpli span{font-size:24px}.wtpli b{font-size:14px}.wtpli em{font-style:normal;font-size:11.5px;color:var(--sub);line-height:1.4}
+.wrevbar{display:flex;align-items:center;gap:8px;background:#FFF7E6;border:1px solid #F5DDA8;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;color:#7A5200}.wrevbar .grow{flex:1}
+.wrevs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.wrevs a{display:flex;flex-direction:column;padding:6px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:12px}.wrevs a em{font-style:normal;color:var(--sub);font-size:11px}
+.wrevs a.on,.wrevs a:hover{border-color:var(--amber);background:#FFF9EE}
+.wback{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line2);padding-top:10px;margin-top:8px}
+.wback a{font-size:12.5px;font-weight:600;background:var(--bg);border-radius:8px;padding:4px 9px;cursor:pointer;color:var(--ink)}
+.wlink{color:var(--blue);font-weight:600;background:var(--blue-s);border-radius:5px;padding:0 5px;cursor:pointer}.wlink:hover{text-decoration:underline}
+.mdtw{overflow-x:auto;margin:8px 0}
+.mdt{border-collapse:collapse;font-size:13.5px;min-width:60%}.mdt th,.mdt td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.mdt th{background:#F6F8FC;font-weight:700;font-size:12.5px;color:#41506A}
+.mdc{display:flex;gap:10px;background:#F4F8FF;border-radius:10px;padding:10px 14px;margin:8px 0}.mdc.warn{background:#FFF4F2}
+.mdci{font-size:18px;line-height:1.5}.mdc p{margin:2px 0}
+@media (max-width:900px){.wtplg{grid-template-columns:1fr 1fr}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -9988,11 +10013,12 @@ const Av = ({
 }, (n || '?').slice(0, 1));
 
 /* 간단 마크다운 (제목·목록·체크·굵게·코드·링크·구분선) — HTML 삽입 없이 React 요소로 */
-function mdInline(s, k = 0) {
+function mdInline(s, k = 0, o = {}) {
   const out = [];
   let rest = s,
     i = 0;
-  const re = /(\*\*([^*]+)\*\*)|(`([^`]+)`)|(\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/;
+  const re = /(\*\*([^*]+)\*\*)|(`([^`]+)`)|(\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))|(\[\[([^\]]{1,80})\]\])|(~~([^~]+)~~)|(@[^\s@,.!?|]{1,20})/;
+  const names = o.people ? new Set(o.people.map(p => p.name)) : null;
   while (rest) {
     const m = rest.match(re);
     if (!m) {
@@ -10004,7 +10030,19 @@ function mdInline(s, k = 0) {
       key: k + '-' + i++
     }, m[2]));else if (m[3]) out.push(/*#__PURE__*/React.createElement("code", {
       key: k + '-' + i++
-    }, m[4]));else out.push(/*#__PURE__*/React.createElement("a", {
+    }, m[4]));else if (m[8]) out.push(o.onLink ? /*#__PURE__*/React.createElement("a", {
+      key: k + '-' + i++,
+      className: "wlink",
+      onClick: () => o.onLink(m[9])
+    }, m[9]) : /*#__PURE__*/React.createElement("span", {
+      key: k + '-' + i++,
+      className: "wlink"
+    }, m[9]));else if (m[10]) out.push(/*#__PURE__*/React.createElement("s", {
+      key: k + '-' + i++
+    }, m[11]));else if (m[12]) out.push(names && names.has(m[12].slice(1)) ? /*#__PURE__*/React.createElement("span", {
+      key: k + '-' + i++,
+      className: "mtn"
+    }, m[12]) : m[12]);else out.push(/*#__PURE__*/React.createElement("a", {
       key: k + '-' + i++,
       href: m[7],
       target: "_blank",
@@ -10015,13 +10053,60 @@ function mdInline(s, k = 0) {
   return out;
 }
 function Md({
-  text
+  text,
+  onLink,
+  people
 }) {
   const lines = (text || '').split('\n');
   const out = [];
   let list = null,
-    k = 0;
+    k = 0,
+    tbl = null,
+    cal = null;
+  const O = {
+    onLink,
+    people
+  };
+  const mdInline0 = mdInline;
+  const mdIn = (t, i) => mdInline0(t, i, O);
+  const flushT = () => {
+    if (tbl) {
+      const rows = tbl.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()));
+      const head = tbl.length > 1 && /^\s*\|?\s*:?-{2,}/.test(tbl[1]);
+      const body = head ? rows.slice(1) : rows;
+      out.push(/*#__PURE__*/React.createElement("div", {
+        key: 't' + k++,
+        className: "mdtw"
+      }, /*#__PURE__*/React.createElement("table", {
+        className: "mdt"
+      }, head && /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, rows[0].map((c, j) => /*#__PURE__*/React.createElement("th", {
+        key: j
+      }, mdIn(c, 'h' + j))))), /*#__PURE__*/React.createElement("tbody", null, body.map((r, x) => /*#__PURE__*/React.createElement("tr", {
+        key: x
+      }, r.map((c, j) => /*#__PURE__*/React.createElement("td", {
+        key: j
+      }, mdIn(c, x + '-' + j)))))))));
+      tbl = null;
+    }
+  };
+  const flushC = () => {
+    if (cal) {
+      const t = cal.join('\n');
+      const m = t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
+      out.push(/*#__PURE__*/React.createElement("div", {
+        key: 'c' + k++,
+        className: 'mdc' + (m && /🚨|⚠/.test(m[1]) ? ' warn' : '')
+      }, m ? /*#__PURE__*/React.createElement("span", {
+        className: "mdci"
+      }, m[1]) : null, /*#__PURE__*/React.createElement("div", null, (m ? t.slice(m[0].length) : t).split('\n').map((x, j) => /*#__PURE__*/React.createElement("p", {
+        key: j
+      }, mdIn(x, 'c' + j))))));
+      cal = null;
+    }
+  };
   const flush = () => {
+    flushT();
+    flushC();
     if (list) {
       out.push(list.t === 'ol' ? /*#__PURE__*/React.createElement("ol", {
         key: 'l' + k++
@@ -10034,12 +10119,29 @@ function Md({
   };
   lines.forEach((ln, i) => {
     let m;
+    if (/^\s*\|.*\|\s*$/.test(ln)) {
+      if (!tbl) {
+        flush();
+        tbl = [];
+      }
+      tbl.push(ln);
+      return;
+    }
+    if (m = ln.match(/^>\s?(.*)/)) {
+      if (!cal) {
+        flush();
+        cal = [];
+      }
+      cal.push(m[1]);
+      return;
+    }
+    if (tbl || cal) flush();
     if (m = ln.match(/^(#{1,3})\s+(.*)/)) {
       flush();
       const H = 'h' + (m[1].length + 1);
       out.push(React.createElement(H, {
         key: i
-      }, mdInline(m[2], i)));
+      }, mdIn(m[2], i)));
     } else if (/^---+\s*$/.test(ln)) {
       flush();
       out.push(/*#__PURE__*/React.createElement("hr", {
@@ -10057,7 +10159,7 @@ function Md({
       list.items.push(/*#__PURE__*/React.createElement("li", {
         key: i,
         className: m[1].trim() ? 'on' : ''
-      }, /*#__PURE__*/React.createElement("i", null, m[1].trim() ? '✓' : ''), mdInline(m[2], i)));
+      }, /*#__PURE__*/React.createElement("i", null, m[1].trim() ? '✓' : ''), mdIn(m[2], i)));
     } else if (m = ln.match(/^\s*[-*]\s+(.*)/)) {
       if (!list || list.t !== 'ul') {
         flush();
@@ -10068,7 +10170,7 @@ function Md({
       }
       list.items.push(/*#__PURE__*/React.createElement("li", {
         key: i
-      }, mdInline(m[1], i)));
+      }, mdIn(m[1], i)));
     } else if (m = ln.match(/^\s*\d+[.)]\s+(.*)/)) {
       if (!list || list.t !== 'ol') {
         flush();
@@ -10079,12 +10181,12 @@ function Md({
       }
       list.items.push(/*#__PURE__*/React.createElement("li", {
         key: i
-      }, mdInline(m[1], i)));
+      }, mdIn(m[1], i)));
     } else if (!ln.trim()) flush();else {
       flush();
       out.push(/*#__PURE__*/React.createElement("p", {
         key: i
-      }, mdInline(ln, i)));
+      }, mdIn(ln, i)));
     }
   });
   flush();
@@ -11853,6 +11955,76 @@ function ToolPost({
 }
 
 /* ───── 위키 ───── */
+/* ───── 위키 (노션식 문서) ───── */
+const WIKI_TPL = [{
+  k: 'blank',
+  n: '빈 문서',
+  i: '📄',
+  b: ''
+}, {
+  k: 'sop',
+  n: 'SOP·매뉴얼',
+  i: '📋',
+  b: '> 💡 이 문서의 목적 한 줄\n\n## 언제\n- \n\n## 순서\n1. \n2. \n3. \n\n## 체크\n- [ ] \n- [ ] \n\n## 주의\n- \n\n## 관련 문서\n- [[ ]]'
+}, {
+  k: 'meet',
+  n: '회의록',
+  i: '🗒️',
+  b: `## 회의 정보\n| 항목 | 내용 |\n| --- | --- |\n| 일시 | ${'{오늘}'} |\n| 참석 | @ |\n| 장소 |  |\n\n## 안건\n1. \n\n## 논의\n- \n\n## 결정\n- \n\n## 할 일\n| 할 일 | 담당 | 기한 |\n| --- | --- | --- |\n|  | @ |  |`
+}, {
+  k: 'handover',
+  n: '업장 인수인계',
+  i: '🔑',
+  b: '## 업장 기본\n| 항목 | 내용 |\n| --- | --- |\n| 객실 수 |  |\n| PMS |  |\n| 비밀번호 보관 위치 | (비밀번호는 적지 말 것) |\n\n## 매일 할 일\n- [ ] \n\n## 거래처 연락처\n| 업체 | 담당 | 연락처 |\n| --- | --- | --- |\n|  |  |  |\n\n> ⚠️ 특이사항\n\n## 진행 중인 일\n- '
+}, {
+  k: 'incident',
+  n: '장애·클레임 보고',
+  i: '🚨',
+  b: '> 🚨 한 줄 요약\n\n## 경위\n| 시각 | 내용 |\n| --- | --- |\n|  |  |\n\n## 원인\n- \n\n## 조치\n- \n\n## 재발 방지\n- [ ] '
+}, {
+  k: 'check',
+  n: '점검 체크리스트',
+  i: '✅',
+  b: '## 점검 범위\n- \n\n## 항목\n- [ ] \n- [ ] \n- [ ] \n\n## 이상 발견 시\n1. 업무 보드에 등록\n2. 담당자 @멘션'
+}];
+const WIKI_ICONS = ['📄', '📋', '🗒️', '🔑', '🚨', '✅', '🧹', '🛏️', '💰', '📞', '🏨', '⚙️', '📦', '🎯'];
+const tplBody = b => b.replace('{오늘}', todayK());
+function WikiToolbar({
+  taRef,
+  setBody
+}) {
+  const ins = (pre, suf = '', ph = '') => {
+    const ta = taRef.current;
+    if (!ta) return;
+    const s = ta.selectionStart,
+      e = ta.selectionEnd,
+      v = ta.value;
+    const sel = v.slice(s, e) || ph;
+    const atLine = s === 0 || v[s - 1] === '\n';
+    const p = pre.startsWith('\n') && atLine ? pre.slice(1) : pre;
+    const nv = v.slice(0, s) + p + sel + suf + v.slice(e);
+    ta.focus();
+    setBody(nv);
+    const a = s + p.length,
+      b = a + sel.length;
+    requestAnimationFrame(() => {
+      ta.focus();
+      ta.setSelectionRange(a, b);
+    });
+  };
+  const B = [['H2', () => ins('\n## ', '', '소제목')], ['H3', () => ins('\n### ', '', '작은 제목')], ['굵게', () => ins('**', '**', '굵은 글씨')], ['취소선', () => ins('~~', '~~', '지운 글씨')], ['• 목록', () => ins('\n- ', '', '항목')], ['1. 번호', () => ins('\n1. ', '', '항목')], ['☑ 체크', () => ins('\n- [ ] ', '', '할 일')], ['표', () => ins('\n| 항목 | 내용 |\n| --- | --- |\n|  |  |\n', '')], ['💡 강조', () => ins('\n> 💡 ', '', '강조할 내용')], ['[[링크]]', () => ins('[[', ']]', '문서 제목')], ['구분선', () => ins('\n---\n', '')]];
+  return /*#__PURE__*/React.createElement("div", {
+    className: "wtb"
+  }, B.map(([l, f]) => /*#__PURE__*/React.createElement("button", {
+    key: l,
+    type: "button",
+    className: "ghost sm",
+    onMouseDown: e => {
+      e.preventDefault();
+      f();
+    }
+  }, l)));
+}
 function ToolWiki({
   sb,
   me
@@ -11864,8 +12036,14 @@ function ToolWiki({
   const [cur, setCur] = useState(null);
   const [ed, setEd] = useState(null);
   const [open, setOpen] = useState({});
+  const [q, setQ] = useState('');
+  const [tpl, setTpl] = useState(null);
+  const [revs, setRevs] = useState(null);
+  const [revSel, setRevSel] = useState(null);
   const [toast, setToast] = useToast();
   const canEdit = isMgr(me);
+  const people = usePeople(sb);
+  const taRef = useRef(null);
   const load = useCallback(async () => {
     const r = await sb.from('tool_wiki').select('*').order('sort');
     setPages((r.data || []).slice().sort((a, b) => a.sort - b.sort));
@@ -11873,9 +12051,17 @@ function ToolWiki({
   useEffect(() => {
     load();
   }, [load]);
+  useToolOpen('wiki', id => {
+    setCur(id);
+    setEd(null);
+  });
   useEffect(() => {
-    if (pages && !cur && pages.length) setCur(pages.find(p => !p.parent_id).id);
+    if (pages && !cur && pages.length) setCur((pages.find(p => !p.parent_id) || pages[0]).id);
   }, [pages]);
+  useEffect(() => {
+    setRevs(null);
+    setRevSel(null);
+  }, [cur]);
   if (!pages || !B) return /*#__PURE__*/React.createElement("div", {
     className: "muted pad"
   }, "불러오는 중…");
@@ -11889,6 +12075,39 @@ function ToolWiki({
       x = pages.find(y => y.id === x.parent_id);
     }
     return xs;
+  };
+  const ql = q.trim().toLowerCase();
+  const hits = ql ? pages.filter(p => (p.title + ' ' + (p.body || '')).toLowerCase().includes(ql)) : null;
+  const byTitle = t => pages.find(p => p.title.trim() === t.trim());
+  const go = t => {
+    const p = byTitle(t);
+    if (p) {
+      setCur(p.id);
+      setEd(null);
+      setQ('');
+    } else if (canEdit) startNew({
+      title: t.trim(),
+      parent_id: P ? P.id : null,
+      space_id: P ? P.space_id || '' : ''
+    });else setToast('없는 문서');
+  };
+  const backlinks = P ? pages.filter(p => p.id !== P.id && (p.body || '').includes('[[' + P.title + ']]')) : [];
+  const recent = pages.slice().sort((a, b) => a.updated_at < b.updated_at ? 1 : -1).slice(0, 5);
+  const startNew = base => setTpl({
+    title: '',
+    space_id: '',
+    parent_id: null,
+    ...base
+  });
+  const pick = t => {
+    setEd({
+      title: tpl.title || '',
+      body: tplBody(t.b),
+      icon: t.i,
+      space_id: tpl.space_id || '',
+      parent_id: tpl.parent_id || null
+    });
+    setTpl(null);
   };
   const Node = ({
     p,
@@ -11916,7 +12135,11 @@ function ToolWiki({
       }
     }, op ? '▾' : '▸') : /*#__PURE__*/React.createElement("span", {
       className: "wtg"
-    }), p.title), op && ks.map(k => /*#__PURE__*/React.createElement(Node, {
+    }), /*#__PURE__*/React.createElement("span", {
+      className: "wic"
+    }, p.icon || '📄'), /*#__PURE__*/React.createElement("span", {
+      className: "wnt"
+    }, p.title)), op && ks.map(k => /*#__PURE__*/React.createElement(Node, {
       key: k.id,
       p: k,
       lv: lv + 1
@@ -11924,9 +12147,11 @@ function ToolWiki({
   };
   const save = async () => {
     if (!ed.title.trim()) return setToast('제목 입력');
+    if (pages.some(p => p.id !== ed.id && p.title.trim() === ed.title.trim())) return setToast('같은 제목 문서가 이미 있음 — [[링크]] 구분을 위해 다른 제목으로');
     const p = {
       title: ed.title.trim(),
       body: ed.body || null,
+      icon: ed.icon || null,
       space_id: ed.space_id || null,
       parent_id: ed.parent_id || null
     };
@@ -11946,6 +12171,40 @@ function ToolWiki({
     setCur(null);
     load();
   };
+  const move = async d => {
+    const sib = kids(P.parent_id || null);
+    const i = sib.findIndex(x => x.id === P.id),
+      j = i + d;
+    if (j < 0 || j >= sib.length) return;
+    const a = sib[i],
+      b = sib[j];
+    await sb.from('tool_wiki').update({
+      sort: b.sort
+    }).eq('id', a.id);
+    await sb.from('tool_wiki').update({
+      sort: a.sort
+    }).eq('id', b.id);
+    load();
+  };
+  const loadRevs = async () => {
+    const r = await sb.from('tool_wiki_rev').select('*').eq('wiki_id', P.id).order('created_at', {
+      ascending: false
+    }).limit(50);
+    setRevs((r.data || []).slice().sort((a, b) => a.created_at < b.created_at ? 1 : -1));
+  };
+  const restore = async v => {
+    const r = await sb.from('tool_wiki').update({
+      title: v.title,
+      body: v.body,
+      icon: v.icon
+    }).eq('id', P.id);
+    if (r.error) return setToast(r.error.message);
+    setToast('이 버전으로 되돌림 (지금 내용은 이력에 남음)');
+    setRevSel(null);
+    setRevs(null);
+    load();
+  };
+  const shown = revSel || P;
   return /*#__PURE__*/React.createElement("div", {
     className: "twiki"
   }, /*#__PURE__*/React.createElement("div", {
@@ -11954,34 +12213,87 @@ function ToolWiki({
     className: "wth"
   }, /*#__PURE__*/React.createElement("b", null, "문서"), canEdit && /*#__PURE__*/React.createElement("a", {
     className: "link",
-    onClick: () => setEd({
-      title: '',
-      body: '',
-      space_id: '',
-      parent_id: null
-    })
-  }, "+ 새 문서")), kids(null).map(p => /*#__PURE__*/React.createElement(Node, {
+    onClick: () => startNew({})
+  }, "+ 새 문서")), /*#__PURE__*/React.createElement("input", {
+    className: "wq",
+    value: q,
+    placeholder: "문서 검색 (제목·본문)",
+    onChange: e => setQ(e.target.value)
+  }), hits ? /*#__PURE__*/React.createElement(React.Fragment, null, hits.map(p => /*#__PURE__*/React.createElement("div", {
+    key: p.id,
+    className: 'wnode' + (cur === p.id ? ' on' : ''),
+    onClick: () => {
+      setCur(p.id);
+      setEd(null);
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "wic"
+  }, p.icon || '📄'), /*#__PURE__*/React.createElement("span", {
+    className: "wnt"
+  }, p.title, /*#__PURE__*/React.createElement("em", null, path(p).slice(0, -1).map(x => x.title).join(' / '))))), !hits.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small pad8"
+  }, "검색 결과 없음")) : /*#__PURE__*/React.createElement(React.Fragment, null, kids(null).map(p => /*#__PURE__*/React.createElement(Node, {
     key: p.id,
     p: p,
     lv: 0
-  })), !pages.length && /*#__PURE__*/React.createElement("div", {
+  })), pages.length > 3 && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "wst"
+  }, "최근 수정"), recent.map(p => /*#__PURE__*/React.createElement("div", {
+    key: 'r' + p.id,
+    className: "wnode sm",
+    onClick: () => {
+      setCur(p.id);
+      setEd(null);
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "wic"
+  }, p.icon || '📄'), /*#__PURE__*/React.createElement("span", {
+    className: "wnt"
+  }, p.title, /*#__PURE__*/React.createElement("em", null, ago(p.updated_at))))))), !pages.length && /*#__PURE__*/React.createElement("div", {
     className: "muted small pad8"
   }, canEdit ? '첫 문서를 만들어 SOP·매뉴얼을 정리' : '아직 문서 없음')), /*#__PURE__*/React.createElement("div", {
     className: "card wpage"
-  }, ed ? /*#__PURE__*/React.createElement("div", {
+  }, tpl ? /*#__PURE__*/React.createElement("div", {
+    className: "wtpl"
+  }, /*#__PURE__*/React.createElement("h3", null, "어떤 문서를 만들까요?"), tpl.title && /*#__PURE__*/React.createElement("div", {
+    className: "muted small"
+  }, "제목: ", tpl.title), /*#__PURE__*/React.createElement("div", {
+    className: "wtplg"
+  }, WIKI_TPL.map(t => /*#__PURE__*/React.createElement("a", {
+    key: t.k,
+    className: "wtpli",
+    onClick: () => pick(t)
+  }, /*#__PURE__*/React.createElement("span", null, t.i), /*#__PURE__*/React.createElement("b", null, t.n), /*#__PURE__*/React.createElement("em", null, t.b ? t.b.split('\n').filter(x => /^##? /.test(x)).map(x => x.replace(/^#+ /, '')).slice(0, 4).join(' · ') : '처음부터 쓰기')))), /*#__PURE__*/React.createElement("div", {
+    className: "aact flat"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    onClick: () => setTpl(null)
+  }, "취소"))) : ed ? /*#__PURE__*/React.createElement("div", {
     className: "wed"
   }, /*#__PURE__*/React.createElement("div", {
     className: "egrid"
   }, /*#__PURE__*/React.createElement("label", {
     className: "g2"
-  }, "제목", /*#__PURE__*/React.createElement("input", {
+  }, "제목", /*#__PURE__*/React.createElement("div", {
+    className: "wtrow"
+  }, /*#__PURE__*/React.createElement("select", {
+    className: "wicsel",
+    value: ed.icon || '📄',
+    onChange: e => setEd({
+      ...ed,
+      icon: e.target.value
+    })
+  }, WIKI_ICONS.map(i => /*#__PURE__*/React.createElement("option", {
+    key: i,
+    value: i
+  }, i))), /*#__PURE__*/React.createElement("input", {
     value: ed.title,
     placeholder: "체크인 SOP",
     onChange: e => setEd({
       ...ed,
       title: e.target.value
     })
-  })), /*#__PURE__*/React.createElement("label", null, "위치", /*#__PURE__*/React.createElement("select", {
+  }))), /*#__PURE__*/React.createElement("label", null, "위치", /*#__PURE__*/React.createElement("select", {
     value: ed.parent_id || '',
     onChange: e => setEd({
       ...ed,
@@ -11989,7 +12301,7 @@ function ToolWiki({
     })
   }, /*#__PURE__*/React.createElement("option", {
     value: ""
-  }, "최상위"), pages.filter(p => p.id !== ed.id).map(p => /*#__PURE__*/React.createElement("option", {
+  }, "최상위"), pages.filter(p => p.id !== ed.id && !path(p).some(x => x.id === ed.id)).map(p => /*#__PURE__*/React.createElement("option", {
     key: p.id,
     value: p.id
   }, path(p).map(x => x.title).join(' / '))))), /*#__PURE__*/React.createElement("label", null, "공개 범위", /*#__PURE__*/React.createElement("select", {
@@ -12003,24 +12315,35 @@ function ToolWiki({
   }, "전사"), B.spaces.filter(s => !s.archived).map(s => /*#__PURE__*/React.createElement("option", {
     key: s.id,
     value: s.id
-  }, s.name, "만"))))), /*#__PURE__*/React.createElement("div", {
+  }, s.name, "만"))))), /*#__PURE__*/React.createElement(WikiToolbar, {
+    taRef: taRef,
+    setBody: v => setEd(e => ({
+      ...e,
+      body: v
+    }))
+  }), /*#__PURE__*/React.createElement("div", {
     className: "wsplit"
   }, /*#__PURE__*/React.createElement("textarea", {
+    ref: taRef,
     value: ed.body || '',
-    placeholder: '## 순서\n1. 예약 확인\n2. 신분 확인\n- [ ] 키 발급\n**주의** 미성년자 투숙 불가',
+    placeholder: '## 순서\n1. 예약 확인\n- [ ] 키 발급\n| 항목 | 내용 |\n| --- | --- |\n> 💡 강조\n[[다른 문서 제목]]',
     onChange: e => setEd({
       ...ed,
       body: e.target.value
     })
   }), /*#__PURE__*/React.createElement("div", {
     className: "wprev"
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "muted small"
-  }, "미리보기"), /*#__PURE__*/React.createElement(Md, {
-    text: ed.body
+  }, /*#__PURE__*/React.createElement(Md, {
+    text: ed.body,
+    onLink: t => setToast(byTitle(t) ? `'${t}' 문서로 연결됨` : `'${t}' 문서 없음 — 저장 후 누르면 새로 만듦`),
+    people: people
   }))), /*#__PURE__*/React.createElement("div", {
     className: "aact flat"
-  }, /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "[[문서 제목]]으로 다른 문서 연결 · @이름 강조"), /*#__PURE__*/React.createElement("span", {
+    className: "grow"
+  }), /*#__PURE__*/React.createElement("button", {
     className: "ghost",
     onClick: () => setEd(null)
   }, "취소"), /*#__PURE__*/React.createElement("button", {
@@ -12033,38 +12356,74 @@ function ToolWiki({
     onClick: () => setCur(x.id)
   }, x.title))), P.space_id && /*#__PURE__*/React.createElement("span", {
     className: "tag"
-  }, (B.spaces.find(s => s.id === P.space_id) || {}).name, "만")), /*#__PURE__*/React.createElement("h1", {
+  }, (B.spaces.find(s => s.id === P.space_id) || {}).name, "만")), revSel && /*#__PURE__*/React.createElement("div", {
+    className: "wrevbar"
+  }, "🕘 ", fmtDT(revSel.edited_at), " ", revSel.edited_name, " 버전 보는 중", /*#__PURE__*/React.createElement("span", {
+    className: "grow"
+  }), canEdit && /*#__PURE__*/React.createElement("button", {
+    className: "sm",
+    onClick: () => restore(revSel)
+  }, "이 버전으로 되돌리기"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => setRevSel(null)
+  }, "현재 버전")), /*#__PURE__*/React.createElement("h1", {
     className: "wtitle"
-  }, P.title), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "wic lg"
+  }, shown.icon || '📄'), shown.title), /*#__PURE__*/React.createElement("div", {
     className: "muted small"
-  }, P.updated_name, " · ", fmtDT(P.updated_at), " 수정"), /*#__PURE__*/React.createElement(Md, {
-    text: P.body
-  }), /*#__PURE__*/React.createElement(Files, {
+  }, P.updated_name, " · ", fmtDT(P.updated_at), " 수정 · ", /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => revs ? setRevs(null) : loadRevs()
+  }, revs ? '이력 닫기' : '수정 이력')), revs && /*#__PURE__*/React.createElement("div", {
+    className: "wrevs"
+  }, revs.map(v => /*#__PURE__*/React.createElement("a", {
+    key: v.id,
+    className: revSel && revSel.id === v.id ? 'on' : '',
+    onClick: () => setRevSel(v)
+  }, /*#__PURE__*/React.createElement("b", null, fmtDT(v.edited_at)), /*#__PURE__*/React.createElement("em", null, v.edited_name, " · ", (v.body || '').length, "자"))), !revs.length && /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "이전 버전 없음 (수정하면 바뀌기 전 내용이 여기 쌓임)")), /*#__PURE__*/React.createElement(Md, {
+    text: shown.body,
+    onLink: go,
+    people: people
+  }), !revSel && /*#__PURE__*/React.createElement(Files, {
     key: P.id,
     sb: sb,
     me: me,
     kind: "wiki",
     id: P.id,
     canAdd: canEdit
-  }), canEdit && /*#__PURE__*/React.createElement("div", {
+  }), backlinks.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "wback"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "이 문서를 링크한 문서"), backlinks.map(b => /*#__PURE__*/React.createElement("a", {
+    key: b.id,
+    onClick: () => setCur(b.id)
+  }, b.icon || '📄', " ", b.title))), canEdit && !revSel && /*#__PURE__*/React.createElement("div", {
     className: "aact flat"
   }, /*#__PURE__*/React.createElement("a", {
     className: "link",
-    onClick: () => setEd({
-      title: '',
-      body: '',
+    onClick: () => startNew({
       space_id: P.space_id || '',
       parent_id: P.id
     })
-  }, "+ 하위 문서"), /*#__PURE__*/React.createElement("span", {
+  }, "+ 하위 문서"), /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => move(-1)
+  }, "↑"), /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: () => move(1)
+  }, "↓"), /*#__PURE__*/React.createElement("span", {
     className: "grow"
   }), me.role === 'master' && /*#__PURE__*/React.createElement("button", {
     className: "ghost",
     onClick: del
   }, "삭제"), /*#__PURE__*/React.createElement("button", {
-    className: "ghost",
     onClick: () => setEd({
-      ...P
+      ...P,
+      space_id: P.space_id || ''
     })
   }, "편집"))) : /*#__PURE__*/React.createElement("div", {
     className: "muted pad"
