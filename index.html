@@ -898,6 +898,82 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .sigcur{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}.sigcur .bad{color:#C4262E}
 .siglog{max-height:180px;overflow:auto;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:grid;gap:3px}
 .siglog span{display:inline-block;width:44px;color:#8A94A6}
+/* ───── 업무툴 2차: 보기·체크리스트·첨부·알림·멘션 ───── */
+.tfields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sphead .tview{margin-left:auto;padding:3px}.sphead .tview button{padding:6px 12px;white-space:nowrap}
+.trep{font-size:12px;font-weight:800;color:var(--purple);font-style:normal;margin-left:4px}
+.tcn.ok{color:var(--green);font-weight:700}
+.trepnote{font-size:12.5px;color:var(--purple);background:#F2F0FF;border-radius:10px;padding:8px 12px;font-weight:600}
+.tck{display:flex;flex-direction:column;gap:2px}
+.tckbar{position:relative;height:6px;background:var(--line2);border-radius:4px;margin:2px 34px 8px 0}.tckbar i{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:4px;transition:width .2s}
+.tckbar em{position:absolute;right:-34px;top:-6px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--sub)}
+.tcki{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:8px;font-size:13.5px}.tcki:hover{background:var(--bg)}
+.tcki input{width:16px;height:16px;flex:none;accent-color:var(--green);margin:0}.tcki span{flex:1}.tcki.on span{color:var(--sub);text-decoration:line-through}
+.tcki .del{font-size:11px;color:#B4BFCE;cursor:pointer;visibility:hidden}.tcki:hover .del{visibility:visible}
+.tckadd{border-style:dashed;font-size:13px;padding:7px 10px;margin-top:4px}
+.tfiles{display:flex;flex-direction:column;gap:6px}
+.tfimg{display:flex;flex-wrap:wrap;gap:8px}
+.tfth{position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.tfth img{width:100%;height:100%;object-fit:cover;display:block}.tfth a:first-child{display:block;width:100%;height:100%}
+.tfth .del{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(15,27,45,.65);color:#fff;font-size:11px;display:grid;place-items:center;cursor:pointer}
+.tfdoc{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.tfdoc a{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.tfdoc a:hover{color:var(--blue)}
+.tfdoc em{font-style:normal;font-size:11.5px;color:var(--sub);white-space:nowrap;margin-left:auto}.tfdoc .del{color:#B4BFCE;cursor:pointer;font-size:11px}
+.tfic{flex:none;font-size:10px;font-weight:800;color:var(--blue);background:var(--blue-s);border-radius:6px;padding:4px 5px;min-width:34px;text-align:center}
+.tfadd{align-self:flex-start;font-size:12.5px;font-weight:600;color:var(--blue);border:1px dashed #BFD0F5;border-radius:9px;padding:7px 12px;cursor:pointer;flex-direction:row}
+.tfadd input{display:none}.tfadd.busy{color:var(--sub);cursor:wait}
+.mtwrap{position:relative;flex:1;min-width:0}.mtwrap>input,.mtwrap>textarea{width:100%}
+.mtpop{position:absolute;left:0;bottom:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);min-width:200px;padding:4px;display:flex;flex-direction:column}
+.mtwrap>textarea+.mtpop{bottom:auto;top:calc(100% + 4px)}
+.mtpop a{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:600}.mtpop a em{font-style:normal;font-size:11px;color:var(--sub);margin-left:auto;font-weight:500}
+.mtpop a.on,.mtpop a:hover{background:var(--blue-s)}
+.mtn{color:var(--blue);font-weight:700;background:var(--blue-s);border-radius:4px;padding:0 3px}
+.nbell{position:relative}
+.nb{position:relative;width:36px;height:36px;padding:0;display:grid;place-items:center}.nb svg{width:18px;height:18px}
+.nb em{position:absolute;top:-4px;right:-5px;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:var(--red);border-radius:10px;padding:1px 5px;min-width:18px;text-align:center;line-height:15px;border:2px solid #fff}
+.nbshade{position:fixed;inset:0;z-index:40}
+.nbpop{position:absolute;right:0;top:calc(100% + 8px);z-index:41;width:360px;max-width:calc(100vw - 24px);max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(16,40,90,.16);color:var(--ink)}
+.nbh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;position:sticky;top:0;background:#fff}.nbh .link{font-size:12px;font-weight:600}
+.nbsec{padding:0 6px 8px}.nbst{font-size:11px;font-weight:700;color:#9AA7BA;padding:6px 8px 4px}
+.nbi{display:flex;gap:10px;align-items:flex-start;padding:9px 8px;border-radius:9px;cursor:pointer}.nbi:hover{background:var(--bg)}
+.nbi.unread{background:#F4F8FF}.nbi.unread .nbt b{font-weight:800}
+.nbk{flex:none;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;margin-top:1px;color:var(--sub);background:var(--bg)}
+.nbk.as{color:var(--blue);background:var(--blue-s)}.nbk.mt{color:var(--purple);background:#EFEDFF}.nbk.cm{color:#0E7C6F;background:#E6F6F3}
+.nbk.over{color:#fff;background:var(--red)}.nbk.today{color:#9A5B00;background:#FDF1DC}.nbk.soon{color:var(--sub)}
+.nbt{display:flex;flex-direction:column;gap:2px;min-width:0}.nbt b{font-size:13px;font-weight:600}.nbt em{font-style:normal;font-size:12px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.smeter{padding:12px 16px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px}
+.smh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.smh .grow{flex:1}
+.smbar{height:8px;background:var(--line2);border-radius:5px;overflow:hidden}.smbar i{display:block;height:100%;background:var(--blue);border-radius:5px}
+.smeter.warn .smbar i{background:var(--amber)}.smw{font-size:12.5px;font-weight:600;color:#9A5B00}
+.tlist{overflow:hidden}.tlist td b{font-weight:600}.tlr{cursor:pointer}.tlr:hover td{background:#FAFBFE}.tlr.done td b{color:var(--sub);text-decoration:line-through}
+.tlist .tcn{margin-left:6px;font-style:normal}
+.tst{font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 7px;color:var(--sub);background:var(--bg)}.tst.doing{color:var(--blue);background:var(--blue-s)}.tst.done{color:var(--green);background:#E3F6EF}
+.tcal,.ttl{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.tcalh{display:flex;align-items:center;gap:8px}.tcalh b{font-size:15px;min-width:120px;text-align:center}.tcalh button{padding:5px 10px}
+.tcalg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tcw{font-size:11.5px;font-weight:700;color:var(--sub);text-align:center;padding:6px 0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#FAFBFE}
+.tcw:first-child{color:var(--red)}.tcw:last-child{color:var(--blue)}
+.tcd{min-height:96px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tcd.out{background:#FAFBFD}.tcd.out .tcn2{color:#C3CDDB}.tcd.today{background:#F4F8FF}.tcd.today .tcn2{background:var(--blue);color:#fff}
+.tcn2{font-size:11.5px;font-weight:700;color:var(--sub);align-self:flex-start;border-radius:10px;padding:0 6px;line-height:18px}
+.tcsp{display:flex;gap:2px}.tcsp i{flex:1;height:3px;border-radius:2px;opacity:.55}
+.tcc{display:block;font-size:11.5px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--sc) 12%,#fff);border-left:3px solid var(--sc);border-radius:4px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tcc.done{color:var(--sub);text-decoration:line-through;opacity:.7}.tcc.tcu{box-shadow:inset 0 0 0 1px var(--red)}
+.tcm{font-size:11px;color:var(--sub);font-style:normal;padding-left:4px}
+.tcalf{padding:0 2px}
+.ttlg{display:flex;flex-direction:column;min-width:calc(200px + var(--n) * 22px)}
+.ttlhd,.ttlr{display:grid;grid-template-columns:200px repeat(var(--n),minmax(22px,1fr))}.ttlhd>*,.ttlr>*{grid-row:1}
+.ttln{position:sticky;left:0;background:#fff;z-index:1;padding:6px 10px 6px 0;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ttln b{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ttln em{font-style:normal;font-size:11px;color:var(--sub)}
+.ttld{font-size:10.5px;color:var(--sub);text-align:center;padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ttld.we{color:#B4BFCE}.ttld.today{color:#fff;background:var(--blue);border-radius:6px 6px 0 0;font-weight:700}
+.ttlc{border-bottom:1px solid var(--line2);border-left:1px solid #F3F6FA}.ttlc.today{background:#F4F8FF}
+.ttlr{cursor:pointer}
+.ttlr>.ttln{grid-column:1}
+.ttlb{height:16px;align-self:center;border-radius:8px;background:var(--sc);opacity:.85;margin:0 2px;position:relative;z-index:0}
+.ttlb.done{opacity:.35}.ttlb.over{box-shadow:0 0 0 2px var(--red)}
+.ttle{text-align:left}
+@media (max-width:900px){.tfields{grid-template-columns:1fr 1fr}.tcd{min-height:64px}.tcc{font-size:10.5px}.sphead{flex-wrap:wrap}.sphead .tview{margin-left:0}.nbpop{position:fixed;right:12px;left:12px;top:60px;width:auto}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -10030,6 +10106,7 @@ function Comments({
 }) {
   const [list, setList] = useState(null);
   const [t, setT] = useState('');
+  const people = usePeople(sb);
   const load = useCallback(async () => {
     const r = await sb.from('tool_comment').select('*').eq('kind', kind).eq('target_id', id).order('created_at');
     const xs = (r.data || []).slice().sort((a, b) => a.created_at > b.created_at ? 1 : -1);
@@ -10066,17 +10143,699 @@ function Comments({
   }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, c.author_name), /*#__PURE__*/React.createElement("em", null, ago(c.created_at)), (c.author === me.id || me.role === 'master') && /*#__PURE__*/React.createElement("a", {
     className: "del",
     onClick: () => del(c)
-  }, "삭제"), /*#__PURE__*/React.createElement("p", null, c.body)))), /*#__PURE__*/React.createElement("div", {
+  }, "삭제"), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement(Mention, {
+    text: c.body,
+    people: people
+  }))))), /*#__PURE__*/React.createElement("div", {
     className: "tcin"
-  }, /*#__PURE__*/React.createElement("input", {
+  }, /*#__PURE__*/React.createElement(MentionInput, {
     value: t,
-    placeholder: kind === 'log' ? '피드백 남기기' : '댓글 입력',
-    onChange: e => setT(e.target.value),
-    onKeyDown: e => e.key === 'Enter' && !e.nativeEvent.isComposing && add()
+    people: people,
+    placeholder: kind === 'log' ? '피드백 남기기 (@이름 알림)' : '댓글 입력 (@이름 알림)',
+    onChange: setT,
+    onEnter: add
   }), /*#__PURE__*/React.createElement("button", {
     className: "sm",
     onClick: add
   }, "등록")));
+}
+
+/* ───── 업무툴 2차: 반복·체크리스트·첨부·알림·멘션·보기 ───── */
+const TREP = [['', '반복 없음'], ['daily', '매일'], ['weekdays', '평일마다'], ['weekly', '매주'], ['monthly', '매월']];
+const TVIEW = [['board', '보드'], ['list', '리스트'], ['cal', '캘린더'], ['tl', '타임라인']];
+const ckOf = t => {
+  const c = Array.isArray(t.checklist) ? t.checklist : [];
+  return {
+    n: c.length,
+    d: c.filter(x => x.done).length
+  };
+};
+const FILE_BUCKET = 'tool-file';
+const FILE_MAX = 20 * 1048576;
+const fsize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
+const toolOpen = kind => {
+  try {
+    const v = JSON.parse(localStorage.getItem('svlab-tool-open') || 'null');
+    if (v && v.kind === kind) {
+      localStorage.removeItem('svlab-tool-open');
+      return v.id;
+    }
+  } catch (e) {}
+  return null;
+};
+const useToolOpen = (kind, fn) => useEffect(() => {
+  const go = () => {
+    const id = toolOpen(kind);
+    if (id) fn(id);
+  };
+  go();
+  window.addEventListener('svlab-tool-open', go);
+  return () => window.removeEventListener('svlab-tool-open', go);
+}, [kind]);
+let PEOPLE_CACHE = null;
+function usePeople(sb) {
+  const [ps, setPs] = useState(PEOPLE_CACHE || []);
+  useEffect(() => {
+    if (PEOPLE_CACHE || !sb.rpc) return;
+    sb.rpc('tool_people').then(r => {
+      PEOPLE_CACHE = r && r.data || [];
+      setPs(PEOPLE_CACHE);
+    });
+  }, [sb]);
+  return ps;
+}
+/* @이름 강조 */
+function Mention({
+  text,
+  people
+}) {
+  const names = new Set((people || []).map(p => p.name));
+  const parts = String(text || '').split(/(@[^\s@,.!?]{1,20})/);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, parts.map((s, i) => s[0] === '@' && names.has(s.slice(1)) ? /*#__PURE__*/React.createElement("span", {
+    key: i,
+    className: "mtn"
+  }, s) : s));
+}
+/* @ 입력 자동완성 — 입력 끝의 @단어만 대상 */
+function MentionInput({
+  value,
+  onChange,
+  onEnter,
+  people,
+  placeholder,
+  multiline
+}) {
+  const m = String(value).match(/@([^\s@]{0,20})$/);
+  const cand = m ? (people || []).filter(p => p.name.includes(m[1])).slice(0, 6) : [];
+  const [hi, setHi] = useState(0);
+  const pick = p => onChange(String(value).replace(/@([^\s@]{0,20})$/, '@' + p.name + ' '));
+  const key = e => {
+    if (cand.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      setHi(h => (h + (e.key === 'ArrowDown' ? 1 : cand.length - 1)) % cand.length);
+      return;
+    }
+    if (cand.length && (e.key === 'Enter' || e.key === 'Tab') && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      pick(cand[Math.min(hi, cand.length - 1)]);
+      return;
+    }
+    if (!multiline && e.key === 'Enter' && !e.nativeEvent.isComposing && onEnter) onEnter();
+  };
+  const P = {
+    value,
+    placeholder,
+    onChange: e => {
+      setHi(0);
+      onChange(e.target.value);
+    },
+    onKeyDown: key
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "mtwrap"
+  }, multiline ? /*#__PURE__*/React.createElement("textarea", {
+    rows: 9,
+    ...P
+  }) : /*#__PURE__*/React.createElement("input", P), cand.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "mtpop"
+  }, cand.map((p, i) => /*#__PURE__*/React.createElement("a", {
+    key: p.id,
+    className: i === hi ? 'on' : '',
+    onMouseDown: e => {
+      e.preventDefault();
+      pick(p);
+    }
+  }, /*#__PURE__*/React.createElement(Av, {
+    n: p.name,
+    sm: true
+  }), p.name, /*#__PURE__*/React.createElement("em", null, ROLE[p.role])))));
+}
+
+/* 체크리스트 */
+function Checklist({
+  items,
+  onChange,
+  disabled
+}) {
+  const xs = Array.isArray(items) ? items : [];
+  const [t, setT] = useState('');
+  const d = xs.filter(x => x.done).length;
+  const add = () => {
+    if (!t.trim()) return;
+    onChange([...xs, {
+      t: t.trim(),
+      done: false
+    }]);
+    setT('');
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "tck"
+  }, xs.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "tckbar"
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: d / xs.length * 100 + '%'
+    }
+  }), /*#__PURE__*/React.createElement("em", null, d, "/", xs.length)), xs.map((x, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    className: 'tcki' + (x.done ? ' on' : '')
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: !!x.done,
+    disabled: disabled,
+    onChange: () => onChange(xs.map((y, j) => j === i ? {
+      ...y,
+      done: !y.done
+    } : y))
+  }), /*#__PURE__*/React.createElement("span", null, x.t), !disabled && /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => onChange(xs.filter((_, j) => j !== i))
+  }, "✕"))), !disabled && /*#__PURE__*/React.createElement("input", {
+    className: "tckadd",
+    value: t,
+    placeholder: "+ 항목 추가 (Enter)",
+    onChange: e => setT(e.target.value),
+    onKeyDown: e => e.key === 'Enter' && !e.nativeEvent.isComposing && add()
+  }));
+}
+
+/* 첨부 (업무·글·위키 공통) — 사진은 긴 변 1600px JPEG로 줄여 올림, 그 외 파일은 20MB까지 */
+function Files({
+  sb,
+  me,
+  kind,
+  id,
+  canAdd = true,
+  onCount
+}) {
+  const [list, setList] = useState(null);
+  const [urls, setUrls] = useState({});
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useToast();
+  const ref = useRef(null);
+  const load = useCallback(async () => {
+    const r = await sb.from('tool_file').select('*').eq('kind', kind).eq('target_id', id).order('created_at');
+    const xs = (r.data || []).slice().sort((a, b) => a.created_at > b.created_at ? 1 : -1);
+    setList(xs);
+    onCount && onCount(xs.length);
+    if (xs.length && sb.storage) {
+      const s = await sb.storage.from(FILE_BUCKET).createSignedUrls(xs.map(x => x.path), 3600);
+      if (!s.error) setUrls(Object.fromEntries((s.data || []).filter(x => x.signedUrl).map(x => [x.path, x.signedUrl])));
+    }
+  }, [sb, kind, id]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const up = async files => {
+    if (!files || !files.length) return;
+    setBusy(true);
+    let ok = 0;
+    for (const f of Array.from(files).slice(0, 10)) {
+      try {
+        const img = /^image\/(jpeg|png|webp|heic|heif|bmp)$/i.test(f.type);
+        if (!img && f.size > FILE_MAX) {
+          setToast(`${f.name} — 20MB 넘는 파일은 못 올림`);
+          continue;
+        }
+        const blob = img ? await shrinkImg(f, 1600) : f;
+        const ext = img ? 'jpg' : ((f.name.match(/\.([A-Za-z0-9]{1,8})$/) || [])[1] || 'bin').toLowerCase();
+        const name = img ? f.name.replace(/\.[^.]+$/, '') + '.jpg' : f.name;
+        const path = `${me.operator_id}/${kind}/${id}/${uid()}.${ext}`;
+        const a = await sb.storage.from(FILE_BUCKET).upload(path, blob, {
+          contentType: img ? 'image/jpeg' : f.type || 'application/octet-stream'
+        });
+        if (a.error) throw a.error;
+        const b = await sb.from('tool_file').insert({
+          kind,
+          target_id: id,
+          path,
+          name: name.slice(0, 200),
+          size: blob.size,
+          mime: img ? 'image/jpeg' : f.type || null
+        });
+        if (b.error) {
+          await sb.storage.from(FILE_BUCKET).remove([path]);
+          throw b.error;
+        }
+        ok++;
+      } catch (e) {
+        setToast('첨부 실패 — ' + (/exceeded|quota|limit/i.test(e.message || '') ? '저장 공간 한도 초과 (마스터에게 요금제 확인 요청)' : e.message || e));
+      }
+    }
+    setBusy(false);
+    if (ok) setToast(`첨부 ${ok}개`);
+    if (ref.current) ref.current.value = '';
+    load();
+  };
+  const del = async f => {
+    const r = await sb.from('tool_file').delete().eq('id', f.id);
+    if (r.error) return setToast(r.error.message);
+    await sb.storage.from(FILE_BUCKET).remove([f.path]);
+    load();
+  };
+  if (!list) return null;
+  const imgs = list.filter(f => /^image\//.test(f.mime || '')),
+    docs = list.filter(f => !/^image\//.test(f.mime || ''));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "tfiles"
+  }, imgs.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "tfimg"
+  }, imgs.map(f => /*#__PURE__*/React.createElement("div", {
+    key: f.id,
+    className: "tfth"
+  }, /*#__PURE__*/React.createElement("a", {
+    href: urls[f.path],
+    target: "_blank",
+    rel: "noopener noreferrer"
+  }, urls[f.path] ? /*#__PURE__*/React.createElement("img", {
+    src: urls[f.path],
+    alt: f.name
+  }) : /*#__PURE__*/React.createElement("span", null)), (f.uploaded_by === me.id || me.role === 'master') && /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => del(f)
+  }, "✕")))), docs.map(f => /*#__PURE__*/React.createElement("div", {
+    key: f.id,
+    className: "tfdoc"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "tfic"
+  }, ((f.name.match(/\.([^.]+)$/) || [])[1] || 'file').slice(0, 4).toUpperCase()), /*#__PURE__*/React.createElement("a", {
+    href: urls[f.path],
+    target: "_blank",
+    rel: "noopener noreferrer",
+    download: f.name
+  }, f.name), /*#__PURE__*/React.createElement("em", null, fsize(f.size), " · ", f.uploader_name), (f.uploaded_by === me.id || me.role === 'master') && /*#__PURE__*/React.createElement("a", {
+    className: "del",
+    onClick: () => del(f)
+  }, "✕"))), canAdd && /*#__PURE__*/React.createElement("label", {
+    className: 'tfadd' + (busy ? ' busy' : '')
+  }, /*#__PURE__*/React.createElement("input", {
+    ref: ref,
+    type: "file",
+    multiple: true,
+    disabled: busy,
+    onChange: e => up(e.target.files)
+  }), busy ? '올리는 중…' : '+ 파일·사진 첨부'), /*#__PURE__*/React.createElement(Toast, {
+    msg: toast
+  }));
+}
+
+/* 알림함 (상단 종) — 배정·@멘션·댓글 + 내 업무 마감(지남·오늘·내일) */
+const NKIND = {
+  assign: ['배정', 'as'],
+  mention: ['@멘션', 'mt'],
+  comment: ['댓글', 'cm']
+};
+function NotiBell({
+  sb,
+  me,
+  onOpen
+}) {
+  const [list, setList] = useState([]);
+  const [due, setDue] = useState([]);
+  const [open, setOpen] = useState(false);
+  const seen = useRef(null);
+  const load = useCallback(async () => {
+    const tmr = addDay(todayK(), 1);
+    const [n, t] = await Promise.all([sb.from('tool_notify').select('*').order('created_at', {
+      ascending: false
+    }).limit(40), sb.from('tool_task').select('id,title,due,status,space_id').eq('assignee', me.id).neq('status', 'done').lte('due', tmr)]);
+    const xs = (n.data || []).slice().sort((a, b) => a.created_at < b.created_at ? 1 : -1);
+    // 새 알림이 왔고 창이 뒤에 있으면 브라우저 알림 (허용한 경우만)
+    if (seen.current && typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) {
+      xs.filter(x => !x.read_at && !seen.current.has(x.id)).slice(0, 3).forEach(x => {
+        try {
+          new Notification(`${x.actor_name || ''} · ${(NKIND[x.kind] || [''])[0]}`, {
+            body: x.title || ''
+          });
+        } catch (e) {}
+      });
+    }
+    seen.current = new Set(xs.map(x => x.id));
+    setList(xs);
+    setDue((t.data || []).slice().sort((a, b) => a.due > b.due ? 1 : -1));
+  }, [sb, me.id]);
+  useEffect(() => {
+    load();
+    const i = setInterval(load, 5 * 60e3);
+    return () => clearInterval(i);
+  }, [load]);
+  useEffect(() => {
+    if (!sb.channel) return;
+    const ch = sb.channel('tool-notify-' + me.id).on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'tool_notify',
+      filter: 'user_id=eq.' + me.id
+    }, load).subscribe();
+    return () => {
+      sb.removeChannel(ch);
+    };
+  }, [sb, load, me.id]);
+  const today = todayK();
+  const urgent = due.filter(d => d.due <= today).length;
+  const unread = list.filter(x => !x.read_at).length;
+  const go = async x => {
+    setOpen(false);
+    if (!x.read_at) {
+      await sb.from('tool_notify').update({
+        read_at: new Date().toISOString()
+      }).eq('id', x.id);
+      load();
+    }
+    onOpen(x.target_kind, x.target_id);
+  };
+  const allRead = async () => {
+    await sb.from('tool_notify').update({
+      read_at: new Date().toISOString()
+    }).eq('user_id', me.id).is('read_at', null);
+    load();
+  };
+  const toggle = () => {
+    setOpen(o => !o);
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission();
+    } catch (e) {}
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "nbell"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: 'ghost icon nb' + (unread + urgent ? ' on' : ''),
+    title: "알림",
+    onClick: toggle
+  }, /*#__PURE__*/React.createElement(Ico, {
+    d: ICON.bell
+  }), unread + urgent > 0 && /*#__PURE__*/React.createElement("em", null, unread + urgent > 99 ? '99+' : unread + urgent)), open && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    className: "nbshade",
+    onClick: () => setOpen(false)
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "nbpop"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "nbh"
+  }, /*#__PURE__*/React.createElement("b", null, "알림"), unread > 0 && /*#__PURE__*/React.createElement("a", {
+    className: "link",
+    onClick: allRead
+  }, "모두 읽음")), due.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "nbsec"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "nbst"
+  }, "내 업무 마감"), due.map(d => /*#__PURE__*/React.createElement("a", {
+    key: d.id,
+    className: "nbi",
+    onClick: () => {
+      setOpen(false);
+      onOpen('task', d.id);
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: 'nbk ' + (d.due < today ? 'over' : d.due === today ? 'today' : 'soon')
+  }, d.due < today ? '지남' : d.due === today ? '오늘' : '내일'), /*#__PURE__*/React.createElement("span", {
+    className: "nbt"
+  }, /*#__PURE__*/React.createElement("b", null, d.title), /*#__PURE__*/React.createElement("em", null, md(d.due), " 마감"))))), /*#__PURE__*/React.createElement("div", {
+    className: "nbsec"
+  }, due.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "nbst"
+  }, "소식"), list.map(x => /*#__PURE__*/React.createElement("a", {
+    key: x.id,
+    className: 'nbi' + (x.read_at ? '' : ' unread'),
+    onClick: () => go(x)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: 'nbk ' + (NKIND[x.kind] || ['', ''])[1]
+  }, (NKIND[x.kind] || [x.kind])[0]), /*#__PURE__*/React.createElement("span", {
+    className: "nbt"
+  }, /*#__PURE__*/React.createElement("b", null, x.title || '(제목 없음)'), /*#__PURE__*/React.createElement("em", null, x.actor_name, " · ", ago(x.created_at), x.body ? ' — ' + x.body : '')))), !list.length && !due.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small pad c"
+  }, "새 알림 없음")))));
+}
+
+/* 저장 공간 (마스터) — 무료 1GB / Pro 100GB 기준 경고 */
+function StorageMeter({
+  sb
+}) {
+  const [u, setU] = useState(null);
+  const [plan, setPlan] = useState(() => {
+    try {
+      return localStorage.getItem('svlab-sb-plan') || 'free';
+    } catch (e) {
+      return 'free';
+    }
+  });
+  useEffect(() => {
+    if (!sb.rpc) return;
+    sb.rpc('storage_usage').then(r => setU(r && !r.error ? r.data || [] : null));
+  }, [sb]);
+  if (!u) return null;
+  const lim = plan === 'pro' ? 100 * 1073741824 : 1073741824;
+  const used = u.reduce((s, x) => s + Number(x.bytes || 0), 0),
+    pct = Math.min(100, used / lim * 100);
+  const setP = v => {
+    setPlan(v);
+    try {
+      localStorage.setItem('svlab-sb-plan', v);
+    } catch (e) {}
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: 'card smeter' + (pct >= 80 ? ' warn' : '')
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "smh"
+  }, /*#__PURE__*/React.createElement("b", null, "첨부 저장 공간"), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, fsize(used), " / ", plan === 'pro' ? '100GB' : '1GB', " · 파일 ", u.reduce((s, x) => s + Number(x.files || 0), 0), "개"), /*#__PURE__*/React.createElement("span", {
+    className: "grow"
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "seg sm"
+  }, [['free', '무료'], ['pro', 'Pro']].map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: plan === k ? 'on' : '',
+    onClick: () => setP(k)
+  }, l)))), /*#__PURE__*/React.createElement("div", {
+    className: "smbar"
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: Math.max(pct, 0.5) + '%'
+    }
+  })), pct >= 80 && /*#__PURE__*/React.createElement("div", {
+    className: "smw"
+  }, plan === 'pro' ? '100GB의 80% 넘음 — 넘는 만큼 1GB당 월 약 0.02달러 추가' : '무료 한도 1GB의 80% 넘음 — 꽉 차면 새 첨부가 막힘. Supabase Pro로 올릴 때'));
+}
+
+/* 업무 보기: 리스트 · 캘린더 · 타임라인 */
+function TaskList({
+  rows,
+  B,
+  cur,
+  pname,
+  cmt,
+  fcnt,
+  onOpen,
+  today
+}) {
+  const ord = {
+    todo: 0,
+    doing: 1,
+    done: 2
+  };
+  const xs = rows.slice().sort((a, b) => ord[a.status] - ord[b.status] || ((a.due || '9') > (b.due || '9') ? 1 : -1) || b.priority - a.priority);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "card tlist"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("table", {
+    className: "lt"
+  }, /*#__PURE__*/React.createElement("thead", null, /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("th", null, "업무"), cur === 'mine' && /*#__PURE__*/React.createElement("th", null, "공간"), /*#__PURE__*/React.createElement("th", null, "상태"), /*#__PURE__*/React.createElement("th", null, "담당"), /*#__PURE__*/React.createElement("th", null, "시작"), /*#__PURE__*/React.createElement("th", null, "마감"), /*#__PURE__*/React.createElement("th", {
+    className: "r"
+  }, "체크"))), /*#__PURE__*/React.createElement("tbody", null, xs.map(t => {
+    const sp = B.spaces.find(s => s.id === t.space_id),
+      c = ckOf(t);
+    return /*#__PURE__*/React.createElement("tr", {
+      key: t.id,
+      className: 'tlr' + (t.status === 'done' ? ' done' : ''),
+      onClick: () => onOpen(t.id)
+    }, /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("b", null, t.priority === 2 && /*#__PURE__*/React.createElement("span", {
+      className: "urgb"
+    }, "긴급"), t.title), t.repeat && /*#__PURE__*/React.createElement("em", {
+      className: "trep",
+      title: "반복"
+    }, "↻"), cmt[t.id] ? /*#__PURE__*/React.createElement("em", {
+      className: "tcn"
+    }, "💬", cmt[t.id]) : null, fcnt[t.id] ? /*#__PURE__*/React.createElement("em", {
+      className: "tcn"
+    }, "📎", fcnt[t.id]) : null), cur === 'mine' && /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
+      className: "tsp",
+      style: {
+        '--sc': sp ? sp.color : '#999'
+      }
+    }, sp ? sp.name : '')), /*#__PURE__*/React.createElement("td", null, /*#__PURE__*/React.createElement("span", {
+      className: 'tst ' + t.status
+    }, (TST.find(x => x[0] === t.status) || [])[1])), /*#__PURE__*/React.createElement("td", null, t.assignee ? pname(t.assignee) : /*#__PURE__*/React.createElement("span", {
+      className: "muted"
+    }, "-")), /*#__PURE__*/React.createElement("td", {
+      className: "small"
+    }, t.start_date ? md(t.start_date) : ''), /*#__PURE__*/React.createElement("td", {
+      className: "small"
+    }, /*#__PURE__*/React.createElement("span", {
+      className: 'tdue ' + dueCls(t, today)
+    }, t.due ? t.due === today ? '오늘' : md(t.due) : '')), /*#__PURE__*/React.createElement("td", {
+      className: "r small"
+    }, c.n ? `${c.d}/${c.n}` : ''));
+  }), !xs.length && /*#__PURE__*/React.createElement("tr", null, /*#__PURE__*/React.createElement("td", {
+    colSpan: 7,
+    className: "muted c"
+  }, "업무 없음"))))));
+}
+function TaskCal({
+  rows,
+  B,
+  onOpen,
+  onAdd,
+  today
+}) {
+  const [m, setM] = useState(today.slice(0, 7));
+  const first = new Date(m + '-01T12:00:00');
+  const start = addDay(m + '-01', -first.getDay());
+  const days = Array.from({
+    length: 42
+  }, (_, i) => addDay(start, i));
+  const on = d => rows.filter(t => (t.due || t.start_date) === d);
+  const span = d => rows.filter(t => t.start_date && t.due && t.start_date < d && d < t.due && t.status !== 'done');
+  const mv = k => {
+    const t = new Date(m + '-01T12:00:00');
+    t.setMonth(t.getMonth() + k);
+    setM(ymd(t).slice(0, 7));
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    className: "card tcal"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tcalh"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => mv(-1)
+  }, "‹"), /*#__PURE__*/React.createElement("b", null, +m.slice(0, 4), "년 ", +m.slice(5), "월"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => mv(1)
+  }, "›"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => setM(today.slice(0, 7))
+  }, "이번 달")), /*#__PURE__*/React.createElement("div", {
+    className: "tcalg"
+  }, [...WD].map(w => /*#__PURE__*/React.createElement("div", {
+    key: w,
+    className: "tcw"
+  }, w)), days.map(d => {
+    const xs = on(d),
+      sp = span(d);
+    return /*#__PURE__*/React.createElement("div", {
+      key: d,
+      className: 'tcd' + (d.slice(0, 7) !== m ? ' out' : '') + (d === today ? ' today' : ''),
+      onDoubleClick: () => onAdd(d)
+    }, /*#__PURE__*/React.createElement("span", {
+      className: "tcn2"
+    }, +d.slice(8)), sp.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "tcsp"
+    }, sp.slice(0, 3).map(t => {
+      const s = B.spaces.find(x => x.id === t.space_id);
+      return /*#__PURE__*/React.createElement("i", {
+        key: t.id,
+        style: {
+          background: s ? s.color : '#999'
+        },
+        title: t.title
+      });
+    })), xs.slice(0, 3).map(t => {
+      const s = B.spaces.find(x => x.id === t.space_id);
+      return /*#__PURE__*/React.createElement("a", {
+        key: t.id,
+        className: 'tcc' + (t.status === 'done' ? ' done' : '') + (t.priority === 2 ? ' tcu' : ''),
+        style: {
+          '--sc': s ? s.color : '#999'
+        },
+        onClick: () => onOpen(t.id),
+        title: t.title
+      }, t.title);
+    }), xs.length > 3 && /*#__PURE__*/React.createElement("em", {
+      className: "tcm"
+    }, "+", xs.length - 3));
+  })), /*#__PURE__*/React.createElement("div", {
+    className: "muted small tcalf"
+  }, "마감일 기준 · 시작~마감 기간은 위쪽 색 점 · 날짜를 두 번 누르면 그날 마감 업무 추가"));
+}
+function TaskTimeline({
+  rows,
+  B,
+  pname,
+  onOpen,
+  today
+}) {
+  const mon = d => addDay(d, -((new Date(d + 'T12:00:00').getDay() + 6) % 7));
+  const [s0, setS0] = useState(() => addDay(mon(today), -7));
+  const N = 35,
+    days = Array.from({
+      length: N
+    }, (_, i) => addDay(s0, i)),
+    end = days[N - 1];
+  const dated = rows.filter(t => t.start_date || t.due);
+  const inR = dated.filter(t => {
+    const a = t.start_date || t.due,
+      b = t.due || t.start_date;
+    return b >= s0 && a <= end;
+  }).sort((a, b) => (a.start_date || a.due) > (b.start_date || b.due) ? 1 : -1);
+  const col = d => Math.max(0, Math.min(N - 1, Math.round((new Date(d + 'T12:00:00') - new Date(s0 + 'T12:00:00')) / 864e5)));
+  return /*#__PURE__*/React.createElement("div", {
+    className: "card ttl"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "tcalh"
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => setS0(addDay(s0, -14))
+  }, "‹ 2주"), /*#__PURE__*/React.createElement("b", null, md(s0), " ~ ", md(end)), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => setS0(addDay(s0, 14))
+  }, "2주 ›"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost sm",
+    onClick: () => setS0(addDay(mon(today), -7))
+  }, "오늘")), /*#__PURE__*/React.createElement("div", {
+    className: "tw"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ttlg",
+    style: {
+      '--n': N
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ttlhd"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ttln"
+  }), days.map(d => /*#__PURE__*/React.createElement("div", {
+    key: d,
+    className: 'ttld' + (d === today ? ' today' : '') + ([0, 6].includes(new Date(d + 'T12:00:00').getDay()) ? ' we' : '')
+  }, d.slice(8) === '01' || d === s0 ? +d.slice(5, 7) + '/' : '', +d.slice(8)))), inR.map(t => {
+    const a = t.start_date || t.due,
+      b = t.due || t.start_date,
+      s = B.spaces.find(x => x.id === t.space_id);
+    const c1 = col(a < s0 ? s0 : a),
+      c2 = col(b > end ? end : b);
+    return /*#__PURE__*/React.createElement("div", {
+      key: t.id,
+      className: "ttlr",
+      onClick: () => onOpen(t.id)
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "ttln"
+    }, /*#__PURE__*/React.createElement("b", null, t.title), /*#__PURE__*/React.createElement("em", null, t.assignee ? pname(t.assignee) : '담당 없음')), days.map((d, i) => /*#__PURE__*/React.createElement("div", {
+      key: d,
+      className: 'ttlc' + (d === today ? ' today' : ''),
+      style: {
+        gridColumn: i + 2
+      }
+    })), /*#__PURE__*/React.createElement("i", {
+      className: 'ttlb ' + t.status + (t.due && t.due < today && t.status !== 'done' ? ' over' : ''),
+      style: {
+        '--sc': s ? s.color : '#2F6BFF',
+        gridColumn: `${c1 + 2} / ${c2 + 3}`
+      },
+      title: `${t.title} · ${md(a)}${b !== a ? ' ~ ' + md(b) : ''}`
+    }));
+  }), !inR.length && /*#__PURE__*/React.createElement("div", {
+    className: "muted small pad c ttle"
+  }, "이 기간에 날짜가 잡힌 업무 없음 — 업무에 시작일·마감일을 넣으면 표시"))), rows.length - dated.length > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "muted small tcalf"
+  }, "날짜 없는 업무 ", rows.length - dated.length, "건은 보드·리스트에서 확인"));
 }
 
 /* ───── 업무 보드 ───── */
@@ -10098,15 +10857,35 @@ function ToolBoard({
   const [q, setQ] = useState('');
   const [drag, setDrag] = useState(null);
   const [over, setOver] = useState(null);
+  const [view, setView0] = useState(() => {
+    try {
+      return localStorage.getItem('svlab-tool-view') || 'board';
+    } catch (e) {
+      return 'board';
+    }
+  });
+  const setView = v => {
+    setView0(v);
+    try {
+      localStorage.setItem('svlab-tool-view', v);
+    } catch (e) {}
+  };
+  const [fcnt, setFcnt] = useState({});
   const [toast, setToast] = useToast();
+  useToolOpen('task', id => setOpenId(id));
   const load = useCallback(async () => {
-    const [t, c] = await Promise.all([sb.from('tool_task').select('*').order('sort'), sb.from('tool_comment').select('target_id').eq('kind', 'task')]);
+    const [t, c, f] = await Promise.all([sb.from('tool_task').select('*').order('sort'), sb.from('tool_comment').select('target_id').eq('kind', 'task'), sb.from('tool_file').select('target_id').eq('kind', 'task')]);
     setTasks(t.data || []);
     const n = {};
     (c.data || []).forEach(x => {
       n[x.target_id] = (n[x.target_id] || 0) + 1;
     });
     setCmt(n);
+    const fm = {};
+    (f && f.data || []).forEach(x => {
+      fm[x.target_id] = (fm[x.target_id] || 0) + 1;
+    });
+    setFcnt(fm);
   }, [sb]);
   useEffect(() => {
     load();
@@ -10148,6 +10927,21 @@ function ToolBoard({
     setQ('');
     load();
   };
+  const addOn = async d => {
+    const sid = cur === 'mine' ? bsp && bsp.id : cur;
+    if (!sid) return setToast('공간 선택');
+    const r = await sb.from('tool_task').insert({
+      space_id: sid,
+      title: '새 업무',
+      due: d,
+      assignee: cur === 'mine' ? me.id : null,
+      priority: 1
+    }).select('id');
+    if (r.error) return setToast(r.error.message);
+    await load();
+    if (r.data && r.data[0]) setOpenId(r.data[0].id);
+  };
+  const viewRows = shown.filter(recent);
   const move = async (t, st) => {
     if (t.status === st) return;
     setTasks(ts => ts.map(x => x.id === t.id ? {
@@ -10198,10 +10992,37 @@ function ToolBoard({
     className: "sphead"
   }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, cur === 'mine' ? '내 업무' : space ? space.name : ''), /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, cur === 'mine' ? '모든 공간에서 나에게 배정된 업무' : space && space.kind === 'project' ? `프로젝트 · 멤버 ${B.members.filter(m => m.space_id === space.id).length + 1}명${space.memo ? ' · ' + space.memo : ''}` : '업장 공간 · 이 업장 근무자 전원')), space && space.kind === 'project' && (me.role === 'master' || space.created_by === me.id) && /*#__PURE__*/React.createElement("button", {
+  }, cur === 'mine' ? '모든 공간에서 나에게 배정된 업무' : space && space.kind === 'project' ? `프로젝트 · 멤버 ${B.members.filter(m => m.space_id === space.id).length + 1}명${space.memo ? ' · ' + space.memo : ''}` : '업장 공간 · 이 업장 근무자 전원')), /*#__PURE__*/React.createElement("div", {
+    className: "seg sm tview"
+  }, TVIEW.map(([k, l]) => /*#__PURE__*/React.createElement("button", {
+    key: k,
+    className: view === k ? 'on' : '',
+    onClick: () => setView(k)
+  }, l))), space && space.kind === 'project' && (me.role === 'master' || space.created_by === me.id) && /*#__PURE__*/React.createElement("button", {
     className: "ghost sm",
     onClick: () => setProj(space)
-  }, "프로젝트 설정")), /*#__PURE__*/React.createElement("div", {
+  }, "프로젝트 설정")), view === 'list' && /*#__PURE__*/React.createElement(TaskList, {
+    rows: viewRows,
+    B: B,
+    cur: cur,
+    pname: pname,
+    cmt: cmt,
+    fcnt: fcnt,
+    onOpen: setOpenId,
+    today: today
+  }), view === 'cal' && /*#__PURE__*/React.createElement(TaskCal, {
+    rows: shown,
+    B: B,
+    onOpen: setOpenId,
+    onAdd: addOn,
+    today: today
+  }), view === 'tl' && /*#__PURE__*/React.createElement(TaskTimeline, {
+    rows: viewRows,
+    B: B,
+    pname: pname,
+    onOpen: setOpenId,
+    today: today
+  }), view === 'board' && /*#__PURE__*/React.createElement("div", {
     className: "kanban"
   }, TST.map(([st, l]) => {
     const xs = col(st);
@@ -10252,9 +11073,16 @@ function ToolBoard({
         className: "tmeta"
       }, t.due && /*#__PURE__*/React.createElement("span", {
         className: 'tdue ' + dueCls(t, today)
-      }, t.due === today ? '오늘' : md(t.due)), cmt[t.id] ? /*#__PURE__*/React.createElement("span", {
+      }, t.start_date ? md(t.start_date) + '~' : '', t.due === today ? '오늘' : md(t.due)), t.repeat && /*#__PURE__*/React.createElement("span", {
+        className: "trep",
+        title: (TREP.find(r => r[0] === t.repeat) || [])[1]
+      }, "↻"), ckOf(t).n ? /*#__PURE__*/React.createElement("span", {
+        className: 'tcn' + (ckOf(t).d === ckOf(t).n ? ' ok' : '')
+      }, "☑ ", ckOf(t).d, "/", ckOf(t).n) : null, cmt[t.id] ? /*#__PURE__*/React.createElement("span", {
         className: "tcn"
-      }, "💬 ", cmt[t.id]) : null, /*#__PURE__*/React.createElement("span", {
+      }, "💬 ", cmt[t.id]) : null, fcnt[t.id] ? /*#__PURE__*/React.createElement("span", {
+        className: "tcn"
+      }, "📎 ", fcnt[t.id]) : null, /*#__PURE__*/React.createElement("span", {
         className: "grow"
       }), t.assignee ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(Av, {
         n: pname(t.assignee),
@@ -10387,13 +11215,29 @@ function TaskModal({
   }, "담당 없음"), cand.map(p => /*#__PURE__*/React.createElement("option", {
     key: p.id,
     value: p.id
-  }, p.name, " · ", ROLE[p.role])))), /*#__PURE__*/React.createElement("label", null, "마감일", /*#__PURE__*/React.createElement("input", {
+  }, p.name, " · ", ROLE[p.role])))), /*#__PURE__*/React.createElement("label", null, "시작일", /*#__PURE__*/React.createElement("input", {
+    type: "date",
+    value: d.start_date || '',
+    max: d.due || undefined,
+    onChange: e => save({
+      start_date: e.target.value || null
+    })
+  })), /*#__PURE__*/React.createElement("label", null, "마감일", /*#__PURE__*/React.createElement("input", {
     type: "date",
     value: d.due || '',
+    min: d.start_date || undefined,
     onChange: e => save({
       due: e.target.value || null
     })
-  })), /*#__PURE__*/React.createElement("label", null, "중요도", /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement("label", null, "반복", /*#__PURE__*/React.createElement("select", {
+    value: d.repeat || '',
+    onChange: e => save({
+      repeat: e.target.value || null
+    })
+  }, TREP.map(([k, l]) => /*#__PURE__*/React.createElement("option", {
+    key: k,
+    value: k
+  }, l)))), /*#__PURE__*/React.createElement("label", null, "중요도", /*#__PURE__*/React.createElement("div", {
     className: "seg sm"
   }, [0, 1, 2].map(p => /*#__PURE__*/React.createElement("button", {
     key: p,
@@ -10404,19 +11248,37 @@ function TaskModal({
   }, TPRI[p][0]))))), t.link_kind && /*#__PURE__*/React.createElement(LinkLive, {
     sb: sb,
     t: t
-  }), /*#__PURE__*/React.createElement("label", {
+  }), d.repeat && /*#__PURE__*/React.createElement("div", {
+    className: "trepnote"
+  }, "↻ ", (TREP.find(r => r[0] === d.repeat) || [])[1], " — 완료하면 다음 회차가 ", d.due ? '마감일 기준으로' : '오늘 기준으로', " 자동으로 생김"), /*#__PURE__*/React.createElement("label", {
     className: "tbody"
   }, "설명", /*#__PURE__*/React.createElement("textarea", {
     key: t.id + 'b',
     defaultValue: d.body || '',
     rows: 4,
-    placeholder: "상세 내용 · 체크할 것",
+    placeholder: "상세 내용",
     onBlur: e => e.target.value !== (t.body || '') && save({
       body: e.target.value || null
     })
   })), /*#__PURE__*/React.createElement("div", {
     className: "slabel"
-  }, "댓글"), /*#__PURE__*/React.createElement(Comments, {
+  }, "체크리스트"), /*#__PURE__*/React.createElement(Checklist, {
+    items: d.checklist,
+    onChange: xs => save({
+      checklist: xs
+    })
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "slabel"
+  }, "첨부"), /*#__PURE__*/React.createElement(Files, {
+    sb: sb,
+    me: me,
+    kind: "task",
+    id: t.id
+  }), /*#__PURE__*/React.createElement("div", {
+    className: "slabel"
+  }, "댓글 ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "@이름으로 알림")), /*#__PURE__*/React.createElement(Comments, {
     sb: sb,
     me: me,
     kind: "task",
@@ -10763,6 +11625,8 @@ function ToolPost({
   const [openId, setOpenId] = useState(null);
   const [edit, setEdit] = useState(null);
   const [toast, setToast] = useToast();
+  const people = usePeople(sb);
+  useToolOpen('post', id => setOpenId(id));
   const load = useCallback(async () => {
     const [p, r, c] = await Promise.all([sb.from('tool_post').select('*').order('created_at', {
       ascending: false
@@ -10860,6 +11724,12 @@ function ToolPost({
     onClick: () => setOpenId(null)
   }, "✕")), /*#__PURE__*/React.createElement(Md, {
     text: P.body
+  }), /*#__PURE__*/React.createElement(Files, {
+    sb: sb,
+    me: me,
+    kind: "post",
+    id: P.id,
+    canAdd: P.author === me.id || isMgr(me)
   }), (P.author === me.id || isMgr(me)) && /*#__PURE__*/React.createElement("div", {
     className: "preads"
   }, /*#__PURE__*/React.createElement("b", null, "읽음 ", reads.filter(r => r.post_id === P.id).length), " ", reads.filter(r => r.post_id === P.id).map(r => /*#__PURE__*/React.createElement("span", {
@@ -10948,12 +11818,13 @@ function ToolPost({
     })
   })), /*#__PURE__*/React.createElement("label", null, "본문 ", /*#__PURE__*/React.createElement("span", {
     className: "muted small"
-  }, "- 목록, **굵게**, ## 소제목 사용 가능"), /*#__PURE__*/React.createElement("textarea", {
-    rows: 9,
+  }, "- 목록, **굵게**, ## 소제목, @이름 알림 · 첨부는 등록 후 글에서"), /*#__PURE__*/React.createElement(MentionInput, {
+    multiline: true,
     value: edit.body || '',
-    onChange: e => setEdit({
+    people: people,
+    onChange: v => setEdit({
       ...edit,
-      body: e.target.value
+      body: v
     })
   })), /*#__PURE__*/React.createElement("div", {
     className: "aact"
@@ -11168,6 +12039,13 @@ function ToolWiki({
     className: "muted small"
   }, P.updated_name, " · ", fmtDT(P.updated_at), " 수정"), /*#__PURE__*/React.createElement(Md, {
     text: P.body
+  }), /*#__PURE__*/React.createElement(Files, {
+    key: P.id,
+    sb: sb,
+    me: me,
+    kind: "wiki",
+    id: P.id,
+    canAdd: canEdit
   }), canEdit && /*#__PURE__*/React.createElement("div", {
     className: "aact flat"
   }, /*#__PURE__*/React.createElement("a", {
@@ -13237,6 +14115,7 @@ const ICON = {
   tpost: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5',
   twiki: 'M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6M9 11h6',
   mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  bell: 'M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0',
   key: 'M15 7a4 4 0 1 1-3.5 6L5 19.5V22h3v-2h2v-2h2l1.5-1.5A4 4 0 0 1 15 7zM16 9h.01',
   avail: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   pull: 'M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0 0 12 3M19 9a7 7 0 0 0-12-3',
@@ -13743,6 +14622,23 @@ function App() {
     goPart('ros');
   };
   const goPart = openPart;
+  const openTool = (kind, id) => {
+    try {
+      localStorage.setItem('svlab-tool-open', JSON.stringify({
+        kind,
+        id
+      }));
+    } catch (e) {}
+    const tb = {
+      task: 'tboard',
+      post: 'tpost',
+      log: 'tlog',
+      wiki: 'twiki'
+    }[kind] || 'tboard';
+    if (part !== 'tool') openPart('tool');
+    setTab(tb);
+    setTimeout(() => window.dispatchEvent(new Event('svlab-tool-open')), 0);
+  };
   const [pb, pe] = PARTS[part];
   return /*#__PURE__*/React.createElement("div", {
     className: "shell"
@@ -13823,7 +14719,11 @@ function App() {
     allowed: navParts
   })), /*#__PURE__*/React.createElement("div", {
     className: "topr"
-  }, /*#__PURE__*/React.createElement("span", {
+  }, navParts.includes('tool') && /*#__PURE__*/React.createElement(NotiBell, {
+    sb: sb,
+    me: me,
+    onOpen: openTool
+  }), /*#__PURE__*/React.createElement("span", {
     className: "live"
   }, /*#__PURE__*/React.createElement("i", null), "실시간"), /*#__PURE__*/React.createElement(Clock, null))), part === 'ros' && branch && !MT[tab] && tab !== 'avail' && (me.role === 'master' || me.role === 'remote') && /*#__PURE__*/React.createElement(CloseBanner, {
     key: 'cb' + bid,
@@ -13833,11 +14733,13 @@ function App() {
   }), tab === 'rates' && isMaster && /*#__PURE__*/React.createElement(Rates, {
     sb: sb,
     branches: branches
-  }), tab === 'all' && isMaster && /*#__PURE__*/React.createElement(Overview, {
+  }), tab === 'all' && isMaster && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(StorageMeter, {
+    sb: sb
+  }), /*#__PURE__*/React.createElement(Overview, {
     sb: sb,
     branches: branches,
     onOpen: openBranch
-  }), tab === 'board' && branch && /*#__PURE__*/React.createElement(Board, {
+  })), tab === 'board' && branch && /*#__PURE__*/React.createElement(Board, {
     key: 'b' + bid,
     sb: sb,
     me: me,
