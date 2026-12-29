@@ -3184,7 +3184,8 @@ function closeSummary({
     cashOut,
     cardOut,
     netCash: cashIn - cashOut,
-    cashExpected: (cashStart || 0) + cashIn - cashOut,
+    cashExpected: (cashStart || 0) - cashOut,
+    // 시재와 현금매출은 분리 관리 — 시재는 현금지출만큼만 줄어듦
     stayN,
     stayCont: cont.length,
     dayN,
@@ -3727,7 +3728,9 @@ function Close({
     placeholder: won(S.cashExpected)
   }))), /*#__PURE__*/React.createElement("div", {
     className: 'cashchk' + (diff == null ? '' : diff === 0 ? ' ok' : ' bad')
-  }, "예상 마감시재 ", /*#__PURE__*/React.createElement("b", null, won(S.cashExpected), "원"), diff != null && (diff === 0 ? ' · 일치' : ` · 차액 ${diff > 0 ? '+' : ''}${won(diff)}원`)), /*#__PURE__*/React.createElement("div", {
+  }, "예상 마감시재 ", /*#__PURE__*/React.createElement("b", null, won(S.cashExpected), "원"), " ", /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, "시작 − 현금지출 ", won(S.cashOut), " · 현금매출 ", won(S.cashIn), "원은 시재와 별도"), diff != null && (diff === 0 ? ' · 일치' : ` · 차액 ${diff > 0 ? '+' : ''}${won(diff)}원`)), /*#__PURE__*/React.createElement("div", {
     className: "frow"
   }, /*#__PURE__*/React.createElement("label", null, "주간 근무자", /*#__PURE__*/React.createElement("input", {
     disabled: !editable,
@@ -4231,7 +4234,9 @@ function DayReport({
     className: "ri"
   }, /*#__PURE__*/React.createElement("span", null, "시작"), /*#__PURE__*/React.createElement("b", null, won(num(form.cashStart)))), /*#__PURE__*/React.createElement("div", {
     className: "ri"
-  }, /*#__PURE__*/React.createElement("span", null, "현금매출 − 현금지출"), /*#__PURE__*/React.createElement("b", null, won(S.netCash))), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("span", null, "현금지출"), /*#__PURE__*/React.createElement("b", null, won(S.cashOut))), /*#__PURE__*/React.createElement("div", {
+    className: "ri"
+  }, /*#__PURE__*/React.createElement("span", null, "현금매출 (시재와 별도)"), /*#__PURE__*/React.createElement("b", null, won(S.cashIn))), /*#__PURE__*/React.createElement("div", {
     className: "ri"
   }, /*#__PURE__*/React.createElement("span", null, "마감 (실제)"), /*#__PURE__*/React.createElement("b", null, form.cashEnd === '' ? '-' : won(cashEnd))), diff ? /*#__PURE__*/React.createElement("div", {
     className: "ri bad"
