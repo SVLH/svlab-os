@@ -999,6 +999,15 @@ button.ochip.pick{background:#fff;color:var(--sub);border:1px solid var(--line)}
 .mdc{display:flex;gap:10px;background:#F4F8FF;border-radius:10px;padding:10px 14px;margin:8px 0}.mdc.warn{background:#FFF4F2}
 .mdci{font-size:18px;line-height:1.5}.mdc p{margin:2px 0}
 @media (max-width:900px){.wtplg{grid-template-columns:1fr 1fr}}
+
+/* 워크인 수납 미입력 */
+.unpaid{margin-bottom:14px}.unpaid.hot{border-color:#F0B429;background:#FFFBEF}
+.unpaid .uh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.unpaid .uh b{font-size:15px;white-space:nowrap}.unpaid .uh span{flex:1;min-width:0}.unpaid .uh i{font-style:normal;font-size:12.5px;color:var(--blue,#2F6BFF);white-space:nowrap}
+.unpaid .ur{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(0,0,0,.07)}.unpaid .uh+.ur{margin-top:10px}
+.unpaid .ui{flex:1;min-width:0;display:flex;gap:10px;align-items:baseline;font-size:13.5px}.unpaid .ui b{white-space:nowrap}.unpaid .ui span{color:#5B6B84;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unpaid .uf{display:flex;gap:6px;flex:0 0 auto}.unpaid .uf select{width:84px}.unpaid .uf input{width:112px}.unpaid .uf .uz{width:112px;color:#5B6B84}
+@media(max-width:760px){.unpaid .uh span{display:none}.unpaid .uh b{flex:1}.unpaid .ur{flex-wrap:wrap}.unpaid .ui{flex:1 1 100%}.unpaid .uf{flex:1 1 100%;flex-wrap:wrap}.unpaid .uf select,.unpaid .uf input{flex:1 1 90px;width:auto;min-width:0}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -1611,7 +1620,15 @@ function Board({
       ...states[r.id],
       blocked: r.blocked
     }).filter(x => x.c === 'bad').map(x => x.t).join('·')}`).join(' / '));
-  })(), /*#__PURE__*/React.createElement("div", {
+  })(), canEdit && /*#__PURE__*/React.createElement(UnpaidWalk, {
+    key: branch.id + bizOf(now),
+    sb: sb,
+    branch: branch,
+    from: +bizRange(bizOf(now))[0] - 2 * 864e5,
+    to: bizRange(bizOf(now))[1],
+    tick: resv,
+    onDone: load
+  }), /*#__PURE__*/React.createElement("div", {
     className: "kpis"
   }, /*#__PURE__*/React.createElement("div", {
     className: "kpi occ"
@@ -3107,6 +3124,149 @@ function Tetris({
   }, "미배정 없음"))));
 }
 
+/* ───────── 워크인 수납 미입력 (PMS는 워크인을 0원으로 보냄 → 실제 수납은 OS에 입력) ───────── */
+const FREE_WHY = ['연장·재숙 (이미 결제)', '무료 제공', '클레임 보상', '직원·관계자', '기타'];
+const isUnpaid = r => (r.channel || {}).name === '워크인' && !(r.paid_amount > 0) && !r.free_reason;
+function UnpaidWalk({
+  sb,
+  branch,
+  from,
+  to,
+  tick,
+  open: open0,
+  onCount,
+  onDone
+}) {
+  const [rows, setRows] = useState(null),
+    [err, setErr] = useState(''),
+    [f, setF] = useState({}),
+    [busy, setBusy] = useState(''),
+    [open, setOpen] = useState(!!open0);
+  const load = useCallback(async () => {
+    const [a, c] = await Promise.all([sb.from('reservation').select('id,kind,check_in,check_out,guest_name,paid_amount,free_reason,status,room(room_no),channel(name)').eq('branch_id', branch.id).eq('status', 'active').eq('paid_amount', 0).gte('check_in', new Date(from).toISOString()).lt('check_in', new Date(to).toISOString()).order('check_in'), sb.from('daily_close').select('biz_date,status').eq('branch_id', branch.id).gte('biz_date', bizOf(from)).lte('biz_date', bizOf(to))]);
+    if (a.error) {
+      setErr(a.error.message);
+      return;
+    }
+    const closed = new Set((c && c.data || []).filter(x => x.status === 'closed').map(x => x.biz_date));
+    setErr('');
+    setRows((a.data || []).filter(x => (x.channel || {}).name === '워크인' && !(x.paid_amount > 0) && !closed.has(bizOf(x.check_in))));
+  }, [sb, branch.id, +new Date(from), +new Date(to)]);
+  useEffect(() => {
+    load();
+  }, [load, tick]);
+  const todo = (rows || []).filter(isUnpaid),
+    freed = (rows || []).filter(x => x.free_reason);
+  useEffect(() => {
+    if (onCount) onCount(rows ? todo.length : null);
+  }, [rows]);
+  const upd = async (id, patch) => {
+    setBusy(id);
+    setErr('');
+    const {
+      error
+    } = await sb.from('reservation').update(patch).eq('id', id);
+    setBusy('');
+    if (error) {
+      setErr(error.message);
+      return;
+    }
+    await load();
+    if (onDone) onDone();
+  };
+  const pay = x => {
+    const v = f[x.id] || {},
+      amt = num(v.amt),
+      m = v.m || 'cash';
+    if (!amt) return;
+    return upd(x.id, {
+      paid_amount: amt,
+      pay_method: m,
+      pay_cash: m === 'cash' ? amt : 0,
+      pay_card: m === 'card' ? amt : 0,
+      pay_transfer: m === 'transfer' ? amt : 0,
+      pay_online: 0,
+      free_reason: null
+    });
+  };
+  if (err) return /*#__PURE__*/React.createElement("div", {
+    className: "err bar"
+  }, "워크인 수납 확인 실패 — ", err);
+  if (!rows || !todo.length && !freed.length) return null;
+  if (!todo.length && !open0) return null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: 'card csec unpaid noprint' + (todo.length ? ' hot' : '')
+  }, /*#__PURE__*/React.createElement("button", {
+    className: "uh",
+    onClick: () => setOpen(o => !o)
+  }, /*#__PURE__*/React.createElement("b", null, todo.length ? `워크인 수납 미입력 ${todo.length}건` : '워크인 수납 입력 완료'), /*#__PURE__*/React.createElement("span", {
+    className: "muted small"
+  }, todo.length ? '실제 받은 금액을 입력 — PMS 0원은 매출로 잡히지 않음' : `0원 인정 ${freed.length}건`), /*#__PURE__*/React.createElement("i", null, open ? '접기' : '펼치기')), open && todo.map(x => {
+    const v = f[x.id] || {};
+    const set = p => setF(o => ({
+      ...o,
+      [x.id]: {
+        ...(o[x.id] || {}),
+        ...p
+      }
+    }));
+    return /*#__PURE__*/React.createElement("div", {
+      key: x.id,
+      className: "ur"
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "ui"
+    }, /*#__PURE__*/React.createElement("b", null, (x.room || {}).room_no ? x.room.room_no + '호' : '객실 미배정'), /*#__PURE__*/React.createElement("span", null, x.kind === 'stay' ? '숙박' : '대실', " · ", bizOf(x.check_in).slice(5).replace('-', '/'), " ", fmtT(x.check_in), x.guest_name ? ' · ' + x.guest_name : '')), /*#__PURE__*/React.createElement("div", {
+      className: "uf"
+    }, /*#__PURE__*/React.createElement("select", {
+      "aria-label": "결제수단",
+      value: v.m || 'cash',
+      onChange: e => set({
+        m: e.target.value
+      })
+    }, PAY.filter(([k]) => k !== 'online').map(([k, l]) => /*#__PURE__*/React.createElement("option", {
+      key: k,
+      value: k
+    }, l))), /*#__PURE__*/React.createElement("input", {
+      "aria-label": "수납 금액",
+      inputMode: "numeric",
+      placeholder: "받은 금액",
+      value: v.amt || '',
+      onChange: e => set({
+        amt: e.target.value
+      }),
+      onKeyDown: e => {
+        if (e.key === 'Enter') pay(x);
+      }
+    }), /*#__PURE__*/React.createElement("button", {
+      disabled: busy === x.id || !num(v.amt),
+      onClick: () => pay(x)
+    }, "저장"), /*#__PURE__*/React.createElement("select", {
+      "aria-label": "0원 사유",
+      className: "uz",
+      value: "",
+      disabled: busy === x.id,
+      onChange: e => e.target.value && upd(x.id, {
+        free_reason: e.target.value
+      })
+    }, /*#__PURE__*/React.createElement("option", {
+      value: ""
+    }, "0원 사유…"), FREE_WHY.map(w => /*#__PURE__*/React.createElement("option", {
+      key: w
+    }, w)))));
+  }), open && freed.map(x => /*#__PURE__*/React.createElement("div", {
+    key: x.id,
+    className: "ur done"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ui"
+  }, /*#__PURE__*/React.createElement("b", null, (x.room || {}).room_no ? x.room.room_no + '호' : '객실 미배정'), /*#__PURE__*/React.createElement("span", null, "0원 · ", x.free_reason)), /*#__PURE__*/React.createElement("button", {
+    className: "ghost xs",
+    disabled: busy === x.id,
+    onClick: () => upd(x.id, {
+      free_reason: null
+    })
+  }, "되돌리기"))));
+}
+
 /* ───────── 일 마감 (판매일보) ───────── */
 const EXP_CATS = ['파출비', '일반소모품', '시설소모품', '종량제봉투', '부식비(식당)', '영업유지비', '기타'];
 const EXTRA_ITEMS = ['레이트체크아웃', '얼리체크인', '인원추가', '주차', '객실키 분실', '변상', '업그레이드', '선결제', '기타'];
@@ -3229,6 +3389,7 @@ function Close({
     amount: ''
   });
   const [confirm, setConfirm] = useState(false);
+  const [unpaid, setUnpaid] = useState(null); // 워크인 수납 미입력 건수
   const [view, setView] = useState(me.role === 'owner' ? 'report' : 'input');
   const isMaster = me.role === 'master',
     canEdit = me.role !== 'owner';
@@ -3282,6 +3443,7 @@ function Close({
   useEffect(() => {
     setD(null);
     setConfirm(false);
+    setUnpaid(null);
     setMsg('');
     setForm({
       cashStart: '',
@@ -3492,7 +3654,17 @@ function Close({
     className: "kpi"
   }, /*#__PURE__*/React.createElement("span", null, "지출"), /*#__PURE__*/React.createElement("b", {
     className: "won"
-  }, won(S.cashOut + S.cardOut), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "현금 ", won(S.cashOut), " · 카드 ", won(S.cardOut)))), /*#__PURE__*/React.createElement("div", {
+  }, won(S.cashOut + S.cardOut), /*#__PURE__*/React.createElement("small", null, "원")), /*#__PURE__*/React.createElement("em", null, "현금 ", won(S.cashOut), " · 카드 ", won(S.cardOut)))), editable && /*#__PURE__*/React.createElement(UnpaidWalk, {
+    key: day,
+    sb: sb,
+    branch: branch,
+    from: ra,
+    to: rb,
+    tick: d,
+    open: true,
+    onCount: setUnpaid,
+    onDone: load
+  }), /*#__PURE__*/React.createElement("div", {
     className: "cgrid"
   }, /*#__PURE__*/React.createElement("div", {
     className: "ccol"
@@ -3756,9 +3928,9 @@ function Close({
     placeholder: "고객 클레임, 시설 이상, 다음 근무자 전달사항"
   }))), canEdit && !closed && (!confirm ? /*#__PURE__*/React.createElement("button", {
     className: "big closebtn",
-    disabled: busy || form.cashEnd === '',
+    disabled: busy || unpaid !== 0 || form.cashEnd === '',
     onClick: () => setConfirm(true)
-  }, form.cashEnd === '' ? '시재 마감 입력 후 마감' : `${day} 마감`) : /*#__PURE__*/React.createElement("div", {
+  }, unpaid ? `워크인 수납 미입력 ${unpaid}건 입력 후 마감` : form.cashEnd === '' ? '시재 마감 입력 후 마감' : `${day} 마감`) : /*#__PURE__*/React.createElement("div", {
     className: "card csec confirm"
   }, /*#__PURE__*/React.createElement("b", null, day, " 영업일을 마감할까?"), /*#__PURE__*/React.createElement("div", {
     className: "small"
@@ -3767,7 +3939,7 @@ function Close({
   }, "마감 후에는 마스터만 재오픈해서 고칠 수 있음"), /*#__PURE__*/React.createElement("div", {
     className: "row"
   }, /*#__PURE__*/React.createElement("button", {
-    disabled: busy,
+    disabled: busy || unpaid !== 0,
     onClick: doClose
   }, "마감 확정"), /*#__PURE__*/React.createElement("button", {
     className: "ghost",
