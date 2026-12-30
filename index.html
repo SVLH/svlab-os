@@ -1473,7 +1473,7 @@ function Board({
     const end = new Date(start);
     end.setDate(end.getDate() + 1);
     end.setHours(12, 0, 0, 0);
-    const [r1, r2, r3, bl, rn] = await Promise.all([sb.from('room').select('id,branch_id,room_no,floor,blocked,block_reason,memo,tags,bed,bed_count,view_type,options,guide,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,paid_amount,pay_method,note,sys_note,assign_alert,sold_name,actual_in,actual_out,sale_product_id,sale_product(name),channel(name)').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', end.toISOString()).gt('check_out', start.toISOString()), sb.from('sale_product').select('id,name,is_random,room_type(tier)').eq('branch_id', branch.id), loadBlocks(sb, branch.id), sb.rpc('remain_night', {
+    const [r1, r2, r3, bl, rn] = await Promise.all([sb.from('room').select('id,branch_id,room_no,floor,blocked,block_reason,memo,tags,bed,bed_count,view_type,options,guide,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,paid_amount,pay_method,note,sys_note,assign_alert,sold_name,actual_in,actual_out,sale_product_id,sale_product(name),channel(name)').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', end.toISOString()).gt('check_out', start.toISOString()), sb.from('sale_product').select('id,name,is_random,room_type!sale_product_base_room_type_id_fkey(tier)').eq('branch_id', branch.id), loadBlocks(sb, branch.id), sb.rpc('remain_night', {
       p_branch: branch.id,
       p_from: bizOf(Date.now()),
       p_days: 7
@@ -3133,7 +3133,7 @@ function Tetris({
   }, [day]);
   const w1 = w0 + TSPAN * HOUR;
   const load = useCallback(async () => {
-    const [r1, r2, r3, r4, bl] = await Promise.all([sb.from('room').select('id,room_no,blocked,block_reason,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,paid_amount,sold_name,actual_in,actual_out,sale_product_id,channel_id').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', new Date(w1).toISOString()).gt('check_out', new Date(w0).toISOString()), sb.from('sale_product').select('id,name,is_random,room_type(tier)').eq('branch_id', branch.id), sb.from('channel').select('id,name'), loadBlocks(sb, branch.id)]);
+    const [r1, r2, r3, r4, bl] = await Promise.all([sb.from('room').select('id,room_no,blocked,block_reason,room_type(code,name,tier,auto_upgrade)').eq('branch_id', branch.id).order('room_no'), sb.from('reservation').select('id,kind,check_in,check_out,room_id,status,guest_name,paid_amount,sold_name,actual_in,actual_out,sale_product_id,channel_id').eq('branch_id', branch.id).eq('status', 'active').lt('check_in', new Date(w1).toISOString()).gt('check_out', new Date(w0).toISOString()), sb.from('sale_product').select('id,name,is_random,room_type!sale_product_base_room_type_id_fkey(tier)').eq('branch_id', branch.id), sb.from('channel').select('id,name'), loadBlocks(sb, branch.id)]);
     const e = [r1, r2, r3, r4].find(x => x.error);
     if (e) {
       setFlash(e.error.message);
